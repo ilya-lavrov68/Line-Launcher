@@ -322,7 +322,7 @@ pub fn build_java_command(spec: &LaunchSpec) -> LineResult<Vec<String>> {
             .collect::<Vec<_>>();
         args.extend(
             jvm_profile::module_path_args(&module_path)
-                .map_err(|message| LineError::input(message))?,
+                .map_err(LineError::input)?,
         );
     }
     args.extend(jvm_profile::loader_jvm_args(family));

@@ -320,10 +320,7 @@ pub fn build_java_command(spec: &LaunchSpec) -> LineResult<Vec<String>> {
             .iter()
             .map(|path| path.to_string_lossy().into_owned())
             .collect::<Vec<_>>();
-        args.extend(
-            jvm_profile::module_path_args(&module_path)
-                .map_err(LineError::input)?,
-        );
+        args.extend(jvm_profile::module_path_args(&module_path).map_err(LineError::input)?);
     }
     args.extend(jvm_profile::loader_jvm_args(family));
     if family == LoaderFamily::Modular {

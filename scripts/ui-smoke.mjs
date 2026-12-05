@@ -578,14 +578,39 @@ try {
     .click();
   await page.getByTestId("guidebook-replay").click();
   const guideDialog = page.getByRole("dialog");
-  await guideDialog.waitFor();
-  for (let index = 0; index < 12; index += 1) await page.keyboard.press("Tab");
-  check(
-    await guideDialog.evaluate((dialog) =>
-      dialog.contains(document.activeElement),
-    ),
-    "keyboard focus escaped the modal guidebook",
-  );
+  await guideDialog.waitFor({ state: "visible" });
+  // Wait for the modal's entrance and focus-scope setup before cycling through
+  // its controls; a just-opened portal can otherwise race the browser's first
+  // Tab event on slower CI runners.
+  await page.waitForFunction(() => {
+    const dialog = document.querySelector('[role="dialog"]');
+    return dialog?.contains(document.activeElement) ?? false;
+  });
+  for (let index = 0; index < 12; index += 1) {
+    await page.keyboard.press("Tab");
+    // The focus manager may briefly return to body before its queued restore
+    // runs at the wrap boundary. Wait for that restore or the guard sentinel.
+    await page.waitForFunction(() => {
+      const dialog = document.querySelector(
+        '[aria-labelledby="launcher-tour-title"]',
+      );
+      return (
+        dialog?.contains(document.activeElement) ||
+        document.activeElement?.hasAttribute("data-base-ui-focus-guard")
+      );
+    });
+    const focus = await guideDialog.evaluate((dialog) => ({
+      inside: dialog.contains(document.activeElement),
+      guard: document.activeElement?.hasAttribute("data-base-ui-focus-guard"),
+      active: document.activeElement?.outerHTML?.slice(0, 240),
+    }));
+    // Base UI briefly lands on its aria-hidden focus sentinel at the tab-cycle
+    // boundary. It is part of the active modal's focus scope, not page content.
+    check(
+      focus.inside || focus.guard,
+      `keyboard focus escaped the modal guidebook on Tab ${index + 1}: ${JSON.stringify(focus)}`,
+    );
+  }
   const guideImage = guideDialog.locator("img");
   check(
     (await guideImage.getAttribute("src"))?.endsWith("servers.png"),

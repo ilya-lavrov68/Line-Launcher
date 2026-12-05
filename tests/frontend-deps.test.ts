@@ -25,11 +25,16 @@ test("frontend preflight catches missing icon packages before Vite builds", () =
       ),
     );
 
-    mkdirSync(path.join(solar, "bold"), { recursive: true });
-    mkdirSync(path.join(mingcute, "core-filled"), { recursive: true });
-    writeFileSync(path.join(solar, "bold/server.js"), "export {};\n");
+    mkdirSync(path.join(solar, "dist/icons/bold"), { recursive: true });
+    mkdirSync(path.join(mingcute, "dist/styles/core-filled"), {
+      recursive: true,
+    });
     writeFileSync(
-      path.join(mingcute, "core-filled/telegram.js"),
+      path.join(solar, "dist/icons/bold/server.mjs"),
+      "export {};\n",
+    );
+    writeFileSync(
+      path.join(mingcute, "dist/styles/core-filled/telegram.js"),
       "export {};\n",
     );
     assert.ok(

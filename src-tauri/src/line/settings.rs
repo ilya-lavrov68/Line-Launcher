@@ -360,10 +360,8 @@ mod tests {
         // Older releases persisted `catalogView` as "grid" or "harmony".
         // Serde's default unknown-field behavior keeps those settings loadable;
         // the unified catalogue writes the retired preference out on next save.
-        let settings: LauncherSettings = serde_json::from_str(
-            r#"{"catalogView":"harmony","sidebarCollapsed":true}"#,
-        )
-        .unwrap();
+        let settings: LauncherSettings =
+            serde_json::from_str(r#"{"catalogView":"harmony","sidebarCollapsed":true}"#).unwrap();
         assert!(settings.validate(16 * 1024 * 1024 * 1024).is_ok());
         let serialized = serde_json::to_string(&settings).unwrap();
         assert!(!serialized.contains("catalogView"));
@@ -373,24 +371,18 @@ mod tests {
     fn workspace_accepts_only_the_two_finishes_this_build_paints() {
         let total = 16 * 1024 * 1024 * 1024;
         for ok in [None, Some("glass"), Some("solid")] {
-            assert!(
-                LauncherSettings {
-                    workspace: ok.map(str::to_string),
-                    ..LauncherSettings::default()
-                }
-                .validate(total)
-                .is_ok()
-            );
-        }
-        assert!(
-            LauncherSettings {
-                workspace: Some("frosted".to_string()),
+            assert!(LauncherSettings {
+                workspace: ok.map(str::to_string),
                 ..LauncherSettings::default()
             }
             .validate(total)
-            .is_err()
-        );
+            .is_ok());
+        }
+        assert!(LauncherSettings {
+            workspace: Some("frosted".to_string()),
+            ..LauncherSettings::default()
+        }
+        .validate(total)
+        .is_err());
     }
-
-
 }

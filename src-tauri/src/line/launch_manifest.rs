@@ -249,9 +249,11 @@ impl LaunchManifest {
         // Known loader names only. The name selects a flag set the launcher
         // already owns; anything else is a manifest we do not understand, and
         // guessing would mean running the wrong loader's flags.
-        if self.loader.as_deref().is_some_and(|kind| {
-            !matches!(kind, "fabric" | "quilt" | "forge" | "neoforge")
-        }) {
+        if self
+            .loader
+            .as_deref()
+            .is_some_and(|kind| !matches!(kind, "fabric" | "quilt" | "forge" | "neoforge"))
+        {
             return Err(invalid());
         }
         Ok(())

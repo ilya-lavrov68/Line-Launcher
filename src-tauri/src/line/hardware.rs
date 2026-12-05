@@ -122,7 +122,14 @@ pub fn reset_history() -> Option<ResetHistory> {
 fn query_windows() -> Option<ResetHistory> {
     const QUERY: &str = "*[System[(EventID=41 or EventID=1001 or EventID=6008)]]";
     let output = quiet_command("wevtutil")
-        .args(["qe", "System", &format!("/q:{QUERY}"), "/f:text", "/rd:true", "/c:40"])
+        .args([
+            "qe",
+            "System",
+            &format!("/q:{QUERY}"),
+            "/f:text",
+            "/rd:true",
+            "/c:40",
+        ])
         .output()
         .ok()?;
     if !output.status.success() {

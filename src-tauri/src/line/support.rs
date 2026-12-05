@@ -275,7 +275,10 @@ mod tests {
             .iter()
             .find(|line| line.contains("accessToken"))
             .expect("raw game log is collected for sanitizer");
-        assert_eq!(diagnostics::sanitize_line(secret), "[строка скрыта: возможные учётные данные]");
+        assert_eq!(
+            diagnostics::sanitize_line(secret),
+            "[строка скрыта: возможные учётные данные]"
+        );
     }
 
     #[cfg(unix)]

@@ -329,7 +329,9 @@ mod tests {
             vec![QuarantineError::Published("mods/release.jar".into())]
         );
         // And the message does not accuse the provider.
-        assert!(refused[0].message().contains("входит в поставленную сборку"));
+        assert!(refused[0]
+            .message()
+            .contains("входит в поставленную сборку"));
     }
 
     #[test]
@@ -393,10 +395,7 @@ mod tests {
         // Restoring relies on this: the source path is recoverable from the
         // stored path without a second lookup.
         let path = quarantine_path("mods/.connector/temp/a$b.jar");
-        assert_eq!(
-            path,
-            Path::new("quarantine/mods/.connector/temp/a$b.jar")
-        );
+        assert_eq!(path, Path::new("quarantine/mods/.connector/temp/a$b.jar"));
     }
 
     #[test]

@@ -35,7 +35,11 @@ pub async fn get_server_status(
     let (_, config) = state.fresh_config()?;
     let server = config.server(&server_id)?;
     let raw_url = server.status_url.as_deref().ok_or_else(|| {
-        LineError::new(ErrorCode::InvalidInput, "Статус сервера не настроен.", false)
+        LineError::new(
+            ErrorCode::InvalidInput,
+            "Статус сервера не настроен.",
+            false,
+        )
     })?;
     let url = validate_https(raw_url)?;
     let start = Instant::now();

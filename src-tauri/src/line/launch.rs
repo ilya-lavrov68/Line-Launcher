@@ -330,10 +330,7 @@ pub fn build_java_command(spec: &LaunchSpec) -> LineResult<Vec<String>> {
         // The loader re-reads the class path from this property. Its value is
         // the classpath already validated above, so no new input reaches the
         // process here.
-        args.push(
-            jvm_profile::legacy_class_path_arg(&classpath)
-                .map_err(LineError::input)?,
-        );
+        args.push(jvm_profile::legacy_class_path_arg(&classpath).map_err(LineError::input)?);
     }
     args.extend([
         "-cp".into(),
@@ -784,9 +781,13 @@ pub fn scan_packs(
 
 /// Only exact bytes present in the verified provider release prove a mod's
 /// origin. A matching filename or directory is not evidence.
-fn release_mod_hashes(release: &Path) -> LineResult<std::collections::HashMap<String, (String, u64)>> {
+fn release_mod_hashes(
+    release: &Path,
+) -> LineResult<std::collections::HashMap<String, (String, u64)>> {
     let index = super::integrity::read_index(release)?;
-    Ok(index.files.into_iter()
+    Ok(index
+        .files
+        .into_iter()
         .filter(|entry| is_mod_jar(&entry.path))
         .map(|entry| (entry.path, (entry.sha256, entry.size)))
         .collect())
@@ -994,8 +995,7 @@ pub async fn quarantine_mods(
             let dir = base.join(super::quarantine::QUARANTINE_DIR);
             super::storage::create_private_dir(&dir)?;
             let manifest = dir.join(super::quarantine::QUARANTINE_MANIFEST);
-            let previous =
-                std::fs::read_to_string(&manifest).unwrap_or_default();
+            let previous = std::fs::read_to_string(&manifest).unwrap_or_default();
             let mut all = super::quarantine::parse_manifest(&previous);
             for entry in entries {
                 if let Some(slot) = all.iter_mut().find(|e| e.relative == entry.relative) {
@@ -1053,11 +1053,13 @@ pub async fn restore_quarantined(
             .join(super::quarantine::QUARANTINE_MANIFEST);
         let text = std::fs::read_to_string(&manifest_path).unwrap_or_default();
         let entries = super::quarantine::parse_manifest(&text);
-        let wanted: std::collections::HashSet<&str> =
-            paths.iter().map(String::as_str).collect();
+        let wanted: std::collections::HashSet<&str> = paths.iter().map(String::as_str).collect();
         let mut restored = Vec::new();
         let mut errors = Vec::new();
-        for entry in entries.iter().filter(|e| wanted.contains(e.relative.as_str())) {
+        for entry in entries
+            .iter()
+            .filter(|e| wanted.contains(e.relative.as_str()))
+        {
             match super::quarantine::restore_file(&base, &game, entry) {
                 Ok(()) => restored.push(entry.relative.clone()),
                 Err(error) => errors.push(error.message()),
@@ -1075,8 +1077,11 @@ pub async fn restore_quarantined(
                 .into_iter()
                 .filter(|e| !restored.contains(&e.relative))
                 .collect();
-            std::fs::write(&manifest_path, super::quarantine::render_manifest(&remaining))
-                .map_err(|e| LineError::io(&e))?;
+            std::fs::write(
+                &manifest_path,
+                super::quarantine::render_manifest(&remaining),
+            )
+            .map_err(|e| LineError::io(&e))?;
         }
         Ok(QuarantineOutcome {
             moved: restored,
@@ -1513,13 +1518,17 @@ pub async fn check_build(
 ) -> LineResult<super::integrity::ScanReport> {
     let (_, config) = state.fresh_config()?;
     config.server(&server_id)?;
-    let root = app.path().app_data_dir().map_err(|_| LineError::storage())?;
+    let root = app
+        .path()
+        .app_data_dir()
+        .map_err(|_| LineError::storage())?;
     let base = server_dir(&root, &server_id)?;
     tauri::async_runtime::spawn_blocking(move || {
         let _lock = InstallLock::acquire(&base)?;
         super::install::recover_releases(&base)?;
-        let receipt = current_receipt(&base, &server_id)
-            .ok_or_else(|| LineError::new(ErrorCode::Integrity, "Сначала подготовьте сборку.", false))?;
+        let receipt = current_receipt(&base, &server_id).ok_or_else(|| {
+            LineError::new(ErrorCode::Integrity, "Сначала подготовьте сборку.", false)
+        })?;
         let release = verified_game_dir(&base, &receipt.sha256)?;
         super::integrity::scan(&release)
     })
@@ -1586,11 +1595,8 @@ pub async fn check_resource_packs(
                 ));
             }
             let index = super::integrity::read_index(&release)?;
-            let detected = super::pack::inspect(
-                &release,
-                &index,
-                server.minecraft_version.as_deref(),
-            )?;
+            let detected =
+                super::pack::inspect(&release, &index, server.minecraft_version.as_deref())?;
             check_minecraft_mod_provenance(&game, &owned, &index, &detected.prefix)?
         } else {
             let expected = release_mod_hashes(&release)?;
@@ -1675,15 +1681,25 @@ mod tests {
         std::fs::write(nested.join("owned.jar"), b"mod").unwrap();
         let owned = vec!["mods/1.20.1/subdir/owned.jar".to_owned()];
         let proved = |path: &str| Ok(path == "mods/1.20.1/subdir/owned.jar");
-        assert!(check_live_mods_with(temp.path(), &owned, proved).unwrap().is_empty());
+        assert!(check_live_mods_with(temp.path(), &owned, proved)
+            .unwrap()
+            .is_empty());
         std::fs::write(nested.join("foreign.jar"), b"foreign").unwrap();
-        assert_eq!(check_live_mods_with(temp.path(), &owned, proved).unwrap(), vec!["mods/1.20.1/subdir/foreign.jar"]);
+        assert_eq!(
+            check_live_mods_with(temp.path(), &owned, proved).unwrap(),
+            vec!["mods/1.20.1/subdir/foreign.jar"]
+        );
         std::fs::remove_file(nested.join("foreign.jar")).unwrap();
         std::fs::create_dir(nested.join("foreign-dir")).unwrap();
         // Empty directories may remain after a pack update; they load nothing.
-        assert!(check_live_mods_with(temp.path(), &owned, proved).unwrap().is_empty());
+        assert!(check_live_mods_with(temp.path(), &owned, proved)
+            .unwrap()
+            .is_empty());
         std::fs::write(nested.join("foreign-dir/hidden.jar"), b"foreign").unwrap();
-        assert_eq!(check_live_mods_with(temp.path(), &owned, proved).unwrap(), vec!["mods/1.20.1/subdir/foreign-dir/hidden.jar"]);
+        assert_eq!(
+            check_live_mods_with(temp.path(), &owned, proved).unwrap(),
+            vec!["mods/1.20.1/subdir/foreign-dir/hidden.jar"]
+        );
     }
 
     #[test]
@@ -1704,19 +1720,25 @@ mod tests {
                     size,
                 }],
             },
-        ).unwrap();
+        )
+        .unwrap();
         let game = temp.path().join("game");
         let live_mod = game.join("mods/allowed.jar");
         std::fs::create_dir_all(live_mod.parent().unwrap()).unwrap();
         std::fs::write(&live_mod, b"provider bytes").unwrap();
         let owned = vec!["mods/allowed.jar".into()];
         let expected = release_mod_hashes(&release).unwrap();
-        assert!(check_live_mods_against_release(&game, &owned, &expected).unwrap().is_empty());
+        assert!(check_live_mods_against_release(&game, &owned, &expected)
+            .unwrap()
+            .is_empty());
 
         // The published path is the same, but the bytes are not: never classify
         // it as provider-approved merely because its filename is familiar.
         std::fs::write(&live_mod, b"replacement bytes").unwrap();
-        assert_eq!(check_live_mods_against_release(&game, &owned, &expected).unwrap(), vec!["mods/allowed.jar"]);
+        assert_eq!(
+            check_live_mods_against_release(&game, &owned, &expected).unwrap(),
+            vec!["mods/allowed.jar"]
+        );
     }
 
     #[test]
@@ -1740,9 +1762,14 @@ mod tests {
             "mods/missing-config.json".to_string(),
         ];
         let proved = |path: &str| Ok(path == "mods/xray-allowed.jar");
-        assert!(check_live_mods_with(temp.path(), &owned, proved).unwrap().is_empty());
+        assert!(check_live_mods_with(temp.path(), &owned, proved)
+            .unwrap()
+            .is_empty());
         std::fs::write(mods.join("unowned.JAR"), b"unknown").unwrap();
-        assert_eq!(check_live_mods_with(temp.path(), &owned, proved).unwrap(), vec!["mods/unowned.JAR"]);
+        assert_eq!(
+            check_live_mods_with(temp.path(), &owned, proved).unwrap(),
+            vec!["mods/unowned.JAR"]
+        );
         std::fs::remove_file(mods.join("unowned.JAR")).unwrap();
         std::fs::remove_file(mods.join("xray-allowed.jar")).unwrap();
         assert!(check_live_mods_with(temp.path(), &owned, proved).is_err());
@@ -1756,7 +1783,12 @@ mod tests {
         let cache = temp.path().join("mods/.connector/temp");
         std::fs::create_dir_all(&cache).unwrap();
         std::fs::write(cache.join("parent$child.jar"), b"nested").unwrap();
-        assert_eq!(check_live_mods_with(temp.path(), &[], |_| Ok(false)).unwrap().len(), 1);
+        assert_eq!(
+            check_live_mods_with(temp.path(), &[], |_| Ok(false))
+                .unwrap()
+                .len(),
+            1
+        );
         assert!(check_live_mods_with(temp.path(), &[], |name| Ok(
             name == "mods/.connector/temp/parent$child.jar"
         ))
@@ -1775,7 +1807,10 @@ mod tests {
         let temp = tempfile::tempdir().unwrap();
         std::fs::create_dir(temp.path().join("mods")).unwrap();
         symlink(temp.path(), temp.path().join("mods/nested")).unwrap();
-        assert!(check_live_mods_with(temp.path(), &["mods/nested/file.jar".into()], |_| Ok(false)).is_err());
+        assert!(
+            check_live_mods_with(temp.path(), &["mods/nested/file.jar".into()], |_| Ok(false))
+                .is_err()
+        );
     }
 
     #[test]
@@ -2023,7 +2058,10 @@ mod tests {
         // minimum instead of a JVM that dies before the first chunk.
         assert_eq!(pack_heap_mb(Some(512), 16 * GIB), MIN_HEAP_MB);
         // Absurd input cannot escape the ceiling either.
-        assert_eq!(pack_heap_mb(Some(u32::MAX), 16 * GIB), heap_ceiling(16 * GIB));
+        assert_eq!(
+            pack_heap_mb(Some(u32::MAX), 16 * GIB),
+            heap_ceiling(16 * GIB)
+        );
     }
 
     #[test]

@@ -8,16 +8,40 @@ import {
   frontendDependenciesHelp,
 } from "../scripts/lib/frontend-deps.mjs";
 
-test("frontend preflight catches a missing Lucide package before Vite builds", () => {
+test("frontend preflight catches missing icon packages before Vite builds", () => {
   const root = mkdtempSync(path.join(os.tmpdir(), "line-frontdeps-icons-"));
   try {
     writeFileSync(path.join(root, "package.json"), "{}");
-    assert.ok(missingFrontendDependencies(root).includes("lucide-react"));
+    const solar = path.join(root, "node_modules/@solar-icons/react");
+    const mingcute = path.join(root, "node_modules/@mingcute/react");
+    assert.ok(
+      missingFrontendDependencies(root).includes(
+        "@solar-icons/react/bold/server",
+      ),
+    );
+    assert.ok(
+      missingFrontendDependencies(root).includes(
+        "@mingcute/react/core-filled/telegram",
+      ),
+    );
 
-    const directory = path.join(root, "node_modules", "lucide-react");
-    mkdirSync(directory, { recursive: true });
-    writeFileSync(path.join(directory, "index.js"), "export {};");
-    assert.ok(!missingFrontendDependencies(root).includes("lucide-react"));
+    mkdirSync(path.join(solar, "bold"), { recursive: true });
+    mkdirSync(path.join(mingcute, "core-filled"), { recursive: true });
+    writeFileSync(path.join(solar, "bold/server.js"), "export {};\n");
+    writeFileSync(
+      path.join(mingcute, "core-filled/telegram.js"),
+      "export {};\n",
+    );
+    assert.ok(
+      !missingFrontendDependencies(root).includes(
+        "@solar-icons/react/bold/server",
+      ),
+    );
+    assert.ok(
+      !missingFrontendDependencies(root).includes(
+        "@mingcute/react/core-filled/telegram",
+      ),
+    );
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

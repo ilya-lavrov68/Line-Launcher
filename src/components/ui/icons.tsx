@@ -1,77 +1,90 @@
-// Central icon exports keep Lucide's tree-shakeable SVG components consistent
-// across the launcher while letting feature code use its semantic aliases.
+// Shared Solar Icons facade. Import only the filled Bold glyphs used by the launcher
+// so the full icon catalogue never enters the production bundle.
+import type {
+  Icon as LineIcon,
+  IconProps as LineIconProps,
+} from "@solar-icons/react/lib/types";
+
+export type { LineIcon, LineIconProps };
+
+export { DangerCircleIcon as AlertCircle } from "@solar-icons/react/bold/danger-circle";
+export { DangerTriangleIcon as AlertTriangle } from "@solar-icons/react/bold/danger-triangle";
+export { ArrowLeftIcon as ArrowLeft } from "@solar-icons/react/bold/arrow-left";
+export { ArrowRightUpIcon as ArrowUpRight } from "@solar-icons/react/bold/arrow-right-up";
+export { BookBookmarkIcon as BookOpen } from "@solar-icons/react/bold/book-bookmark";
 export {
-  AlertCircle,
-  AlertTriangle,
-  ArrowLeft,
-  ArrowUpRight,
-  BookOpen,
-  Check,
-  CheckCircle2,
-  Check as CheckIcon,
-  ChevronDown,
-  ChevronDown as ChevronDownIcon,
-  ChevronLeft,
-  ChevronRight,
-  ChevronUp,
-  ChevronUp as ChevronUpIcon,
-  ClipboardCopy,
-  CloudDownload,
-  CloudOff,
-  Coffee,
-  Copy,
-  Square as CropSquare,
-  Download,
-  Eye,
-  EyeOff,
-  FileText,
-  FolderInput,
-  FolderOpen,
-  Gamepad2,
-  Gauge,
-  HardDrive,
-  History,
-  Info,
-  LayoutGrid,
-  Layers,
-  Layers2,
-  Languages,
-  Link2,
-  Loader2,
-  LogIn,
-  LogOut,
-  Mail,
-  MemoryStick,
-  MessageSquare,
-  Minus,
-  MonitorCog,
-  MoreHorizontal,
-  PackageX,
-  Palette,
-  Pause,
-  Play,
-  Plus,
-  RefreshCw,
-  RotateCcw,
-  Search,
-  Server,
-  Server as ServerIcon,
-  Settings,
-  ShieldAlert,
-  ShieldCheck,
-  ShieldX,
-  Shirt,
-  Square,
-  ListCollapse,
-  Trash2,
-  UserPlus,
-  UserRound,
-  Wifi,
-  WifiOff,
-  X,
-  X as XIcon,
-} from "lucide-react";
-export type {
-  LucideIcon as LineIcon,
-  LucideProps as LineIconProps,
-} from "lucide-react";
+  CheckIcon as Check,
+  CheckIcon as CheckIcon,
+} from "@solar-icons/react/bold/check";
+export { CheckCircleIcon as CheckCircle2 } from "@solar-icons/react/bold/check-circle";
+export {
+  AltArrowDownIcon as ChevronDown,
+  AltArrowDownIcon as ChevronDownIcon,
+} from "@solar-icons/react/bold/alt-arrow-down";
+export { AltArrowLeftIcon as ChevronLeft } from "@solar-icons/react/bold/alt-arrow-left";
+export { AltArrowRightIcon as ChevronRight } from "@solar-icons/react/bold/alt-arrow-right";
+export {
+  AltArrowUpIcon as ChevronUp,
+  AltArrowUpIcon as ChevronUpIcon,
+} from "@solar-icons/react/bold/alt-arrow-up";
+export { ClipboardIcon as ClipboardCopy } from "@solar-icons/react/bold/clipboard";
+export { CloudDownloadIcon as CloudDownload } from "@solar-icons/react/bold/cloud-download";
+export { CloudOffIcon as CloudOff } from "@solar-icons/react/bold/cloud-off";
+export { CupHotIcon as Coffee } from "@solar-icons/react/bold/cup-hot";
+export { CopyIcon as Copy } from "@solar-icons/react/bold/copy";
+export {
+  StopIcon as CropSquare,
+  StopIcon as Square,
+} from "@solar-icons/react/bold/stop";
+export { DownloadIcon as Download } from "@solar-icons/react/bold/download";
+export { EyeIcon as Eye } from "@solar-icons/react/bold/eye";
+export { EyeClosedIcon as EyeOff } from "@solar-icons/react/bold/eye-closed";
+export { FileTextIcon as FileText } from "@solar-icons/react/bold/file-text";
+export { FolderOutputIcon as FolderInput } from "@solar-icons/react/bold/folder-output";
+export { FolderOpenIcon as FolderOpen } from "@solar-icons/react/bold/folder-open";
+export { GamepadIcon as Gamepad2 } from "@solar-icons/react/bold/gamepad";
+export { SpeedometerMaxIcon as Gauge } from "@solar-icons/react/bold/speedometer-max";
+export { DisketteIcon as HardDrive } from "@solar-icons/react/bold/diskette";
+export { HistoryIcon as History } from "@solar-icons/react/bold/history";
+export { InfoCircleIcon as Info } from "@solar-icons/react/bold/info-circle";
+export { WidgetIcon as LayoutGrid } from "@solar-icons/react/bold/widget";
+export { LayersIcon as Layers } from "@solar-icons/react/bold/layers";
+export { LayersMinimalisticIcon as Layers2 } from "@solar-icons/react/bold/layers-minimalistic";
+export { TranslationIcon as Languages } from "@solar-icons/react/bold/translation";
+export { LinkIcon as Link2 } from "@solar-icons/react/bold/link";
+export { RefreshCircleIcon as Loader2 } from "@solar-icons/react/bold/refresh-circle";
+export { LoginIcon as LogIn } from "@solar-icons/react/bold/login";
+export { LogoutIcon as LogOut } from "@solar-icons/react/bold/logout";
+export { LetterIcon as Mail } from "@solar-icons/react/bold/letter";
+export { CpuIcon as MemoryStick } from "@solar-icons/react/bold/cpu";
+export { ChatRoundIcon as MessageSquare } from "@solar-icons/react/bold/chat-round";
+export { MinusIcon as Minus } from "@solar-icons/react/bold/minus";
+export { MonitorCogIcon as MonitorCog } from "@solar-icons/react/bold/monitor-cog";
+export { MenuDotsIcon as MoreHorizontal } from "@solar-icons/react/bold/menu-dots";
+export { ArchiveXIcon as PackageX } from "@solar-icons/react/bold/archive-x";
+export { PaletteIcon as Palette } from "@solar-icons/react/bold/palette";
+export { PauseIcon as Pause } from "@solar-icons/react/bold/pause";
+export { PlayIcon as Play } from "@solar-icons/react/bold/play";
+export { AddIcon as Plus } from "@solar-icons/react/bold/add";
+export { RefreshIcon as RefreshCw } from "@solar-icons/react/bold/refresh";
+export { RestartIcon as RotateCcw } from "@solar-icons/react/bold/restart";
+export { MagnifierIcon as Search } from "@solar-icons/react/bold/magnifier";
+export {
+  ServerIcon as Server,
+  ServerIcon as ServerIcon,
+} from "@solar-icons/react/bold/server";
+export { SettingsIcon as Settings } from "@solar-icons/react/bold/settings";
+export { ShieldWarningIcon as ShieldAlert } from "@solar-icons/react/bold/shield-warning";
+export { ShieldCheckIcon as ShieldCheck } from "@solar-icons/react/bold/shield-check";
+export { ShieldCrossIcon as ShieldX } from "@solar-icons/react/bold/shield-cross";
+export { TShirtIcon as Shirt } from "@solar-icons/react/bold/t-shirt";
+export { ListCollapseIcon as ListCollapse } from "@solar-icons/react/bold/list-collapse";
+export { TrashBinTrashIcon as Trash2 } from "@solar-icons/react/bold/trash-bin-trash";
+export { UserPlusIcon as UserPlus } from "@solar-icons/react/bold/user-plus";
+export { UserIcon as UserRound } from "@solar-icons/react/bold/user";
+export { SignalIcon as Wifi } from "@solar-icons/react/bold/signal";
+export { SignalZeroIcon as WifiOff } from "@solar-icons/react/bold/signal-zero";
+export {
+  CloseIcon as X,
+  CloseIcon as XIcon,
+} from "@solar-icons/react/bold/close";

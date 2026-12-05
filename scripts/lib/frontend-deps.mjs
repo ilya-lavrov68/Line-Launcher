@@ -12,7 +12,8 @@ export function missingFrontendDependencies(root) {
     "@tailwindcss/vite",
     "tailwindcss/index.css",
     "typescript",
-    "lucide-react",
+    "@solar-icons/react/bold/server",
+    "@mingcute/react/core-filled/telegram",
   ];
   const missing = modules.filter((name) => {
     try {

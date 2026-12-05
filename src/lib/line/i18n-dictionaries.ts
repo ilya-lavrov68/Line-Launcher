@@ -528,28 +528,6 @@ export const ru = {
   "settings.cacheCleared":
     "Кэш конфигурации очищен. Установленные сборки не затронуты.",
   "settings.cacheEmpty": "Кэш конфигурации уже пуст.",
-  "sections.untitled": "Без секции",
-  "sections.new": "Новая секция",
-  "sections.add": "Добавить секцию",
-  "sections.dragHint":
-    "Зажмите карточку сервера и перетащите её в нужную секцию. Также секцию можно выбрать на странице сервера.",
-  "sections.dragHandle": "Перетащить сервер {name}",
-  "sections.emptyHint":
-    "Создайте секцию ниже, затем откройте сервер и выберите её в поле «Секция». Настройка видна только вам.",
-  "sections.defaultName": "Секция {n}",
-  "sections.rename": "Переименовать",
-  "sections.renamePrompt": "Название секции",
-  "sections.remove": "Удалить секцию",
-  "sections.removeHint":
-    "Серверы из неё вернутся в «Без секции». Сами серверы не удаляются.",
-  "sections.collapse": "Свернуть секцию {name}",
-  "sections.expand": "Развернуть секцию {name}",
-  "sections.countOne": "{count} сервер",
-  "sections.countFew": "{count} сервера",
-  "sections.countMany": "{count} серверов",
-  "sections.move": "Секция",
-  "sections.moveHint": "Куда поместить этот сервер в списке. Видно только вам.",
-  "sections.none": "Без секции",
 
   "minecraft.blocked": "Запуск остановлен проверкой сборки.",
   "source.packwiz": "Сборка packwiz",
@@ -594,6 +572,8 @@ export const ru = {
     "Интерфейс и формат могут ещё меняться — сборка до 1.0.0",
   "about.channelPreviewShort": "пре-релиз",
   "about.publisher": "Издатель",
+  "about.iconCredits": "Иконки: Solar Icons от 480 Design",
+  "about.iconLicense": "CC BY 4.0",
   "about.version": "Версия {version}",
   "about.body":
     "Корпоративный лаунчер для игровых проектов: один адрес конфигурации, все серверы проекта и один аккаунт для игрока.",
@@ -1148,29 +1128,6 @@ const en: Dictionary = {
   "settings.cacheCleared":
     "Configuration cache cleared. Installed builds are untouched.",
   "settings.cacheEmpty": "The configuration cache is already empty.",
-  "sections.untitled": "No section",
-  "sections.new": "New section",
-  "sections.add": "Add section",
-  "sections.dragHint":
-    "Drag a server card into a section, or choose its section on the server page.",
-  "sections.dragHandle": "Drag server {name}",
-  "sections.emptyHint":
-    "Create a section below, then open a server and choose it under “Section”. Only you can see this layout.",
-  "sections.defaultName": "Section {n}",
-  "sections.rename": "Rename",
-  "sections.renamePrompt": "Section name",
-  "sections.remove": "Delete section",
-  "sections.removeHint":
-    "Its servers go back to «No section». The servers themselves are not deleted.",
-  "sections.collapse": "Collapse section {name}",
-  "sections.expand": "Expand section {name}",
-  "sections.countOne": "{count} server",
-  "sections.countFew": "{count} servers",
-  "sections.countMany": "{count} servers",
-  "sections.move": "Section",
-  "sections.moveHint":
-    "Where this server sits in your list. Only you see this.",
-  "sections.none": "No section",
 
   "minecraft.blocked": "Launch stopped by the build check.",
   "source.packwiz": "packwiz build",
@@ -1214,6 +1171,8 @@ const en: Dictionary = {
     "The interface and format can still change — this build is before 1.0.0",
   "about.channelPreviewShort": "pre-release",
   "about.publisher": "Publisher",
+  "about.iconCredits": "Icons: Solar Icons by 480 Design",
+  "about.iconLicense": "CC BY 4.0",
   "about.version": "Version {version}",
   "about.body":
     "A corporate launcher for game projects: one configuration address, every server in the project, one account for the player.",
@@ -1771,29 +1730,6 @@ const de: Dictionary = {
   "settings.cacheCleared":
     "Konfigurations-Cache geleert. Installierte Builds bleiben unberührt.",
   "settings.cacheEmpty": "Der Konfigurations-Cache ist bereits leer.",
-  "sections.untitled": "Ohne Abschnitt",
-  "sections.new": "Neuer Abschnitt",
-  "sections.add": "Abschnitt hinzufügen",
-  "sections.dragHint":
-    "Ziehen Sie eine Serverkarte in einen Abschnitt oder wählen Sie den Abschnitt auf der Serverseite.",
-  "sections.dragHandle": "Server {name} ziehen",
-  "sections.emptyHint":
-    "Erstellen Sie unten einen Abschnitt und wählen Sie ihn anschließend beim Server unter „Abschnitt“ aus. Nur Sie sehen diese Einteilung.",
-  "sections.defaultName": "Abschnitt {n}",
-  "sections.rename": "Umbenennen",
-  "sections.renamePrompt": "Name des Abschnitts",
-  "sections.remove": "Abschnitt löschen",
-  "sections.removeHint":
-    "Die Server darin landen wieder unter «Ohne Abschnitt». Die Server selbst werden nicht gelöscht.",
-  "sections.collapse": "Abschnitt {name} einklappen",
-  "sections.expand": "Abschnitt {name} ausklappen",
-  "sections.countOne": "{count} Server",
-  "sections.countFew": "{count} Server",
-  "sections.countMany": "{count} Server",
-  "sections.move": "Abschnitt",
-  "sections.moveHint":
-    "Wo dieser Server in deiner Liste steht. Nur du siehst das.",
-  "sections.none": "Ohne Abschnitt",
 
   "minecraft.blocked": "Start durch die Build-Prüfung gestoppt.",
   "source.packwiz": "packwiz-Build",
@@ -1838,6 +1774,8 @@ const de: Dictionary = {
     "Oberfläche und Format können sich noch ändern — diese Version ist vor 1.0.0",
   "about.channelPreviewShort": "Vorabversion",
   "about.publisher": "Herausgeber",
+  "about.iconCredits": "Icons: Solar Icons von 480 Design",
+  "about.iconLicense": "CC BY 4.0",
   "about.version": "Version {version}",
   "about.body":
     "Ein Unternehmens-Launcher für Spielprojekte: eine Konfigurationsadresse, alle Server des Projekts, ein Konto für den Spieler.",
@@ -2396,29 +2334,6 @@ const fr: Dictionary = {
   "settings.cacheCleared":
     "Cache de configuration vidé. Les versions installées sont intactes.",
   "settings.cacheEmpty": "Le cache de configuration est déjà vide.",
-  "sections.untitled": "Sans section",
-  "sections.new": "Nouvelle section",
-  "sections.add": "Ajouter une section",
-  "sections.dragHint":
-    "Faites glisser une carte de serveur dans une section, ou choisissez la section sur la page du serveur.",
-  "sections.dragHandle": "Déplacer le serveur {name}",
-  "sections.emptyHint":
-    "Créez une section ci-dessous, puis ouvrez un serveur et choisissez-la dans « Section ». Cette organisation est personnelle.",
-  "sections.defaultName": "Section {n}",
-  "sections.rename": "Renommer",
-  "sections.renamePrompt": "Nom de la section",
-  "sections.remove": "Supprimer la section",
-  "sections.removeHint":
-    "Ses serveurs reviennent dans «Sans section». Les serveurs eux-mêmes ne sont pas supprimés.",
-  "sections.collapse": "Replier la section {name}",
-  "sections.expand": "Déplier la section {name}",
-  "sections.countOne": "{count} serveur",
-  "sections.countFew": "{count} serveurs",
-  "sections.countMany": "{count} serveurs",
-  "sections.move": "Section",
-  "sections.moveHint":
-    "Où ce serveur se trouve dans votre liste. Vous seul le voyez.",
-  "sections.none": "Sans section",
 
   "minecraft.blocked":
     "Lancement arrêté par la vérification de la compilation.",
@@ -2464,6 +2379,8 @@ const fr: Dictionary = {
     "L'interface et le format peuvent encore changer — cette version précède la 1.0.0",
   "about.channelPreviewShort": "préversion",
   "about.publisher": "Éditeur",
+  "about.iconCredits": "Icônes : Solar Icons par 480 Design",
+  "about.iconLicense": "CC BY 4.0",
   "about.version": "Version {version}",
   "about.body":
     "Un launcher d'entreprise pour les projets de jeu : une adresse de configuration, tous les serveurs du projet, un compte pour le joueur.",

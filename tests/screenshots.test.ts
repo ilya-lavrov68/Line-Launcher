@@ -238,13 +238,12 @@ test("browser capture stages the entire gallery before publishing", () => {
   assert.match(browser, /privacy_url/);
   assert.doesNotMatch(browser, /shot\("harmony"\)|catalogView|Гармонь/);
   assert.match(browser, /demoBannerDataUrl/);
-  assert.ok(
-    browser.indexOf(
-      'getByRole("region", { name: "Последний выбранный сервер" })',
-    ) < browser.indexOf('shot("servers")'),
-    "the directory screenshot must include the selected-server continuation hero",
-  );
   assert.match(browser, /shot\("servers"\)/);
+  assert.doesNotMatch(browser, /Последний выбранный сервер|ServerCatalogRail/);
+  assert.match(
+    read("src/components/line/ServerCard.tsx").toString("utf8"),
+    /data-line-card/,
+  );
   assert.match(browser, /workspace: "solid"/);
 });
 

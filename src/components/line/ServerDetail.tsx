@@ -2,7 +2,6 @@ import { m, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
 import {
   ArrowLeft,
-  FolderInput,
   Server,
   PackageX,
   ShieldCheck,
@@ -11,16 +10,9 @@ import {
   WifiOff,
 } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import {} from "@/components/ui/select";
 import { useT } from "@/lib/line/i18n";
 import { errorMessage, lineApi } from "@/lib/line/api";
-import { NO_SECTION, type ServerSection } from "@/lib/line/server-layout";
 import type {
   BuildIntegrityCheckResult,
   GameStatus,
@@ -76,11 +68,6 @@ export interface ServerDetailProps {
   onStop: () => void;
   onHistory: (open: boolean) => void;
   onRollback: (receipt: InstallReceipt) => void;
-  /** Player-owned sections; absent when the player has not made any yet. */
-  sections?: ServerSection[];
-  /** Section this server is in, or null for "no section". */
-  section?: string | null;
-  onSectionChange?: (section: string | null) => void;
   /** Runs the same pack check a launch runs, without launching. */
   onCheckPacks?: () => Promise<PackCheckResult>;
   /** The files the last refusal named, when it was about unproved mods. */
@@ -323,60 +310,6 @@ export default function ServerDetail(props: ServerDetailProps) {
                   {t("live.endpointLatency", { ms: liveStatus.latencyMs })}
                 </span>
               )}
-            </div>
-          )}
-          {props.onSectionChange && (props.sections?.length ?? 0) > 0 && (
-            /* Player-owned, so it is placed with the server's own details and
-               not with the provider's — and it says so, because a control that
-               moves a server in *your* list should not look like a provider
-               setting. */
-            <div className="mt-1 flex items-center gap-2">
-              <FolderInput
-                className="text-muted-foreground/70 h-3.5 w-3.5 shrink-0"
-                aria-hidden="true"
-              />
-              <Select
-                disabled={actionsBusy}
-                value={props.section ?? NO_SECTION}
-                onValueChange={(value) =>
-                  props.onSectionChange?.(
-                    value === NO_SECTION ? null : (value as string),
-                  )
-                }
-              >
-                <SelectTrigger
-                  aria-label={t("sections.move")}
-                  className="h-7 w-auto min-w-40 cursor-pointer text-xs"
-                >
-                  {/* The trigger must show the section's name, not its id:
-                      `fav` in the closed control was a real bug the first
-                      render caught, not a cosmetic one. */}
-                  <SelectValue>
-                    {(value: string | null) => {
-                      if (!value || value === NO_SECTION) {
-                        return t("sections.none");
-                      }
-                      return (
-                        props.sections?.find((section) => section.id === value)
-                          ?.name ?? t("sections.none")
-                      );
-                    }}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={NO_SECTION}>
-                    {t("sections.none")}
-                  </SelectItem>
-                  {props.sections?.map((section) => (
-                    <SelectItem key={section.id} value={section.id}>
-                      {section.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <span className="text-muted-foreground/60 text-[11px]">
-                {t("sections.moveHint")}
-              </span>
             </div>
           )}
         </div>

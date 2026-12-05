@@ -261,7 +261,6 @@ test("no component keeps a frozen Russian string of its own", () => {
     "ReleaseHistoryDialog",
     "ServerActionPanel",
     "ServerCard",
-    "ServerCatalogRail",
     "ServerDetail",
     "ServerList",
     "SettingsScreen",

@@ -218,35 +218,6 @@ test("a minecraft-mode server swaps the dock, never renders two of them", () => 
   }
 });
 
-test("the catalogue rail is tryliner's now-playing strip, translated", () => {
-  const rail = read("src/components/line/ServerCatalogRail.tsx");
-  const list = read("src/components/line/ServerList.tsx");
-  const launcher = read("src/components/line/LineLauncher.tsx");
-
-  // One region, one action. A play button here would promise a launch that may
-  // need an install first, so the strip only opens the server screen.
-  assert.match(rail, /role="region"/);
-  assert.match(rail, /aria-label=\{t\("catalog\.lastSelected"\)\}/);
-  assert.match(rail, /\{t\("catalog\.details"\)\}/);
-  assert.doesNotMatch(rail, /Играть|Остановить/);
-  // Progress is a hairline with a real progressbar role, not a decoration.
-  assert.match(rail, /role="progressbar"/);
-  assert.match(rail, /aria-valuenow=\{percent\}/);
-  assert.match(rail, /useReducedMotion\(\)/);
-
-  // The catalogue mounts it above the grid, always — there is one design now,
-  // so there is no branch that could leave it out.
-  assert.match(list, /\{rail\}/);
-  assert.doesNotMatch(launcher, /theme === /);
-  assert.match(launcher, /<ServerCatalogRail/);
-  // Status is derived from the catalogue's own data, not from the detail screen.
-  assert.match(
-    launcher,
-    /progress\?\.serverId === selected\.id \? progress : null/,
-  );
-  assert.match(launcher, /railStatus/);
-});
-
 test("the catalogue says which server needs an update or a download", () => {
   const card = read("src/components/line/ServerCard.tsx");
   const list = read("src/components/line/ServerList.tsx");
@@ -788,21 +759,20 @@ test("the page cannot shift sideways when a screen starts overflowing", () => {
   );
 });
 
-test("the featured catalogue server reads as an immersive panel", () => {
-  const rail = read("src/components/line/ServerCatalogRail.tsx");
-  const section = rail.slice(
-    rail.indexOf("data-line-server-featured"),
-    rail.indexOf("</section>"),
+test("the server directory uses oversized cards in a vertically scrollable grid", () => {
+  const list = read("src/components/line/ServerList.tsx");
+  const card = read("src/components/line/ServerCard.tsx");
+  const icons = read("src/components/ui/icons.tsx");
+  assert.match(icons, /@solar-icons\/react\/bold\//);
+  assert.doesNotMatch(icons, /@solar-icons\/react\/linear\//);
+  assert.match(list, /grid-cols-1[\s\S]*?xl:grid-cols-4/);
+  assert.match(list, /overflow-y-auto/);
+  assert.match(card, /min-h-\[17rem\]/);
+  assert.match(card, /h-36 w-full/);
+  assert.doesNotMatch(
+    list,
+    /ServerCatalogRail|data-section-id|data-server-drag/,
   );
-  assert.match(
-    section,
-    /rounded-\[var\(--radius-panel\)\]/,
-    "the featured server should use the larger panel radius",
-  );
-  assert.match(section, /min-h-64[\s\S]*?sm:min-h-72/);
-  assert.match(section, /bg-background\/75[^"]*sm:w-\[72%\]/);
-  assert.doesNotMatch(section, /bg-gradient/);
-  assert.match(section, /fetchPriority="high"/);
 });
 
 test("the sign-in plate is half the density of the shared pane", () => {
@@ -908,7 +878,7 @@ test("the sidebar blends into the backdrop while the main page stays distinct", 
   assert.match(main, /rounded-\[var\(--radius-item\)\].*border/);
   const serverCard = read("src/components/line/ServerCard.tsx");
   assert.match(serverCard, /bg-fill-subtle hover:bg-fill/);
-  assert.match(serverCard, /min-h-\[6\.5rem\]/);
+  assert.match(serverCard, /min-h-\[17rem\]/);
   assert.doesNotMatch(
     serverCard,
     /border-border\/50 bg-fill/,

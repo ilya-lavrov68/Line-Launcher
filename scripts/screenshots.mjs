@@ -692,9 +692,8 @@ try {
   await page.getByRole("dialog").waitFor({ state: "hidden" });
   await page.getByRole("button", { name: /Открыть сервер Survival/ }).waitFor();
 
-  // Return once from a server so the directory captures its real
-  // continue-playing hero, not the empty first-run state before a server has
-  // ever been selected. This is still the live component and app state.
+  // Open and return once to leave the catalogue in the same state a player
+  // sees after setup. The directory itself stays a flat card grid.
   const openSurvival = page.getByRole("button", {
     name: /Открыть сервер Survival/,
   });
@@ -712,9 +711,6 @@ try {
   await page
     .getByRole("button", { name: "Все серверы" })
     .click({ force: true });
-  await page
-    .getByRole("region", { name: "Последний выбранный сервер" })
-    .waitFor();
   await shot("servers");
 
   // Record real, reversible navigation between the section rail and catalog.
@@ -728,7 +724,8 @@ try {
     await click(page.getByRole("button", { name: "Серверы", exact: true }), {
       waitFor: () =>
         page
-          .getByRole("region", { name: "Последний выбранный сервер" })
+          .getByRole("button", { name: /Открыть сервер/ })
+          .first()
           .waitFor(),
     });
     await hold(650);

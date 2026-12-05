@@ -111,6 +111,25 @@ export default function AboutDialog({
             placement="about"
             className="border-border/40 w-full items-center! border-t pt-3"
           />
+          <p className="text-muted-foreground text-[10px]">
+            <a
+              href="https://www.figma.com/community/file/1166831539721848736"
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-foreground underline-offset-2 hover:underline"
+            >
+              {t("about.iconCredits")}
+            </a>
+            {" · "}
+            <a
+              href="https://creativecommons.org/licenses/by/4.0/"
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-foreground underline-offset-2 hover:underline"
+            >
+              {t("about.iconLicense")}
+            </a>
+          </p>
         </div>
       </DialogContent>
     </Dialog>

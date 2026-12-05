@@ -46,16 +46,20 @@ notice are in `LICENSES/Shadcn-MIT.txt` and are included in desktop bundles.
 ## Icons
 
 The default desktop app-mark artwork is adapted from Lucide's `Layers2` glyph.
-Lucide's license is preserved in `LICENSES/Lucide-LICENSE.txt` (ISC for Lucide
-icons, with the upstream Feather MIT notice included in that file). The editable
-source is `branding/assets/app-icon.svg`; desktop PNG/ICO/ICNS assets are
-generated from it with `npm run brand` (which invokes `tauri icon`). The app's
-interface also uses tree-shaken Lucide React icons. Provider-supplied replacement
-assets are the provider's responsibility.
+Its ISC license notice remains in `LICENSES/Lucide-LICENSE.txt` and is included
+in desktop bundles. The editable source is `branding/assets/app-icon.svg`;
+desktop PNG/ICO/ICNS assets are generated from it with `npm run brand` (which
+invokes `tauri icon`).
+
+The interface uses tree-shaken **Solar Icons Bold** (`@solar-icons/react`);
+icons are by 480 Design under CC BY 4.0, attributed in the About dialog, with the
+upstream notice in `LICENSES/Solar-CC-BY-4.0.txt`. Social-network glyphs use
+**MingCute** (`@mingcute/react`, Apache-2.0); its license is preserved in
+`LICENSES/MingCute-Apache-2.0.txt`. Both icon license notices are included in
+desktop bundles. Provider-supplied replacement assets are the provider's
+responsibility.
 
 ## Fonts
-
-The icon interface uses **Lucide React** (`lucide-react`), with SVG components tree-shaken into the frontend bundle. Lucide is ISC-licensed; its notice is preserved in `LICENSES/Lucide-LICENSE.txt` and included in desktop bundles.
 
 The interface and the documentation renders use **Geist** (`@fontsource-variable/geist`
 at runtime). The two TTFs in `scripts/fonts/` are the same font in a rasteriser-readable

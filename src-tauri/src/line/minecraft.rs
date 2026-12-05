@@ -28,8 +28,8 @@ use super::java;
 use super::launch::{optimal_heap_mb, player_uuid, validate_heap, GamePhase};
 use super::minecraft_core::{
     accepts_explicit_java, apply_heap, ensure_server_join, has_quick_play_token,
-    reject_dangerous_args, remove_automatic_joins, validate_instance_id,
-    validate_server_address, validate_test_mode, validate_version_id, LoaderChoice,
+    reject_dangerous_args, remove_automatic_joins, validate_instance_id, validate_server_address,
+    validate_test_mode, validate_version_id, LoaderChoice,
 };
 use super::pack::{self, DetectedInstance};
 use super::settings::{self, LauncherSettings};

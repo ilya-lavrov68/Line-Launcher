@@ -153,11 +153,9 @@ function Catalogue() {
           <ServerList
             providerName="Example project"
             servers={[minecraft]}
-            layout={{ sections: [], assignments: {} }}
             refreshing={refreshing}
             onRefresh={() => setRefreshing(true)}
             onSelect={() => {}}
-            onLayoutChange={() => {}}
           />
         </main>
       </MotionConfig>

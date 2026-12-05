@@ -59,6 +59,8 @@ test("desktop bundle includes the license and upstream notices", () => {
     "../LICENSES/Obsy-MIT.txt",
     "../LICENSES/Shadcn-MIT.txt",
     "../LICENSES/Lucide-LICENSE.txt",
+    "../LICENSES/Solar-CC-BY-4.0.txt",
+    "../LICENSES/MingCute-Apache-2.0.txt",
   ]) {
     assert.ok(resources[source], `missing bundle resource ${source}`);
     assert.ok(
@@ -71,4 +73,6 @@ test("desktop bundle includes the license and upstream notices", () => {
   assert.ok(notice.includes("Powered by Line Launcher | Plus In Plus"));
   assert.ok(notice.includes("branding/assets/app-icon.svg"));
   assert.ok(!notice.includes("src-tauri/icons/source.svg"));
+  assert.match(notice, /Solar Icons Bold/);
+  assert.match(notice, /MingCute/);
 });

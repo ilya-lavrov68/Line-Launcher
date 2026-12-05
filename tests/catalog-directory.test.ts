@@ -4,23 +4,27 @@ import test from "node:test";
 
 const read = (path: string) => readFileSync(path, "utf8");
 
-test("the catalog has one compact directory layout, not a view switch", () => {
+test("server catalogue is a flat, responsive grid of large vertically-scrollable cards", () => {
   const list = read("src/components/line/ServerList.tsx");
   const card = read("src/components/line/ServerCard.tsx");
-
   assert.match(
     list,
     /role="list"[\s\S]*?aria-label=\{t\("catalog\.servers"\)\}/,
   );
-  assert.match(list, /targets\.map\(\(group\) =>/);
-  assert.match(list, /group\.servers\.map\(\(server\) =>/);
+  assert.match(
+    list,
+    /grid-cols-1[\s\S]*?sm:grid-cols-2[\s\S]*?lg:grid-cols-3[\s\S]*?xl:grid-cols-4/,
+  );
+  assert.match(list, /max-h-\[min\(68vh,780px\)\][\s\S]*?overflow-y-auto/);
+  assert.match(list, /visibleServers\.map\(\(server\) =>/);
   assert.doesNotMatch(
     list,
-    /HarmonyCatalog|catalog\.grid|catalog\.harmony|onViewChange|view ===/,
+    /groupServers|data-section-id|data-server-drag|AddSectionButton|ServerCatalogRail/,
   );
-  assert.match(card, /min-h-\[6\.5rem\]/);
-  assert.match(card, /width=\{1600\}\s+height=\{400\}/);
+  assert.match(card, /min-h-\[17rem\]/);
+  assert.match(card, /h-36 w-full/);
   assert.match(card, /aria-label=\{t\("servers\.open", \{ name \}\)\}/);
+  assert.doesNotMatch(card, /min-h-\[6\.5rem\]/);
 });
 
 test("legacy catalog view settings load harmlessly and are dropped on the next save", () => {
@@ -37,15 +41,10 @@ test("legacy catalog view settings load harmlessly and are dropped on the next s
   assert.doesNotMatch(launcher, /changeCatalogView|catalogView/);
 });
 
-test("personal server groups and drag targets remain available in the directory", () => {
-  const list = read("src/components/line/ServerList.tsx");
-  const section = read("src/lib/line/server-layout.ts");
-
-  assert.match(list, /data-section-id=\{group\.id\}/);
-  assert.match(list, /data-server-drag=\{server\.id\}/);
-  assert.match(list, /moveServerToSection\(/);
-  assert.match(list, /<AddSectionButton/);
-  assert.match(section, /export function moveServerToSection/);
+test("server instance paths remain isolated on disk", () => {
+  const storage = read("src-tauri/src/line/storage.rs");
+  assert.match(storage, /root\.join\("instances"\)\.join\(id\)/);
+  assert.match(storage, /pub fn server_dir\(root: &Path, id: &str\)/);
 });
 
 test("demo and screenshot banners share authored abstract graphic artwork", () => {

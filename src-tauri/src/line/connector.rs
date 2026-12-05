@@ -200,10 +200,8 @@ fn matches_parent(
         if super::install::safe_entry_path(name).is_err() || name.contains('\\') {
             return Ok(false);
         }
-        if name.rsplit('/').next() == Some(child_name) {
-            if candidate.replace(name).is_some() {
-                return Ok(false);
-            }
+        if name.rsplit('/').next() == Some(child_name) && candidate.replace(name).is_some() {
+            return Ok(false);
         }
     }
     let Some(candidate) = candidate else {

@@ -173,7 +173,10 @@ pub fn sanitize_line(line: &str) -> String {
         "secret",
         "token",
     ];
-    if SENSITIVE_MARKERS.iter().any(|marker| lower.contains(marker)) {
+    if SENSITIVE_MARKERS
+        .iter()
+        .any(|marker| lower.contains(marker))
+    {
         return "[строка скрыта: возможные учётные данные]".to_owned();
     }
 

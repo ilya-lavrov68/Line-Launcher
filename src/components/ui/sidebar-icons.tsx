@@ -17,21 +17,21 @@ export type SidebarIconName =
 interface SidebarIconEntry {
   /** Set this only after the matching SVG is checked into public/icons/navigation/. */
   customAsset?: string;
-  lucideFallback: LineIcon;
+  solarIcon: LineIcon;
 }
 
 /**
  * Keep the shell's icon contract in one place. Until custom artwork is supplied,
- * every slot uses the existing Lucide glyph. Custom SVGs are monochrome alpha
- * masks, so the active/inactive icon color continues to follow `currentColor`.
+ * every slot uses a Solar Linear glyph. Custom SVGs remain alpha masks painted
+ * using currentColor, so active/inactive states follow the shared theme.
  */
 const sidebarIconRegistry: Record<SidebarIconName, SidebarIconEntry> = {
-  servers: { lucideFallback: Server },
-  wardrobe: { lucideFallback: Shirt },
-  account: { lucideFallback: UserRound },
-  settings: { lucideFallback: Settings },
-  about: { lucideFallback: Info },
-  collapse: { lucideFallback: ChevronLeft },
+  servers: { solarIcon: Server },
+  wardrobe: { solarIcon: Shirt },
+  account: { solarIcon: UserRound },
+  settings: { solarIcon: Settings },
+  about: { solarIcon: Info },
+  collapse: { solarIcon: ChevronLeft },
 };
 
 export interface SidebarIconProps {
@@ -47,8 +47,8 @@ export function SidebarIcon({
 }: SidebarIconProps) {
   const entry = sidebarIconRegistry[name];
   if (!entry.customAsset) {
-    const Fallback = entry.lucideFallback;
-    return <Fallback className={className} aria-hidden={ariaHidden} />;
+    const Icon = entry.solarIcon;
+    return <Icon className={className} aria-hidden={ariaHidden} />;
   }
 
   const mask = `url("${entry.customAsset}")`;

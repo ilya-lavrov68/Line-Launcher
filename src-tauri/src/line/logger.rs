@@ -505,7 +505,9 @@ mod tests {
             fs::write(path, "log").unwrap();
         }
         let set_modified = |path: &Path, modified| {
-            File::open(path)
+            File::options()
+                .write(true)
+                .open(path)
                 .unwrap()
                 .set_times(std::fs::FileTimes::new().set_modified(modified))
                 .unwrap();

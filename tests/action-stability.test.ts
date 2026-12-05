@@ -57,7 +57,7 @@ test("refresh preserves a current server and stable controls", () => {
   assert.doesNotMatch(refresh, /lineApi\.(?:install|mcPlay)/);
   const list = read("src/components/line/ServerList.tsx");
   assert.doesNotMatch(list, /layout !== undefined && !refreshing/);
-  assert.match(list, /disabled=\{actionsDisabled \|\| refreshing\}/);
+  assert.match(list, /disabled=\{refreshing \|\| actionsDisabled\}/);
   for (const file of [
     "ServerList",
     "SettingsScreen",

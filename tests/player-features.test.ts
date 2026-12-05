@@ -1128,24 +1128,15 @@ test("the title-bar brand mark stays pinned in the compact rail corner", () => {
   assert.doesNotMatch(titleBar, /brand\.name|railWidth|collapsed/);
 });
 
-test("the selected server art rail leads the catalog without inventing content", () => {
-  const rail = read("src/components/line/ServerCatalogRail.tsx");
-  assert.match(rail, /data-line-server-featured/);
-  assert.match(rail, /server\.banner_url/);
-  assert.match(rail, /min-h-64[\s\S]*?sm:min-h-72/);
-  assert.match(rail, /t\("catalog\.lastSelected"\)/);
-  assert.match(rail, /server\.description/);
-});
-
 test("server catalog search and install filters drive the unified directory", () => {
   const list = read("src/components/line/ServerList.tsx");
   assert.match(list, /type="search"/);
   assert.match(list, /aria-label=\{t\("catalog\.search"\)\}/);
   assert.match(list, /filterServerCatalog\(servers/);
-  assert.match(list, /groupServers\(visibleServers/);
-  assert.match(list, /group\.servers\.map\(\(server\) =>/);
+  assert.match(list, /visibleServers\.map\(\(server\) =>/);
+  assert.match(list, /visibleServers\.map\(\(server\) =>/);
   assert.match(list, /catalogFilter === filter/);
-  assert.match(list, /hasCatalogFilter/);
+  assert.match(list, /visibleServers/);
   assert.match(list, /catalog\.resultCount/);
 });
 
@@ -1193,12 +1184,12 @@ test("the active sidebar destination uses white ink without a tile fill", () => 
   assert.doesNotMatch(nav, /bg-primary\/10 text-primary/);
 });
 
-test("directory rows stand off the solid main panel without redundant outlines", () => {
+test("large directory tiles stand off the solid main panel without redundant outlines", () => {
   const card = read("src/components/line/ServerCard.tsx");
   assert.match(card, /bg-fill-subtle hover:bg-fill/);
-  assert.match(card, /min-h-\[6\.5rem\]/);
-  assert.match(card, /w-28 shrink-0/);
-  assert.match(card, /group-hover:scale-\[1\.025\]/);
+  assert.match(card, /min-h-\[17rem\]/);
+  assert.match(card, /h-36 w-full/);
+  assert.match(card, /group-hover:scale-\[1\.035\]/);
   assert.doesNotMatch(card, /border-border\/50 bg-fill/);
 });
 
@@ -1238,13 +1229,13 @@ test("the sidebar preserves its rail width, enlarges glyphs and has custom icon 
   assert.match(nav, /animate=\{\{ width: collapsed \? 48 : 184 \}\}/);
   assert.match(
     nav,
-    /<SidebarIcon[\s\S]{0,100}name=\{item\.icon\}[\s\S]{0,100}className="h-6 w-6 shrink-0"/,
+    /<SidebarIcon[\s\S]{0,100}name=\{item\.icon\}[\s\S]{0,100}className="h-7 w-7 shrink-0"/,
   );
-  assert.match(nav, /name="settings"[\s\S]{0,60}className="h-6 w-6 shrink-0"/);
-  assert.match(nav, /name="about"[\s\S]{0,60}className="h-6 w-6 shrink-0"/);
+  assert.match(nav, /name="settings"[\s\S]{0,60}className="h-7 w-7 shrink-0"/);
+  assert.match(nav, /name="about"[\s\S]{0,60}className="h-7 w-7 shrink-0"/);
   assert.match(nav, /name="collapse"/);
-  assert.match(nav, /collapsed\s*\?\s*"mx-auto h-9 w-9 justify-center px-0"/);
-  assert.match(nav, /"h-10 w-full justify-start px-2\.5"/);
+  assert.match(nav, /collapsed\s*\?\s*"mx-auto h-10 w-10 justify-center px-0"/);
+  assert.match(nav, /"h-11 w-full justify-start px-2\.5"/);
   const sidebarIcons = read("src/components/ui/sidebar-icons.tsx");
   for (const name of [
     "servers",
@@ -1257,11 +1248,11 @@ test("the sidebar preserves its rail width, enlarges glyphs and has custom icon 
     assert.match(sidebarIcons, new RegExp(`\\b${name}:`));
   }
   assert.match(sidebarIcons, /maskImage/);
-  assert.match(sidebarIcons, /lucideFallback/);
+  assert.match(sidebarIcons, /solarIcon/);
   assert.ok(
     read("public/icons/navigation/README.md").includes("currentColor"),
     "custom navigation SVG contract must explain monochrome/currentColor assets",
   );
   const icons = read("src/components/ui/icons.tsx");
-  assert.match(icons, /Shirt,[\s\S]*?from "lucide-react"/);
+  assert.match(icons, /@solar-icons\/react\/bold\/t-shirt/);
 });

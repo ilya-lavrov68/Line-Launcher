@@ -3,25 +3,24 @@
 ## Current snapshot — 2026-11-17
 
 - `npm run check` passed (`tsc -b --pretty false`).
-- `npm test` passed: **441 total, 440 passed, 1 skipped, 0 failed**.
+- `npm test` passed: **439 total, 438 passed, 1 skipped, 0 failed**.
 - `npm run build` passed. Vite reports the existing `skinview3d` chunk above its
   500 kB advisory threshold.
-- `npm run browser:restore` succeeded. The Playwright browser CDN was blocked in
-  this sandbox; the restore script then installed a matching Chromium 158 build
-  from npm and verified the executable. On this Linux x64 host it used
-  Chromium `158.0.8127.0`.
-- `npm run test:ui` passed against the restored real browser: **180 mocked IPC
-  calls, 0 page errors**. The run covered the existing 800×560 minimum-window
-  and main-navigation flows.
-- `npm run screenshots` passed through its automatic Chromium restore and
-  regenerated **14 real-browser screenshots, six GIFs, and six poster PNGs**;
-  there were 0 page errors. Screenshots, GIF canvases and posters remain native
-  1920×1080. Cursor-motion samples are now requested at 15 fps; deliberate
-  action/reading pauses retain longer frame delays. The complete media set is
-  approximately 121 MiB. The capture manifest records Chromium `158.0.8127.0`
-  and `2026-11-17`.
-- `npm run visual-evidence:check` passed: 14 screenshots and all six GIF/poster
-  pairs match their hashes. `git diff --check` passed.
+- `npm run doctor -- --frontend-only` and `npm run tauri -- --version` pass;
+  frontend preflight now checks the published ESM entrypoints of Solar and
+  MingCute instead of using CommonJS `require.resolve` against ESM-only packages.
+- `npm run test:catalog` passed in Chromium: four-column desktop grid, flat
+  catalogue, vertical overflow and two-column narrow layout.
+- `npm run test:dock` passed at both viewport widths.
+- `npm run test:ui` passed: **173 mocked IPC calls, 0 page errors**. The modal
+  focus assertion now treats Base UI's hidden focus sentinel at a tab-cycle
+  boundary as part of the modal focus scope.
+- `npm run screenshots` regenerated and visually reviewed the complete gallery:
+  **14 screenshots, six GIFs and six posters**, captured at native 1920×1080
+  from Chromium `158.0.8127.0`, with zero page errors. The GIF frames use a
+  chapter-shared palette and are recorded at 15 fps with longer reading pauses.
+- `npm run visual-evidence:check` passed against the updated screenshot/GIF/poster
+  hashes in `docs/visual-evidence.json`. `git diff --check` passed.
 
 ### Not verified in this environment
 

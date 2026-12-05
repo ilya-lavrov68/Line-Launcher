@@ -164,29 +164,25 @@ try {
     );
     await page.goto(`${base}/tests/ui/server-dock/?catalogue`);
     const refresh = page.getByRole("button", { name: "Обновить", exact: true });
-    const addSection = page.getByRole("button", { name: "Добавить секцию" });
     await refresh.waitFor();
     await page.waitForTimeout(350);
     const refreshBefore = await refresh.boundingBox();
-    const sectionBefore = await addSection.boundingBox();
+    const cards = page.locator("[data-line-card]");
+    assert.equal(await cards.count(), 1);
     await refresh.click();
     const refreshingButton = page.getByRole("button", { name: "Обновляем…" });
     await refreshingButton.waitFor();
     const refreshAfter = await refreshingButton.boundingBox();
-    const sectionAfter = await addSection.boundingBox();
     assert.ok(
       refreshBefore &&
         refreshAfter &&
         Math.abs(refreshBefore.width - refreshAfter.width) < 1,
       "refresh button resized",
     );
-    assert.ok(
-      sectionBefore &&
-        sectionAfter &&
-        Math.abs(sectionBefore.y - sectionAfter.y) < 1,
-      "add-section button moved or disappeared",
+    assert.equal(
+      await page.locator("[data-section-id], [data-server-drag]").count(),
+      0,
     );
-    assert.equal(await addSection.isDisabled(), true);
     assert.deepEqual(errors, []);
     await page.close();
   }

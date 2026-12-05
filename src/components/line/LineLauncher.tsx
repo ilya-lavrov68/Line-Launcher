@@ -36,14 +36,7 @@ import QuarantineDialog from "./QuarantineDialog";
 import ServerDetail from "./ServerDetail";
 import DownloadWidget from "./DownloadWidget";
 import { lazyScreen } from "./lazy-screen";
-import {
-  assignServer,
-  normalizeLayout,
-  pruneLayout,
-  type ServerLayout,
-} from "@/lib/line/server-layout";
 import ServerList from "./ServerList";
-import { ServerCatalogRail } from "./ServerCatalogRail";
 import SideNav, { type LineSection } from "./SideNav";
 import TitleBar from "./TitleBar";
 import WelcomeScreen from "./WelcomeScreen";
@@ -124,8 +117,6 @@ export default function LineLauncher() {
   const [section, setSection] = useState<LineSection>("servers");
   const [settings, setSettings] = useState<SettingsSnapshot | null>(null);
   const [tourOpen, setTourOpen] = useState(false);
-  const [layoutSaving, setLayoutSaving] = useState(false);
-  const layoutSavingRef = useRef(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [snapshot, setSnapshot] = useState<ConfigSnapshot | null>(null);
   const [selected, setSelected] = useState<LineServer | null>(null);
@@ -163,19 +154,6 @@ export default function LineLauncher() {
   const [history, setHistory] = useState<ReleaseHistory | null>(null);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState<string>();
-  // Catalogue rail: "what was I doing?" answered without opening a server.
-  // It reads the catalogue's own knowledge (installed ids + the live job for
-  // that id), never the detail screen's transient receipt.
-  const railServer = selected;
-  const railProgress =
-    selected && progress?.serverId === selected.id ? progress : null;
-  const railStatus = !railServer
-    ? ""
-    : railProgress
-      ? t("servers.railDownloading")
-      : installedIds.has(railServer.id)
-        ? t("servers.railInstalled")
-        : t("servers.railMissing");
   const gameActive =
     gameStatus?.phase === "starting" || gameStatus?.phase === "running";
   const actionsBusy =
@@ -658,9 +636,9 @@ export default function LineLauncher() {
   }
 
   /**
-   * Subscribed for the whole session, not only on the detail screen: the
-   * catalogue rail has to notice that a running game exited while the player
-   * was browsing another section. The handler is id-filtered by `onGame`.
+   * Keep the selected server's game status live for the detail screen, even
+   * while the player temporarily navigates to another launcher destination.
+   * The handler is id-filtered by `onGame`.
    */
   useEffect(() => {
     if (!selected) return;
@@ -852,44 +830,6 @@ export default function LineLauncher() {
     if (next === "servers" && screen === "detail") setBackgrounded(false);
     setSection(next);
     setError(undefined);
-  }
-
-  /**
-   * Saves the player's section layout.
-   *
-   * Optimistic like the sidebar toggle — collapsing a folder must feel instant —
-   * and disables further layout edits until the write completes; otherwise two
-   * fast moves could save older snapshots out of order. A failed write restores
-   * the previous snapshot. Entries for servers the provider no longer
-   * lists are pruned on the way out, so settings.json does not accumulate ids.
-   */
-  async function changeLayout(next: ServerLayout) {
-    if (!settings || layoutSavingRef.current) return;
-    layoutSavingRef.current = true;
-    setLayoutSaving(true);
-    const current = settings;
-    const cleaned = pruneLayout(
-      normalizeLayout(next),
-      snapshot?.config.servers ?? [],
-    );
-    setSettings({
-      ...current,
-      settings: { ...current.settings, serverLayout: cleaned },
-    });
-    try {
-      setSettings(
-        await lineApi.saveSettings({
-          ...current.settings,
-          serverLayout: cleaned,
-        }),
-      );
-    } catch (cause) {
-      setSettings(current);
-      setError(errorMessage(cause));
-    } finally {
-      layoutSavingRef.current = false;
-      setLayoutSaving(false);
-    }
   }
 
   async function toggleSidebar() {
@@ -1291,23 +1231,6 @@ export default function LineLauncher() {
                               snapshot && (
                                 <ServerList
                                   providerName={snapshot.config.provider.name}
-                                  layout={normalizeLayout(
-                                    settings?.settings.serverLayout,
-                                  )}
-                                  onLayoutChange={(next) =>
-                                    void changeLayout(next)
-                                  }
-                                  rail={
-                                    <ServerCatalogRail
-                                      server={selected}
-                                      status={railStatus}
-                                      progress={railProgress}
-                                      busy={actionsBusy}
-                                      onOpen={(server) =>
-                                        void selectServer(server)
-                                      }
-                                    />
-                                  }
                                   statusFor={(server) =>
                                     installedIds.has(server.id)
                                       ? t("servers.ready")
@@ -1317,7 +1240,7 @@ export default function LineLauncher() {
                                   installedIds={installedIds}
                                   stale={snapshot.stale}
                                   refreshing={refreshing}
-                                  actionsDisabled={actionsBusy || layoutSaving}
+                                  actionsDisabled={actionsBusy}
                                   onSelect={(server) =>
                                     void selectServer(server)
                                   }
@@ -1335,25 +1258,6 @@ export default function LineLauncher() {
                             key={selected.id}
                             active={
                               section === "servers" && screen === "detail"
-                            }
-                            sections={
-                              normalizeLayout(settings?.settings.serverLayout)
-                                .sections
-                            }
-                            section={
-                              normalizeLayout(settings?.settings.serverLayout)
-                                .assignments[selected.id] ?? null
-                            }
-                            onSectionChange={(next) =>
-                              void changeLayout(
-                                assignServer(
-                                  normalizeLayout(
-                                    settings?.settings.serverLayout,
-                                  ),
-                                  selected.id,
-                                  next,
-                                ),
-                              )
                             }
                             onCheckPacks={async () => {
                               await refreshConfigForMinecraft();
@@ -1379,7 +1283,7 @@ export default function LineLauncher() {
                             status={gameStatus}
                             installing={installing}
                             launching={launching}
-                            actionsBusy={actionsBusy || layoutSaving}
+                            actionsBusy={actionsBusy}
                             installError={installError}
                             launchError={launchError}
                             unprovedMods={unprovedMods}

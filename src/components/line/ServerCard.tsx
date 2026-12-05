@@ -17,15 +17,13 @@ export interface ServerCardProps {
   version?: string;
   minecraftVersion?: string;
   installed?: boolean;
-  /** Short inline status: «Готов», «Обновление», «Загрузка 45%». */
   statusLabel?: string;
-  /** Server publishes a pack manifest. */
   hasPack?: boolean;
   disabled?: boolean;
   onClick: () => void;
 }
 
-/** A compact, artwork-led directory row. Launch/install stays on server details. */
+/** Large artwork-led tile in the server catalogue. */
 export default function ServerCard({
   name,
   description,
@@ -48,7 +46,10 @@ export default function ServerCard({
 
   const showBanner = Boolean(bannerUrl) && !bannerFailed;
   const state = statusLabel
-    ? { label: statusLabel, tone: "busy" as const }
+    ? {
+        label: statusLabel,
+        tone: installed ? ("ready" as const) : ("busy" as const),
+      }
     : installed
       ? { label: t("servers.installed"), tone: "ready" as const }
       : null;
@@ -62,18 +63,18 @@ export default function ServerCard({
       aria-label={t("servers.open", { name })}
       data-line-card
       className={cn(
-        "group bg-fill-subtle hover:bg-fill flex min-h-[6.5rem] w-full items-center gap-3 rounded-[var(--radius-item)] p-2.5 text-left whitespace-normal transition-colors duration-150 sm:gap-4 sm:p-3",
+        "group bg-fill-subtle hover:bg-fill flex h-full min-h-[17rem] w-full flex-col items-stretch overflow-hidden rounded-[var(--radius-item)] p-0 text-left whitespace-normal transition-colors duration-150",
         "focus-visible:ring-primary focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2",
       )}
     >
-      <div className="bg-background relative h-[4.5rem] w-28 shrink-0 overflow-hidden rounded-[calc(var(--radius-item)-11px)] sm:h-[4.75rem] sm:w-40 sm:rounded-none md:w-48">
+      <div className="bg-background relative h-36 w-full shrink-0 overflow-hidden sm:h-40">
         {showBanner ? (
           <img
             src={bannerUrl}
             alt=""
             width={1600}
             height={400}
-            className="size-full object-cover transition-transform duration-200 group-hover:scale-[1.025]"
+            className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.035]"
             loading="lazy"
             referrerPolicy="no-referrer"
             onError={() => setBannerFailed(true)}
@@ -82,79 +83,77 @@ export default function ServerCard({
           <div className="bg-fill relative flex size-full items-center justify-center overflow-hidden">
             <div
               aria-hidden="true"
-              className="border-primary/30 absolute size-16 rotate-45 rounded-xl border"
+              className="border-primary/30 absolute size-36 rotate-45 rounded-3xl border"
             />
             <div
               aria-hidden="true"
               className="bg-primary/10 absolute inset-y-0 right-0 w-1/3"
             />
-            <div
-              data-line-icon
-              className="bg-fill-strong relative flex size-10 items-center justify-center overflow-hidden rounded-[var(--radius-control)]"
-            >
-              {iconUrl && !imageFailed ? (
-                <img
-                  src={iconUrl}
-                  alt=""
-                  width={40}
-                  height={40}
-                  className="size-full object-contain p-1"
-                  loading="lazy"
-                  referrerPolicy="no-referrer"
-                  onError={() => setImageFailed(true)}
-                />
-              ) : (
-                <Server
-                  className="text-muted-foreground size-4"
-                  aria-hidden="true"
-                />
-              )}
-            </div>
           </div>
+        )}
+        <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/65 to-transparent" />
+        <div
+          data-line-icon
+          className="border-background/60 bg-fill-strong absolute bottom-3 left-3 flex size-12 items-center justify-center overflow-hidden rounded-[var(--radius-control)] border shadow-lg"
+        >
+          {iconUrl && !imageFailed ? (
+            <img
+              src={iconUrl}
+              alt=""
+              width={48}
+              height={48}
+              className="size-full object-contain p-1"
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              onError={() => setImageFailed(true)}
+            />
+          ) : (
+            <Server
+              className="text-muted-foreground size-5"
+              aria-hidden="true"
+            />
+          )}
+        </div>
+        {state && (
+          <span className="absolute right-3 bottom-3 inline-flex max-w-[65%] items-center gap-1.5 truncate rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-sm">
+            {state.tone === "busy" ? (
+              <CloudDownload className="size-3.5 shrink-0" aria-hidden="true" />
+            ) : (
+              <Check className="size-3.5 shrink-0" aria-hidden="true" />
+            )}
+            <span className="truncate">{state.label}</span>
+          </span>
         )}
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5 py-1">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
-          <span className="text-foreground min-w-0 truncate text-[15px] font-semibold tracking-[-0.02em]">
+      <div className="flex min-h-0 w-full flex-1 flex-col gap-2 p-4">
+        <div className="flex min-w-0 items-start justify-between gap-2">
+          <span className="text-foreground line-clamp-1 text-base font-semibold tracking-[-0.02em]">
             {name}
           </span>
-          {state && (
-            <span
-              className={cn(
-                "inline-flex shrink-0 items-center gap-1.5 text-[11px] font-medium",
-                state.tone === "busy" ? "text-line-update" : "text-line-online",
-              )}
-            >
-              {state.tone === "busy" ? (
-                <CloudDownload className="size-3" aria-hidden="true" />
-              ) : (
-                <Check className="size-3" aria-hidden="true" />
-              )}
-              {state.label}
-            </span>
-          )}
+          <ArrowUpRight
+            className="text-muted-foreground mt-0.5 size-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+            aria-hidden="true"
+          />
         </div>
-        <p className="text-muted-foreground line-clamp-1 max-w-3xl text-xs leading-relaxed sm:line-clamp-2">
+        <p className="text-muted-foreground line-clamp-3 min-h-[3.75rem] w-full text-xs leading-relaxed">
           {description}
         </p>
-        <div className="text-muted-foreground flex min-w-0 items-center gap-2 text-[10px] font-medium tabular-nums">
+        <div className="text-muted-foreground border-border/50 mt-auto flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 border-t pt-2.5 text-[10px] font-medium tabular-nums">
           {minecraftVersion && (
             <span className="truncate">Minecraft {minecraftVersion}</span>
           )}
-          {minecraftVersion && version && <span aria-hidden="true">/</span>}
+          {minecraftVersion && version && <span aria-hidden="true">·</span>}
           {version && <span className="truncate">v{version}</span>}
           {(minecraftVersion || version) && hasPack && (
-            <span aria-hidden="true">/</span>
+            <span aria-hidden="true">·</span>
           )}
           {hasPack && <span className="truncate">pack.json</span>}
+          {!minecraftVersion && !version && !hasPack && (
+            <span>{t("catalog.details")}</span>
+          )}
         </div>
       </div>
-
-      <span className="text-foreground flex shrink-0 items-center gap-1.5 px-1 text-[11px] font-semibold sm:px-2">
-        <span className="hidden sm:inline">{t("catalog.details")}</span>
-        <ArrowUpRight className="size-4" aria-hidden="true" />
-      </span>
     </Button>
   );
 }

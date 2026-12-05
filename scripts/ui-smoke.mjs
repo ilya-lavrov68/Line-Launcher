@@ -578,14 +578,39 @@ try {
     .click();
   await page.getByTestId("guidebook-replay").click();
   const guideDialog = page.getByRole("dialog");
-  await guideDialog.waitFor();
-  for (let index = 0; index < 12; index += 1) await page.keyboard.press("Tab");
-  check(
-    await guideDialog.evaluate((dialog) =>
-      dialog.contains(document.activeElement),
-    ),
-    "keyboard focus escaped the modal guidebook",
-  );
+  await guideDialog.waitFor({ state: "visible" });
+  // Wait for the modal's entrance and focus-scope setup before cycling through
+  // its controls; a just-opened portal can otherwise race the browser's first
+  // Tab event on slower CI runners.
+  await page.waitForFunction(() => {
+    const dialog = document.querySelector('[role="dialog"]');
+    return dialog?.contains(document.activeElement) ?? false;
+  });
+  for (let index = 0; index < 12; index += 1) {
+    await page.keyboard.press("Tab");
+    // The focus manager may briefly return to body before its queued restore
+    // runs at the wrap boundary. Wait for that restore or the guard sentinel.
+    await page.waitForFunction(() => {
+      const dialog = document.querySelector(
+        '[aria-labelledby="launcher-tour-title"]',
+      );
+      return (
+        dialog?.contains(document.activeElement) ||
+        document.activeElement?.hasAttribute("data-base-ui-focus-guard")
+      );
+    });
+    const focus = await guideDialog.evaluate((dialog) => ({
+      inside: dialog.contains(document.activeElement),
+      guard: document.activeElement?.hasAttribute("data-base-ui-focus-guard"),
+      active: document.activeElement?.outerHTML?.slice(0, 240),
+    }));
+    // Base UI briefly lands on its aria-hidden focus sentinel at the tab-cycle
+    // boundary. It is part of the active modal's focus scope, not page content.
+    check(
+      focus.inside || focus.guard,
+      `keyboard focus escaped the modal guidebook on Tab ${index + 1}: ${JSON.stringify(focus)}`,
+    );
+  }
   const guideImage = guideDialog.locator("img");
   check(
     (await guideImage.getAttribute("src"))?.endsWith("servers.png"),
@@ -1065,107 +1090,29 @@ try {
     "a design preference is being written",
   );
 
-  // Back from the server screen lands on the single compact directory. The
-  // last-opened server remains a single, honest region above the rows; no second
-  // presentation toggle or duplicate launch shortcut is shown.
+  // Returning to the catalogue shows only the flat oversized card grid.
   await page.getByRole("button", { name: "Серверы", exact: true }).click();
-  const firstServer = page
-    .getByRole("button", { name: /^Открыть сервер/ })
-    .first();
-  await firstServer.waitFor();
-  await firstServer.click();
-  await page.locator("h1").getByText("Survival", { exact: true }).waitFor();
-  await page.getByRole("button", { name: "Все серверы", exact: true }).click();
   await page
     .getByRole("button", { name: /^Открыть сервер/ })
     .first()
     .waitFor();
   check(
-    (await page
-      .getByRole("region", { name: "Последний выбранный сервер" })
-      .count()) === 1,
-    "the last-opened server should be shown once above the directory",
-  );
-  check(
     (await page.locator("[data-line-card]").count()) === 3,
-    "the unified directory must show one row per configured server",
+    "the flat catalogue must show one large card per configured server",
   );
-  check(
-    !(await page
-      .getByRole("button", { name: "Гармонь", exact: true })
-      .count()) &&
-      !(await page.getByRole("button", { name: "Сетка", exact: true }).count()),
-    "the retired catalog view switch is still visible",
-  );
-
-  // Personal sections and dragging remain independent of the presentation.
-  await page.getByRole("button", { name: "Добавить секцию" }).click();
-  await page
-    .getByRole("button", { name: "Свернуть секцию Секция 1" })
-    .waitFor();
-
-  // Dragging changes the same player-owned layout as the section selector.
-  // Exercise an empty, collapsed destination and the return to "no section".
-  const group = page
-    .locator("[data-section-drop]")
-    .filter({ hasText: "Секция 1" });
-  await group.getByRole("button", { name: "Свернуть секцию Секция 1" }).click();
-  const sourceCard = page.locator(
-    '[data-server-drag="survival"] [data-line-card]',
-  );
-  const from = await sourceCard.boundingBox();
-  const to = await group.boundingBox();
-  if (!from || !to) throw new Error("drag targets have no bounds");
-  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(to.x + 30, to.y + to.height / 2, { steps: 12 });
-  await page.locator("[data-drag-preview]").waitFor();
-  check(
-    await group.evaluate((node) => node.className.includes("ring-2")),
-    "drag target is not highlighted",
-  );
-  await page.mouse.up();
-  check(
-    (await page.locator("[data-drag-preview]").count()) === 0,
-    "drag preview stayed after dropping",
-  );
-  await page.waitForFunction(() =>
-    window.__calls.some(
-      ([cmd, args]) =>
-        cmd === "save_settings" &&
-        args.settings.serverLayout?.assignments?.survival,
-    ),
-  );
-  await group
-    .getByRole("button", { name: "Развернуть секцию Секция 1" })
-    .click();
-  const moving = await page
-    .locator('[data-server-drag="survival"] [data-line-card]')
-    .boundingBox();
-  const unassigned = await page
-    .locator('[data-section-drop="unassigned"]')
-    .boundingBox();
-  if (!moving || !unassigned)
-    throw new Error("return drag targets have no bounds");
-  await page.mouse.move(
-    moving.x + moving.width / 2,
-    moving.y + moving.height / 2,
-  );
-  await page.mouse.down();
-  await page.mouse.move(unassigned.x + 30, unassigned.y + 10, { steps: 12 });
-  await page.mouse.up();
-  await page.waitForFunction(() => {
-    const saves = window.__calls.filter(([cmd]) => cmd === "save_settings");
-    return (
-      saves.length > 0 &&
-      !saves.at(-1)[1].settings.serverLayout?.assignments?.survival
-    );
-  });
   check(
     (await page
-      .locator('[data-section-drop="unassigned"] [data-server-drag="survival"]')
-      .count()) === 1,
-    "dragging back to the unassigned group did not move the card",
+      .locator(
+        "[data-section-id], [data-server-drag], [data-line-server-featured]",
+      )
+      .count()) === 0,
+    "legacy catalogue groups, dragging, or featured-server hero are still visible",
+  );
+  check(
+    await page
+      .locator("[role=list]")
+      .evaluate((node) => getComputedStyle(node).display === "grid"),
+    "the server directory is not rendered as a card grid",
   );
 
   await page.getByRole("button", { name: "Открыть сервер Survival" }).click();
@@ -1551,6 +1498,12 @@ try {
   // Mandatory licence credit stays visible and inside the viewport.
   for (const width of [375, 800, 1280]) {
     await page.setViewportSize({ width, height: 900 });
+    await page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        ),
+    );
     // Two copies exist in the DOM: the rail's and the sign-in page's. The
     // gate keeps its own mounted under the shell (so the catalogue behind it
     // is already warm), and the rail's is hidden while signed out. The

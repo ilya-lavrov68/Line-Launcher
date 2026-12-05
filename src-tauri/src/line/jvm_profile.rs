@@ -153,7 +153,10 @@ pub fn module_path_args(module_path: &[String]) -> Result<Vec<String>, String> {
     }
     // `-p` takes one argument; the separator is the platform's, like a classpath.
     let separator = if cfg!(windows) { ';' } else { ':' };
-    Ok(vec!["-p".to_string(), module_path.join(&separator.to_string())])
+    Ok(vec![
+        "-p".to_string(),
+        module_path.join(&separator.to_string()),
+    ])
 }
 
 /// Builds the `-DlegacyClassPath` option for the modular loaders.
@@ -194,10 +197,9 @@ mod tests {
             assert!(args.contains(&"--add-opens".to_string()), "{loader:?}");
             assert!(args.contains(&"--add-exports".to_string()), "{loader:?}");
             assert!(args.contains(&"--add-modules".to_string()), "{loader:?}");
-            assert!(
-                args.iter()
-                    .any(|a| a.starts_with("-DlegacyClassPath=") || a.starts_with("-DignoreList"))
-            );
+            assert!(args
+                .iter()
+                .any(|a| a.starts_with("-DlegacyClassPath=") || a.starts_with("-DignoreList")));
             // Every flag value is a single token: the JVM reads one argument.
             for value in args.iter().filter(|a| a.starts_with("java.")) {
                 assert!(!value.contains(' '), "flag value split: {value}");

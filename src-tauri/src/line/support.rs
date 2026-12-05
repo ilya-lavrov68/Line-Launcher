@@ -233,65 +233,6 @@ fn app_version() -> &'static str {
     super::LAUNCHER_VERSION
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn reads_every_launcher_file_and_game_launch_log() {
-        let root = tempfile::tempdir().unwrap();
-        let launcher = root.path().join(logger::DIR);
-        fs::create_dir_all(&launcher).unwrap();
-        for day in 1..=9 {
-            fs::write(
-                launcher.join(format!("launcher-2026-11-{day:02}.log")),
-                format!("launcher record {day}\n"),
-            )
-            .unwrap();
-        }
-        let long_log = launcher.join("launcher-2026-11-09.log");
-        let many_lines = (0..600)
-            .map(|line| format!("detail {line}\n"))
-            .collect::<String>();
-        fs::write(&long_log, format!("launcher record 9\n{many_lines}")).unwrap();
-        let game_logs = root.path().join("minecraft/demo/game/logs");
-        fs::create_dir_all(&game_logs).unwrap();
-        fs::write(
-            game_logs.join("launch.log"),
-            "Minecraft started\naccessToken=do-not-include-this-secret\n",
-        )
-        .unwrap();
-        let legacy_logs = root.path().join("minecraft/demo/logs");
-        fs::create_dir_all(&legacy_logs).unwrap();
-        fs::write(legacy_logs.join("launch.log"), "legacy launch output\n").unwrap();
-
-        let lines = read_logs(root.path());
-        assert!(lines.iter().any(|line| line == "launcher record 1"));
-        assert!(lines.iter().any(|line| line == "launcher record 9"));
-        assert!(lines.iter().any(|line| line == "detail 599"));
-        assert!(lines.iter().any(|line| line == "Minecraft started"));
-        assert!(lines.iter().any(|line| line == "legacy launch output"));
-        let secret = lines
-            .iter()
-            .find(|line| line.contains("accessToken"))
-            .expect("raw game log is collected for sanitizer");
-        assert_eq!(diagnostics::sanitize_line(secret), "[строка скрыта: возможные учётные данные]");
-    }
-
-    #[cfg(unix)]
-    #[test]
-    fn does_not_follow_symlinked_game_logs() {
-        use std::os::unix::fs::symlink;
-        let root = tempfile::tempdir().unwrap();
-        let outside = root.path().join("outside.log");
-        fs::write(&outside, "secret external file").unwrap();
-        let game_logs = root.path().join("minecraft/demo/game/logs");
-        fs::create_dir_all(&game_logs).unwrap();
-        symlink(&outside, game_logs.join("launch.log")).unwrap();
-        assert!(read_logs(root.path()).is_empty());
-    }
-}
-
 /// Hand a file manager the folder. The argument is a path this module built
 /// from Tauri's app-data directory, never from user input, so there is no shell
 /// string to inject into.
@@ -371,4 +312,66 @@ fn open_url(url: &str) -> LineResult<()> {
     Err(LineError::input(
         "Открытие почтового клиента не поддерживается на этой системе.",
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reads_every_launcher_file_and_game_launch_log() {
+        let root = tempfile::tempdir().unwrap();
+        let launcher = root.path().join(logger::DIR);
+        fs::create_dir_all(&launcher).unwrap();
+        for day in 1..=9 {
+            fs::write(
+                launcher.join(format!("launcher-2026-11-{day:02}.log")),
+                format!("launcher record {day}\n"),
+            )
+            .unwrap();
+        }
+        let long_log = launcher.join("launcher-2026-11-09.log");
+        let many_lines = (0..600)
+            .map(|line| format!("detail {line}\n"))
+            .collect::<String>();
+        fs::write(&long_log, format!("launcher record 9\n{many_lines}")).unwrap();
+        let game_logs = root.path().join("minecraft/demo/game/logs");
+        fs::create_dir_all(&game_logs).unwrap();
+        fs::write(
+            game_logs.join("launch.log"),
+            "Minecraft started\naccessToken=do-not-include-this-secret\n",
+        )
+        .unwrap();
+        let legacy_logs = root.path().join("minecraft/demo/logs");
+        fs::create_dir_all(&legacy_logs).unwrap();
+        fs::write(legacy_logs.join("launch.log"), "legacy launch output\n").unwrap();
+
+        let lines = read_logs(root.path());
+        assert!(lines.iter().any(|line| line == "launcher record 1"));
+        assert!(lines.iter().any(|line| line == "launcher record 9"));
+        assert!(lines.iter().any(|line| line == "detail 599"));
+        assert!(lines.iter().any(|line| line == "Minecraft started"));
+        assert!(lines.iter().any(|line| line == "legacy launch output"));
+        let secret = lines
+            .iter()
+            .find(|line| line.contains("accessToken"))
+            .expect("raw game log is collected for sanitizer");
+        assert_eq!(
+            diagnostics::sanitize_line(secret),
+            "[строка скрыта: возможные учётные данные]"
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn does_not_follow_symlinked_game_logs() {
+        use std::os::unix::fs::symlink;
+        let root = tempfile::tempdir().unwrap();
+        let outside = root.path().join("outside.log");
+        fs::write(&outside, "secret external file").unwrap();
+        let game_logs = root.path().join("minecraft/demo/game/logs");
+        fs::create_dir_all(&game_logs).unwrap();
+        symlink(&outside, game_logs.join("launch.log")).unwrap();
+        assert!(read_logs(root.path()).is_empty());
+    }
 }

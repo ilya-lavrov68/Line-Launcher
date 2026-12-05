@@ -76,7 +76,7 @@ export default function SideNav({
       data-line-glass="sidebar"
       className="relative z-20 flex min-h-0 shrink-0 flex-col"
     >
-      <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-x-hidden overflow-y-auto p-1.5">
+      <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-x-hidden overflow-y-auto p-1">
         {items.map((item) => {
           const active = section === item.id;
           const button = (
@@ -98,8 +98,8 @@ export default function SideNav({
                 "items-center gap-2.5 rounded-lg text-xs font-medium",
                 // Keep the original rail and target geometry; only the glyph grows.
                 collapsed
-                  ? "mx-auto h-9 w-9 justify-center px-0"
-                  : "h-10 w-full justify-start px-2.5",
+                  ? "mx-auto h-10 w-10 justify-center px-0"
+                  : "h-11 w-full justify-start px-2.5",
                 // focusableWhenDisabled drops the native :disabled styling, so
                 // the muted look is restored explicitly. It stays hoverable so
                 // the tooltip explaining the reason can still be read.
@@ -113,7 +113,7 @@ export default function SideNav({
             >
               <SidebarIcon
                 name={item.icon}
-                className="h-6 w-6 shrink-0"
+                className="h-7 w-7 shrink-0"
                 aria-hidden="true"
               />
               {!collapsed && <span className="truncate">{item.label}</span>}
@@ -131,7 +131,7 @@ export default function SideNav({
         })}
       </div>
 
-      <div className="flex shrink-0 flex-col gap-1 p-1.5">
+      <div className="flex shrink-0 flex-col gap-1 p-1">
         <Button
           variant="ghost"
           disabled={navigationDisabled}
@@ -142,8 +142,8 @@ export default function SideNav({
           className={cn(
             "items-center gap-2.5 rounded-lg text-xs",
             collapsed
-              ? "mx-auto h-9 w-9 justify-center px-0"
-              : "h-10 w-full justify-start px-2.5",
+              ? "mx-auto h-10 w-10 justify-center px-0"
+              : "h-11 w-full justify-start px-2.5",
             section === "settings"
               ? "text-foreground hover:bg-transparent"
               : "text-muted-foreground hover:text-foreground",
@@ -151,7 +151,7 @@ export default function SideNav({
         >
           <SidebarIcon
             name="settings"
-            className="h-6 w-6 shrink-0"
+            className="h-7 w-7 shrink-0"
             aria-hidden="true"
           />
           {!collapsed && <span className="truncate">{t("nav.settings")}</span>}
@@ -164,13 +164,13 @@ export default function SideNav({
           className={cn(
             "text-muted-foreground hover:text-foreground cursor-pointer items-center gap-2.5 rounded-lg text-xs",
             collapsed
-              ? "mx-auto h-9 w-9 justify-center px-0"
-              : "h-10 w-full justify-start px-2.5",
+              ? "mx-auto h-10 w-10 justify-center px-0"
+              : "h-11 w-full justify-start px-2.5",
           )}
         >
           <SidebarIcon
             name="about"
-            className="h-6 w-6 shrink-0"
+            className="h-7 w-7 shrink-0"
             aria-hidden="true"
           />
           {!collapsed && <span className="truncate">{t("nav.about")}</span>}
@@ -191,14 +191,14 @@ export default function SideNav({
           className={cn(
             "text-muted-foreground hover:text-foreground cursor-pointer items-center gap-2.5 rounded-lg text-xs",
             collapsed
-              ? "mx-auto h-9 w-9 justify-center px-0"
-              : "h-10 w-full justify-start px-2.5",
+              ? "mx-auto h-10 w-10 justify-center px-0"
+              : "h-11 w-full justify-start px-2.5",
           )}
         >
           <SidebarIcon
             name="collapse"
             className={cn(
-              "h-6 w-6 shrink-0 transition-transform",
+              "h-7 w-7 shrink-0 transition-transform",
               collapsed && "rotate-180",
             )}
             aria-hidden="true"

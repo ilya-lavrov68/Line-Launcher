@@ -1778,7 +1778,7 @@ mod tests {
     }
 
     #[test]
-    fn foreign_mods_need_explicit_proof_and_proof_does_not_cover_links() {
+    fn unproved_foreign_mods_are_reported_even_when_proven_mods_are_present() {
         let temp = tempfile::tempdir().unwrap();
         let cache = temp.path().join("mods/.connector/temp");
         std::fs::create_dir_all(&cache).unwrap();
@@ -1794,10 +1794,13 @@ mod tests {
         ))
         .is_ok());
         std::fs::write(cache.join("foreign.jar"), b"unknown").unwrap();
-        assert!(check_live_mods_with(temp.path(), &[], |name| Ok(
-            name == "mods/.connector/temp/parent$child.jar"
-        ))
-        .is_err());
+        assert_eq!(
+            check_live_mods_with(temp.path(), &[], |name| {
+                Ok(name == "mods/.connector/temp/parent$child.jar")
+            })
+            .unwrap(),
+            vec!["mods/.connector/temp/foreign.jar"]
+        );
     }
 
     #[cfg(unix)]

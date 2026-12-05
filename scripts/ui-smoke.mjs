@@ -1498,6 +1498,12 @@ try {
   // Mandatory licence credit stays visible and inside the viewport.
   for (const width of [375, 800, 1280]) {
     await page.setViewportSize({ width, height: 900 });
+    await page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve)),
+        ),
+    );
     // Two copies exist in the DOM: the rail's and the sign-in page's. The
     // gate keeps its own mounted under the shell (so the catalogue behind it
     // is already warm), and the rail's is hidden while signed out. The

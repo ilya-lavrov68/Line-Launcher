@@ -9,6 +9,7 @@ export const LINE_SUPPORTED_FEATURES = [
   "private-ipc-v1",
   "offline-launch-v1",
   "skin-upload-v1",
+  "dashboard-v1",
 ] as const;
 export type LineFeature = (typeof LINE_SUPPORTED_FEATURES)[number];
 
@@ -22,6 +23,26 @@ export interface LineAccountAuth {
   login_url: string;
   /** Same request/response contract as login_url. Omit to disable registration. */
   register_url?: string;
+}
+
+export interface LineHomeAnnouncementTranslation {
+  body: string;
+  title?: string;
+  action_label?: string;
+  action_url?: string;
+}
+
+export interface LineHomeAnnouncement {
+  translations: Partial<
+    Record<"ru" | "en" | "de" | "fr", LineHomeAnnouncementTranslation>
+  >;
+  /** RFC 3339 timestamp in UTC. */
+  expires_at?: string;
+}
+
+export interface LineHomeConfig {
+  featured_server_id?: string;
+  announcement?: LineHomeAnnouncement;
 }
 
 export interface LineProvider {
@@ -233,6 +254,8 @@ export interface LineConfig {
   cache_ttl_seconds?: number;
   /** Additional required capabilities. Unknown features fail closed. */
   required_features?: LineFeature[];
+  /** Optional provider-authored dashboard content; never a build catalogue. */
+  home?: LineHomeConfig;
   servers: LineServer[];
 }
 

@@ -200,6 +200,16 @@ test("every PR is gated on full screenshots, guidebook refresh, docs, and hash e
     instructions,
     /full real-browser `npm run screenshots` capture/i,
   );
+  assert.match(instructions, /Mandatory changelog entry/);
+  assert.match(
+    instructions,
+    /update `CHANGELOG\.md` in the same branch and PR/,
+  );
+  assert.match(template, /\*\*Changelog:\*\* Updated `CHANGELOG\.md`/);
+  assert.match(
+    read("CONTRIBUTING.md"),
+    /Обновляйте `CHANGELOG\.md` в том же PR/,
+  );
   assert.match(template, /all six GIFs and all six posters/);
   assert.match(template, /\*\*Integrity:\*\* `npm run visual-evidence:check`/);
   assert.match(template, /docs\/visual-evidence\.json/);
@@ -215,8 +225,8 @@ test("documentation has one active roadmap and labels current integration limits
   assert.match(roadmap, /Единственное место для активных планов проекта/);
   assert.match(roadmap, /не передавать UUID из\s+интерфейса лаунчера/i);
   assert.match(roadmap, /не добавлять endpoint, поля ответа, mock-метрики/i);
-  assert.match(verification, /439 total, 438 passed, 1 skipped, 0 failed/);
-  assert.match(verification, /14 screenshots/);
+  assert.match(verification, /446 passed, 1 skipped, 0 failed.*447 total/);
+  assert.match(verification, /15 screenshots/);
   assert.match(verification, /1920×1080/);
   assert.match(verification, /mocked Tauri IPC/);
   assert.match(

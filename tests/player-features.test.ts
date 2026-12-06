@@ -1173,15 +1173,17 @@ test("server details use a roomier responsive frame and handle motion and failed
   assert.match(detail, /onError=\{\(\) => setIconFailed\(true\)\}/);
 });
 
-test("the active sidebar destination uses white ink without a tile fill", () => {
+test("the active sidebar destination uses a tonal pistachio indicator", () => {
   const nav = read("src/components/line/SideNav.tsx");
   assert.match(nav, /aria-current=\{active \? "page" : undefined\}/);
-  assert.match(nav, /active\s*\?\s*"text-foreground hover:bg-transparent"/);
   assert.match(
     nav,
-    /section === "settings"[\s\S]{0,90}\? "text-foreground hover:bg-transparent"/,
+    /active\s*\?\s*"bg-primary\/10 text-primary hover:bg-primary\/15"/,
   );
-  assert.doesNotMatch(nav, /bg-primary\/10 text-primary/);
+  assert.match(
+    nav,
+    /section === "settings"[\s\S]{0,90}\? "bg-primary\/10 text-primary hover:bg-primary\/15"/,
+  );
 });
 
 test("large directory tiles stand off the solid main panel without redundant outlines", () => {

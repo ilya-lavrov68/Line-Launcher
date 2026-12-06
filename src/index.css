@@ -22,52 +22,81 @@
 /* ─────────────────────────── theme palette ─────────────────────────── */
 
 :root {
-  --radius: 12px;
-  --background: #0d1117;
-  --foreground: #f2f1ec;
+  --radius: 14px;
+  /* Material 3-style dark tonal surfaces: near-black stays the canvas, while
+   * successive charcoal layers provide hierarchy without bright borders. */
+  --background: #090b09;
+  --foreground: #e8ebe4;
   --card: transparent;
-  --card-foreground: #f2f1ec;
-  --popover: #171d25;
-  --popover-foreground: #f2f1ec;
-  /* White is the single interface accent. It marks primary actions and active
-   * states; green, amber, and red remain reserved for semantic status. */
-  --primary: #ffffff;
-  --primary-foreground: #111210;
-  --secondary: rgba(229, 237, 248, 0.075);
-  --secondary-foreground: #e6e5df;
-  --muted: rgba(229, 237, 248, 0.045);
-  --muted-foreground: oklch(0.72 0.012 250);
-  --accent: rgba(255, 255, 255, 0.1);
-  --accent-foreground: #ffffff;
+  --card-foreground: #e8ebe4;
+  --popover: #191d18;
+  --popover-foreground: #e8ebe4;
+  /* Brand accent selected with the player: pistachio #DCF4CA. Use it for
+   * primary actions and selected states; status colors remain semantic. */
+  --primary: #dcf4ca;
+  --primary-foreground: #141a10;
+  --secondary: color-mix(in srgb, var(--primary) 9%, transparent);
+  --secondary-foreground: #dce3d5;
+  --muted: color-mix(in srgb, var(--primary) 4.5%, transparent);
+  --muted-foreground: #a5ada0;
+  --accent: color-mix(in srgb, var(--primary) 12%, transparent);
+  --accent-foreground: #e7f3dd;
   --destructive: oklch(0.66 0.21 22);
-  /* Saturated red reserved for the window close control; error copy keeps its
-   * own lighter semantic color above. */
   --destructive-strong: oklch(0.58 0.24 27);
-  --border: rgba(220, 231, 245, 0.14);
-  --input: rgba(220, 231, 245, 0.2);
-  --ring: rgba(255, 255, 255, 0.64);
-  --sidebar: #10110f;
-  --sidebar-foreground: #f2f1ec;
+  --border: color-mix(in srgb, var(--primary) 12%, transparent);
+  --input: color-mix(in srgb, var(--primary) 19%, transparent);
+  --ring: color-mix(in srgb, var(--primary) 72%, transparent);
+  --sidebar: #0e110d;
+  --sidebar-foreground: #e8ebe4;
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: rgba(255, 255, 255, 0.065);
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: rgba(244, 242, 234, 0.08);
+  --sidebar-accent: color-mix(in srgb, var(--primary) 9%, transparent);
+  --sidebar-accent-foreground: #e7f3dd;
+  --sidebar-border: color-mix(in srgb, var(--primary) 8%, transparent);
   --sidebar-ring: var(--ring);
-  /* Pure white on the vivid red close control for clear, high-contrast shape. */
   --destructive-foreground: #fff;
+
+  /* Explicit MD3 semantic roles, mapped onto the app's existing shadcn slots.
+   * Keep component code on the semantic aliases above; these names make the
+   * palette auditable and keep surface/on-surface pairs unambiguous. */
+  --md-sys-color-primary: var(--primary);
+  --md-sys-color-on-primary: #141a10;
+  --md-sys-color-primary-container: color-mix(
+    in srgb,
+    var(--primary) 18%,
+    #090b09
+  );
+  --md-sys-color-on-primary-container: var(--primary);
+  --md-sys-color-secondary: #c1cbb9;
+  --md-sys-color-on-secondary: #1b2117;
+  --md-sys-color-secondary-container: #293025;
+  --md-sys-color-on-secondary-container: #dce3d5;
+  --md-sys-color-tertiary: #b8cbb1;
+  --md-sys-color-on-tertiary: #1c251a;
+  --md-sys-color-error: #ffb4ab;
+  --md-sys-color-on-error: #690005;
+  --md-sys-color-surface: #090b09;
+  --md-sys-color-on-surface: #e8ebe4;
+  --md-sys-color-on-surface-variant: #a5ada0;
+  --md-sys-color-surface-container-lowest: #070907;
+  --md-sys-color-surface-container-low: #10130f;
+  --md-sys-color-surface-container: #151914;
+  --md-sys-color-surface-container-high: #1b201a;
+  --md-sys-color-surface-container-highest: #222820;
+  --md-sys-color-outline: #858d80;
+  --md-sys-color-outline-variant: #3a4136;
 
   /* ── the quiet-fill ladder and the glass surface ──
    *
    * The glass is translucent on purpose: the colour of the window lives in the
    * backdrop, and a panel is a pane in front of it, not a hole cut through it.
-   * The tint density is unchanged; only the interface accent and quiet-fill
-   * colors have been refreshed. The pane remains dark, translucent, and free of
-   * blur so the selected live backdrop still reads through. */
-  --fill-subtle: rgba(229, 237, 248, 0.045);
-  --fill: rgba(229, 237, 248, 0.075);
-  --fill-hover: rgba(244, 242, 234, 0.11);
-  --fill-strong: rgba(244, 242, 234, 0.16);
+   * The pane remains dark and translucent, with a warmer charcoal-green tint
+   * and pistachio-based quiet fills. It stays free of blur so the selected live
+   * backdrop still reads through. */
+  --fill-subtle: color-mix(in srgb, var(--primary) 3.5%, transparent);
+  --fill: color-mix(in srgb, var(--primary) 6.5%, transparent);
+  --fill-hover: color-mix(in srgb, var(--primary) 9.5%, transparent);
+  --fill-strong: color-mix(in srgb, var(--primary) 14%, transparent);
   /* One fill, one name. `--glass-surface` is the token `[data-line-glass]`
    * reads; `--surface-glass` stays as its alias so nothing that still names the
    * old slot points at a value that no longer exists. */
@@ -80,9 +109,9 @@
   --line-error: var(--destructive);
 
   /* Shape scale: control → item → panel (tryliner's three steps). */
-  --radius-control: 8px;
-  --radius-item: 12px;
-  --radius-panel: 18px;
+  --radius-control: 12px;
+  --radius-item: 16px;
+  --radius-panel: 24px;
 
   /* Motion: one curve for enter/exit, springs for things that land. */
   --ease-line: cubic-bezier(0.22, 1, 0.36, 1);
@@ -91,7 +120,7 @@
 
   /* One near-neutral black base beneath the live haze. The page itself stays flat; all
    * atmospheric motion belongs to AnimatedBackdrop, never to a CSS wash. */
-  --line-canvas: #0b0c0b;
+  --line-canvas: #080a08;
 
   /* ── workspace finishes ────────────────────────────────────────────────
    *
@@ -112,69 +141,45 @@
    * the sign-in plate from `--glass-surface-gate` —
    * and a component-by-component switch would drift the moment one of them
    * was touched. */
-  --line-solid-panel: #1c232d;
+  --line-solid-panel: #131712;
 
-  /* Glass: a dark pane over the moving backdrop — the state this design had
-   * before it was inverted. `rgba(9,12,20,0.48)` lets the colour field read
-   * through the panel while keeping light text legible on it, which is the
-   * «чуть затемняющая панель» the brief asks for. Not white: a white pane on
-   * a dark window is a board, and it hides the backdrop the design is built
-   * around. */
+  /* Glass: a dark pane over the moving backdrop. The charcoal veil lets the
+   * colour field read through while keeping light text legible — a darkening
+   * panel, not a bright sheet that hides the backdrop. */
   /* The shared pane: a darkening tint. Everything that is *not* the shell —
    * cards, the dock, rows inside a pane — sits on this. */
-  --glass-surface: rgba(12, 17, 24, 0.48);
-  --glass-surface-strong: rgba(12, 17, 24, 0.62);
-  /* The sign-in card. A page-level plate rather than a card inside a pane, so
-   * it does not borrow the shell's light grey: it keeps the established dark
-   * veil (`rgba(10,12,16,0.225)`). A veil, not a sheet — the plate darkens
-   * what is behind it and the light ink reads on the result. */
-  --glass-surface-gate: rgba(12, 17, 24, 0.24);
-  /* The page and sign-in plates keep the established dark veil. The rail has
-   * its own separate treatment so it reads as navigation, not a second copy
-   * of the panel beside it.
-   *
-   * A veil, not a sheet. The pane darkens what is behind it, so the colour
-   * field still reads through, and the ink on it is light — the pairing the
-   * rest of the palette already uses on the `#0b0c0b` canvas.
-   *
-   * Why not a light sheet, which this used to be: the backdrop under the pane
-   * is almost black (measured luminance 0.014–0.088 across the page pane), so
-   * a light wash composites brighter than everything else in the window and
-   * the pane stops being glass and becomes the only lit surface. The dark veil
-   * keeps the colour field the brightest thing in the window, which is what
-   * the design is built around.
-   *
-   * Density is deliberately the gate's, not the shared pane's 0.45: over a
-   * whole screen at 0.45 the field disappeared behind the plate. At 0.225 the
-   * plate is a clear surface at the rounded edge and the field still moves
-   * underneath it. Readability is not what pays for it — light ink on a darker
-   * composite reads *better* the more veil there is. */
-  --glass-surface-shell: rgba(12, 17, 24, 0.24);
-  /* Light ink on the unchanged dark wash. */
-  --glass-shell-ink: oklch(0.97 0.008 250);
-  /* The quiet slot runs lighter than the canvas's own `--glass-ink-soft`
-   * (0.72) because the pane is *not* opaque: body copy can sit over a bright
-   * stop of the backdrop, and the wash only takes the edge off it. 0.92 is the
-   * step that clears 4.58:1 on the worst backdrop; 0.80 measured 2.74:1 on
-   * `frost` and had to go. */
-  --glass-shell-ink-soft: oklch(0.92 0.01 250);
+  --glass-surface: rgba(9, 12, 9, 0.6);
+  --glass-surface-strong: rgba(9, 12, 9, 0.72);
+  /* The sign-in card. A page-level plate rather than a card inside a pane.
+   * Its charcoal veil darkens the backdrop while keeping light ink readable. */
+  --glass-surface-gate: rgba(9, 12, 9, 0.3);
+  /* Page and sign-in plates are tonal veils, not bright sheets: they keep the
+   * charcoal canvas grounded while allowing the animated backdrop to show
+   * through. The rail stays transparent to read as navigation. The gate and
+   * workspace share the same veil density so their surfaces feel coherent. */
+  --glass-surface-shell: rgba(9, 12, 9, 0.3);
+  /* Soft neutral ink on the dark charcoal veil. */
+  --glass-shell-ink: #e8ebe4;
+  /* Body copy stays softer than headings without dropping into low contrast
+   * over the partly transparent charcoal veil. */
+  --glass-shell-ink-soft: #d0d7c9;
   /* State colours keep their canvas lightness: the pane is dark again, so
    * «проверена» can be drawn in the same green it is drawn in everywhere
    * else. */
   --glass-shell-online: oklch(0.8 0.17 155);
   --glass-shell-update: oklch(0.82 0.15 85);
   --glass-shell-error: oklch(0.72 0.19 22);
-  --glass-ink: oklch(0.97 0.008 250);
-  --glass-ink-soft: oklch(0.72 0.012 250);
-  --glass-ink-faint: oklch(0.62 0.012 250);
-  --glass-hairline: rgba(255, 255, 255, 0.1);
-  --glass-fill-subtle: rgba(255, 255, 255, 0.045);
-  --glass-fill: rgba(255, 255, 255, 0.07);
-  --glass-fill-hover: rgba(255, 255, 255, 0.1);
-  --glass-fill-strong: rgba(255, 255, 255, 0.14);
-  --glass-border: rgba(220, 231, 245, 0.14);
-  --glass-input: rgba(220, 231, 245, 0.2);
-  --glass-ring: rgba(255, 255, 255, 0.64);
+  --glass-ink: #e8ebe4;
+  --glass-ink-soft: #a5ada0;
+  --glass-ink-faint: #818a7c;
+  --glass-hairline: color-mix(in srgb, var(--primary) 10%, transparent);
+  --glass-fill-subtle: color-mix(in srgb, var(--primary) 3.5%, transparent);
+  --glass-fill: color-mix(in srgb, var(--primary) 6.5%, transparent);
+  --glass-fill-hover: color-mix(in srgb, var(--primary) 9.5%, transparent);
+  --glass-fill-strong: color-mix(in srgb, var(--primary) 14%, transparent);
+  --glass-border: color-mix(in srgb, var(--primary) 12%, transparent);
+  --glass-input: color-mix(in srgb, var(--primary) 19%, transparent);
+  --glass-ring: color-mix(in srgb, var(--primary) 72%, transparent);
   --glass-online: oklch(0.8 0.17 155);
   --glass-offline: oklch(0.66 0.02 250);
   --glass-update: oklch(0.82 0.15 85);
@@ -328,12 +333,7 @@
    * backdrop stays the same in both choices; only the plate over these bands
    * changes. */
   .line-workspace-swatch {
-    background-image: linear-gradient(
-      135deg,
-      oklch(0.42 0.11 265),
-      oklch(0.55 0.13 200) 45%,
-      oklch(0.35 0.09 300)
-    );
+    background-image: linear-gradient(135deg, #090b09, #1d2819 48%, #10130f);
   }
 
   /* Solid is the default finish, so the rule matches two states: the
@@ -353,11 +353,11 @@
   /* Paint the distinct main plate and sign-in gate from the saved finish;
    * navigation stays transparent in either state. */
   :root[data-line-workspace="glass"] [data-line-glass="main"] {
-    background-color: rgba(12, 17, 24, 0.24);
+    background-color: rgba(9, 12, 9, 0.3);
   }
 
   :root[data-line-workspace="glass"] [data-line-glass="gate"] {
-    background-color: rgba(12, 17, 24, 0.24);
+    background-color: rgba(9, 12, 9, 0.3);
   }
 
   :root:not([data-line-workspace="glass"]) [data-line-glass="main"],
@@ -939,5 +939,66 @@ input[id*="hidden-input"],
   }
   ::-webkit-scrollbar-thumb {
     transition: none;
+  }
+}
+
+/* Responsive list-detail server browsing. The breakpoint belongs to the
+ * available pane (after the persistent navigation rail), not the window size. */
+[data-main-pane] {
+  container-name: main-pane;
+  container-type: inline-size;
+}
+
+main[data-server-detail-layout="true"] {
+  overflow-y: auto;
+}
+
+.server-detail-list-pane {
+  display: none;
+}
+
+.server-detail-pane:not([hidden]) {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+@container main-pane (min-width: 840px) {
+  main[data-server-detail-layout="true"] {
+    overflow: hidden;
+  }
+
+  main[data-server-detail-layout="true"] > .main-content-wrapper {
+    display: grid;
+    min-height: 0;
+    grid-template-columns: minmax(250px, 0.36fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 1.25rem;
+    max-width: none;
+  }
+
+  main[data-server-detail-layout="true"] .server-detail-list-pane {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  main[data-server-detail-layout="true"]
+    .server-detail-list-pane
+    [data-server-list-layout="list-detail"] {
+    height: 100%;
+  }
+
+  main[data-server-detail-layout="true"] .server-detail-server-rows {
+    flex: 1;
+  }
+
+  main[data-server-detail-layout="true"] .server-detail-pane:not([hidden]) {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 }

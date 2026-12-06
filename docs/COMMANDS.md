@@ -55,14 +55,14 @@ npm ci         →  то же, но строго по package-lock.json (как 
 
 ## Сборка релиза
 
-| Команда                 | Что делает                                                                                                                           |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `npm run tauri:build`   | Установщики под текущую ОС. Полный отчёт — [BUILD.md](BUILD.md), [INSTALLER.md](INSTALLER.md).                                       |
-| `npm run check:tauri`   | CI-гейт: версии `tauri`-крейта и `@tauri-apps/api` совпадают по major.minor.                                                         |
-| `npm run icon:check`    | Проверка иконки Windows: размеры и формат, которые ждёт установщик.                                                                  |
-| `npm run pack:manifest` | `pack.json` для ZIP целой сборки Minecraft. Аргументы — см. ниже.                                                                    |
-| `npm run version:sync`  | Разложить одну версию по пяти файлам (`package.json`, `Cargo.toml`, …). С аргументом поднимает номер: `npm run version:sync 0.15.0`. |
-| `npm run version:check` | Проверить, что версии не разъехались. Вызывается из `build`.                                                                         |
+| Команда                 | Что делает                                                                                                                                                                      |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run tauri:build`   | Установщики под текущую ОС. Полный отчёт — [BUILD.md](BUILD.md), [INSTALLER.md](INSTALLER.md).                                                                                  |
+| `npm run check:tauri`   | CI-гейт: версии `tauri`-крейта и `@tauri-apps/api` совпадают по major.minor.                                                                                                    |
+| `npm run icon:check`    | Проверка иконки Windows: размеры и формат, которые ждёт установщик.                                                                                                             |
+| `npm run pack:manifest` | `pack.json` для ZIP целой сборки Minecraft. Аргументы — см. ниже.                                                                                                               |
+| `npm run version:sync`  | Синхронизировать версию из `version.json` в `package.json`, `package-lock.json`, `Cargo.toml`, Tauri и Cargo.lock. С аргументом поднимает номер: `npm run version:sync 0.16.0`. |
+| `npm run version:check` | Проверить, что версии не разъехались. Вызывается из `build`.                                                                                                                    |
 
 `pack:manifest` принимает аргументы: `node scripts/pack-manifest.mjs pack.zip
 https://cdn.example.com/pack.zip [--version 1.21.1] [--out .provider/pack.json]`.

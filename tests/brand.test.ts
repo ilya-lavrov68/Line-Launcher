@@ -30,24 +30,31 @@ function clone(): BrandConfig {
   return JSON.parse(JSON.stringify(shipped)) as BrandConfig;
 }
 
-test("the shipped config carries no colour settings at all", () => {
-  // The palette is fixed. What must hold is not "the override is empty" — an
-  // empty override can become a full one in the next release — but that the
-  // schema has nowhere to put a colour.
-  assert.ok(!("preset" in shipped));
-  assert.ok(!("palette" in shipped));
+test("the shipped brand config defines a single validated accent", () => {
+  assert.equal(shipped.theme?.accent, "#DCF4CA");
   const result = validateBrand(shipped);
-  assert.ok(!("palette" in result));
+  assert.equal(result.accentColor, "#DCF4CA");
 });
 
-test("the generated stylesheet cannot recolour anything", () => {
-  const css = renderCss();
-  // No custom properties, no :root block: nothing here can beat src/index.css.
-  assert.ok(!css.includes(":root"), "must not emit a :root block");
-  assert.ok(!css.includes("--primary"), "must not emit colour tokens");
-  assert.ok(!css.includes("--radius"), "must not emit geometry");
-  // It is still a valid CSS file, because src/index.tsx imports it.
+test("the generated stylesheet overrides only the primary accent role", () => {
+  const css = renderCss("#DCF4CA");
+  assert.match(css, /--primary: #DCF4CA/);
+  assert.match(css, /--md-sys-color-primary: #DCF4CA/);
+  assert.match(css, /--line-accent: #DCF4CA/);
+  assert.ok(!css.includes("--background:"), "surfaces remain shared");
+  assert.ok(!css.includes("--radius"), "geometry remains shared");
   assert.ok(css.includes("GENERATED"));
+});
+
+test("brand accent syntax and primary-label contrast are validated", () => {
+  for (const accent of ["red", "#fff", "#GG0000", "#000000", "#141A10"]) {
+    const config = clone();
+    config.theme = { accent };
+    assert.throws(() => validateBrand(config), /theme.accent/);
+  }
+  const valid = clone();
+  valid.theme = { accent: "#81C8FF" };
+  assert.equal(validateBrand(valid).accentColor, "#81C8FF");
 });
 
 test("a config that still sets colours fails with a reason, not an unknown key", () => {
@@ -58,7 +65,8 @@ test("a config that still sets colours fails with a reason, not an unknown key",
       config[key] = value;
       assert.throws(
         () => validateBrand(config),
-        /palette is fixed/,
+        /theme\.accent/,
+
         `accepted ${key}=${JSON.stringify(value)}`,
       );
     }
@@ -192,7 +200,10 @@ test("tauri overlay carries product identity and icon set", () => {
 test("rendered output is deterministic", () => {
   const a = validateBrand(shipped);
   const b = validateBrand(clone());
-  assert.equal(renderCss(), renderCss());
+  assert.equal(
+    renderCss(shipped.theme?.accent),
+    renderCss(shipped.theme?.accent),
+  );
   assert.equal(renderTs(a.config, null), renderTs(b.config, null));
   assert.equal(
     renderTauriOverlay(a.config, true),
@@ -230,7 +241,7 @@ test("a leftover presets.json is refused by the generator, not ignored", () => {
           },
         ),
       (error: { stderr?: string }) => {
-        assert.match(String(error.stderr), /palette is fixed/);
+        assert.match(String(error.stderr), /theme\.accent/);
         return true;
       },
     );

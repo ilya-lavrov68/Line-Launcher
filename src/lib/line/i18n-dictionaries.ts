@@ -601,6 +601,24 @@ export const ru = {
     "Офлайн-сборка провайдера: используется ник аккаунта проекта, отдельный билет сервера и Microsoft-вход не требуются.",
   "launch.ipcOff":
     "Сборка установлена, но провайдер не включил запуск через приватный IPC.",
+
+  "nav.home": "Главная",
+  "home.title": "Добро пожаловать, {provider}",
+  "home.subtitle": "Выберите сервер проекта, чтобы открыть его подробности.",
+  "home.continue": "Продолжить",
+  "home.continueHint": "Последний выбранный сервер",
+  "home.featured": "Выбор проекта",
+  "home.openServer": "Открыть сервер {name}",
+  "home.browse": "Все серверы",
+  "home.announcement": "Объявление проекта",
+  "home.noServersTitle": "Серверов пока нет",
+  "home.noServersBody":
+    "Провайдер ещё не опубликовал серверы. Загляните позже.",
+  "home.staleSelection":
+    "Последний выбранный сервер больше недоступен. Выберите другой из списка.",
+  "home.featuredUnavailable":
+    "Выделенный сервер проекта сейчас недоступен. Откройте список, чтобы выбрать сервер.",
+  "home.noRecent": "Вы ещё не выбирали сервер. Откройте список, чтобы начать.",
 } as const;
 
 export type MessageKey = keyof typeof ru;
@@ -1199,6 +1217,25 @@ const en: Dictionary = {
     "Offline provider build: the project account name is used, no separate server ticket or Microsoft sign-in is needed.",
   "launch.ipcOff":
     "The build is installed, but the provider did not enable launching over private IPC.",
+
+  "nav.home": "Home",
+  "home.title": "Welcome to {provider}",
+  "home.subtitle": "Choose a project server to view its details.",
+  "home.continue": "Continue",
+  "home.continueHint": "Last selected server",
+  "home.featured": "Project pick",
+  "home.openServer": "Open {name}",
+  "home.browse": "All servers",
+  "home.announcement": "Project announcement",
+  "home.noServersTitle": "No servers yet",
+  "home.noServersBody":
+    "The provider has not published any servers yet. Check back later.",
+  "home.staleSelection":
+    "Your last selected server is no longer available. Choose another from the list.",
+  "home.featuredUnavailable":
+    "The project’s featured server is unavailable. Open the list to choose a server.",
+  "home.noRecent":
+    "You have not selected a server yet. Open the list to get started.",
 };
 
 const de: Dictionary = {
@@ -1803,6 +1840,25 @@ const de: Dictionary = {
     "Offline-Provider-Build: Es wird der Name des Projektkontos verwendet, kein separates Server-Ticket und keine Microsoft-Anmeldung nötig.",
   "launch.ipcOff":
     "Der Build ist installiert, aber der Provider hat den Start über privates IPC nicht aktiviert.",
+
+  "nav.home": "Startseite",
+  "home.title": "Willkommen bei {provider}",
+  "home.subtitle": "Wähle einen Projektserver aus, um seine Details anzusehen.",
+  "home.continue": "Fortsetzen",
+  "home.continueHint": "Zuletzt ausgewählter Server",
+  "home.featured": "Auswahl des Projekts",
+  "home.openServer": "Server {name} öffnen",
+  "home.browse": "Alle Server",
+  "home.announcement": "Mitteilung des Projekts",
+  "home.noServersTitle": "Noch keine Server",
+  "home.noServersBody":
+    "Der Anbieter hat noch keine Server veröffentlicht. Schau später wieder vorbei.",
+  "home.staleSelection":
+    "Der zuletzt ausgewählte Server ist nicht mehr verfügbar. Wähle einen anderen aus der Liste.",
+  "home.featuredUnavailable":
+    "Der hervorgehobene Projektserver ist nicht verfügbar. Öffne die Liste und wähle einen Server.",
+  "home.noRecent":
+    "Du hast noch keinen Server ausgewählt. Öffne die Liste, um zu beginnen.",
 };
 
 const fr: Dictionary = {
@@ -2408,6 +2464,25 @@ const fr: Dictionary = {
     "Version hors ligne du fournisseur : l'identifiant du compte du projet est utilisé, aucun ticket de serveur ni connexion Microsoft n'est nécessaire.",
   "launch.ipcOff":
     "La version est installée, mais le fournisseur n'a pas activé le lancement via IPC privé.",
+
+  "nav.home": "Accueil",
+  "home.title": "Bienvenue sur {provider}",
+  "home.subtitle": "Choisissez un serveur du projet pour afficher ses détails.",
+  "home.continue": "Continuer",
+  "home.continueHint": "Dernier serveur sélectionné",
+  "home.featured": "Choix du projet",
+  "home.openServer": "Ouvrir {name}",
+  "home.browse": "Tous les serveurs",
+  "home.announcement": "Annonce du projet",
+  "home.noServersTitle": "Aucun serveur pour le moment",
+  "home.noServersBody":
+    "Le fournisseur n’a pas encore publié de serveur. Revenez plus tard.",
+  "home.staleSelection":
+    "Le dernier serveur sélectionné n’est plus disponible. Choisissez-en un autre dans la liste.",
+  "home.featuredUnavailable":
+    "Le serveur mis en avant par le projet est indisponible. Ouvrez la liste pour en choisir un.",
+  "home.noRecent":
+    "Vous n’avez pas encore sélectionné de serveur. Ouvrez la liste pour commencer.",
 };
 
 export const DICTIONARIES = { ru, en, de, fr } as const;

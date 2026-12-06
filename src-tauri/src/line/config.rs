@@ -1,4 +1,5 @@
 use super::error::{ErrorCode, LineError, LineResult};
+use chrono::DateTime;
 use semver::Version;
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
@@ -47,6 +48,37 @@ pub struct Provider {
     /// Provider's privacy policy for optional telemetry.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub privacy_url: Option<String>,
+}
+
+/// Optional provider-authored content for the dashboard. This is presentation
+/// only: it never supplies a server or game build.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct HomeConfig {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub featured_server_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub announcement: Option<HomeAnnouncement>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct HomeAnnouncement {
+    pub translations: std::collections::BTreeMap<String, HomeAnnouncementTranslation>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub expires_at: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct HomeAnnouncementTranslation {
+    pub body: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub title: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub action_label: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub action_url: Option<String>,
 }
 
 /// Per-server game-join endpoints. These stay on the server because a launch
@@ -238,6 +270,8 @@ pub struct LineConfig {
     pub cache_ttl_seconds: Option<u64>,
     #[serde(default)]
     pub required_features: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub home: Option<HomeConfig>,
     pub servers: Vec<Server>,
 }
 
@@ -402,6 +436,7 @@ impl LineConfig {
                     | "private-ipc-v1"
                     | "offline-launch-v1"
                     | "skin-upload-v1"
+                    | "dashboard-v1"
                     | "packwiz-v1"
                     | "modrinth-v1"
             )
@@ -445,10 +480,72 @@ impl LineConfig {
         if let Some(url) = &self.provider.privacy_url {
             validate_https(url)?;
         }
-        if self.servers.is_empty() || self.servers.len() > MAX_SERVERS {
+        if self.servers.len() > MAX_SERVERS {
             return Err(LineError::input(
-                "Конфигурация должна содержать от 1 до 100 серверов.",
+                "Конфигурация может содержать не больше 100 серверов.",
             ));
+        }
+        // Empty catalogues and dashboard modules are a new contract. Require
+        // an explicit capability so older launchers fail closed instead of
+        // rendering an unusable catalogue or silently ignoring home content.
+        if (self.servers.is_empty() || self.home.is_some())
+            && !self.required_features.iter().any(|f| f == "dashboard-v1")
+        {
+            return Err(LineError::input(
+                "Пустой список серверов и секция home требуют dashboard-v1 в required_features.",
+            ));
+        }
+        if let Some(home) = &self.home {
+            if home
+                .featured_server_id
+                .as_ref()
+                .is_some_and(|id| !validate_slug(id))
+            {
+                return Err(LineError::input(
+                    "home.featured_server_id должен быть безопасным slug сервера.",
+                ));
+            }
+            if let Some(announcement) = &home.announcement {
+                if announcement.translations.is_empty()
+                    || announcement.translations.len() > 4
+                    || announcement.translations.keys().any(|language| {
+                        !matches!(language.as_str(), "ru" | "en" | "de" | "fr")
+                    })
+                {
+                    return Err(LineError::input(
+                        "home.announcement.translations должен содержать варианты ru, en, de или fr.",
+                    ));
+                }
+                if let Some(expires_at) = &announcement.expires_at {
+                    let valid_utc = DateTime::parse_from_rfc3339(expires_at)
+                        .is_ok_and(|date| date.offset().local_minus_utc() == 0);
+                    if !valid_utc {
+                        return Err(LineError::input(
+                            "home.announcement.expires_at должен быть датой RFC 3339 в UTC (например, 2027-06-01T12:00:00Z).",
+                        ));
+                    }
+                }
+                for (language, translation) in &announcement.translations {
+                    if !text(&translation.body, 800)
+                        || translation.title.as_ref().is_some_and(|value| !text(value, 120))
+                    {
+                        return Err(LineError::input(format!(
+                            "Некорректный текст анонса для языка {language}."
+                        )));
+                    }
+                    match (&translation.action_label, &translation.action_url) {
+                        (Some(label), Some(url)) if text(label, 64) => {
+                            validate_https(url)?;
+                        }
+                        (None, None) => {}
+                        _ => {
+                            return Err(LineError::input(format!(
+                                "home.announcement.translations.{language}: action_label и action_url должны быть заданы вместе."
+                            )));
+                        }
+                    }
+                }
+            }
         }
         if let Some(ttl) = self.cache_ttl_seconds {
             if !(60..=86_400).contains(&ttl) {
@@ -864,6 +961,44 @@ mod tests {
         disabled["test_mode_enabled"] = false.into();
         let disabled: Server = serde_json::from_value(disabled).unwrap();
         assert!(!disabled.test_mode_enabled);
+    }
+
+
+    #[test]
+    fn dashboard_config_and_empty_catalogue_are_version_gated_and_validated() {
+        let mut c = config();
+        c.home = Some(HomeConfig {
+            featured_server_id: Some("first-server".into()),
+            announcement: Some(HomeAnnouncement {
+                translations: [("en".to_string(), HomeAnnouncementTranslation {
+                    title: Some("Update".into()),
+                    body: "The next season begins soon.".into(),
+                    action_label: Some("Read details".into()),
+                    action_url: Some("https://example.com/news".into()),
+                })].into_iter().collect(),
+                expires_at: Some("2027-06-01T12:00:00Z".into()),
+            }),
+        });
+        assert!(c.validate("0.1.0").is_err(), "new home fields require an explicit feature");
+        c.required_features.push("dashboard-v1".into());
+        c.validate("0.1.0").unwrap();
+
+        c.home.as_mut().unwrap().announcement.as_mut().unwrap().expires_at =
+            Some("2027-06-01T12:00:00+01:00".into());
+        assert!(c.validate("0.1.0").is_err(), "expiry must be UTC");
+        c.home.as_mut().unwrap().announcement.as_mut().unwrap().expires_at =
+            Some("not-a-date".into());
+        assert!(c.validate("0.1.0").is_err());
+        c.home.as_mut().unwrap().announcement.as_mut().unwrap().expires_at = None;
+        c.home.as_mut().unwrap().announcement.as_mut().unwrap().translations
+            .get_mut("en").unwrap().action_url = Some("http://example.com/news".into());
+        assert!(c.validate("0.1.0").is_err(), "announcement links must use HTTPS");
+
+        let mut empty = config();
+        empty.servers.clear();
+        assert!(empty.validate("0.1.0").is_err());
+        empty.required_features.push("dashboard-v1".into());
+        empty.validate("0.1.0").unwrap();
     }
 
     #[test]

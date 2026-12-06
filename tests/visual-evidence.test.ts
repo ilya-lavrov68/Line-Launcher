@@ -12,5 +12,5 @@ test("the complete screenshot, guidebook GIF and poster set matches its capture 
     { cwd: root, encoding: "utf8" },
   );
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-  assert.match(result.stdout, /14 screenshots, 6 GIFs, and 6 posters/);
+  assert.match(result.stdout, /15 screenshots, 6 GIFs, and 6 posters/);
 });

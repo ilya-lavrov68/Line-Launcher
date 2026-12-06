@@ -34,6 +34,7 @@ import AnimatedBackdrop from "./AnimatedBackdrop";
 import SignInScreen from "./SignInScreen";
 import QuarantineDialog from "./QuarantineDialog";
 import ServerDetail from "./ServerDetail";
+import HomeScreen from "./HomeScreen";
 import DownloadWidget from "./DownloadWidget";
 import { lazyScreen } from "./lazy-screen";
 import ServerList from "./ServerList";
@@ -99,6 +100,28 @@ type Screen = "config" | "account" | "servers" | "detail";
 const LAUNCHER_VERSION: string =
   typeof __LAUNCHER_VERSION__ === "string" ? __LAUNCHER_VERSION__ : "0.0.0";
 
+const RECENT_SERVER_STORAGE_PREFIX = "line-launcher:last-server:";
+
+function recentServerStorageKey(providerId: string): string {
+  return `${RECENT_SERVER_STORAGE_PREFIX}${providerId}`;
+}
+
+function readRecentServerId(providerId: string): string | null {
+  try {
+    return window.localStorage.getItem(recentServerStorageKey(providerId));
+  } catch {
+    return null;
+  }
+}
+
+function saveRecentServerId(providerId: string, serverId: string): void {
+  try {
+    window.localStorage.setItem(recentServerStorageKey(providerId), serverId);
+  } catch {
+    // The dashboard still works when browser storage is unavailable.
+  }
+}
+
 export default function LineLauncher() {
   const [screen, setScreen] = useState<Screen>("config");
   /**
@@ -114,12 +137,16 @@ export default function LineLauncher() {
    */
   const mode = connectionMode(bakedProvider, import.meta.env.DEV);
   const t = useT();
-  const [section, setSection] = useState<LineSection>("servers");
+  const [section, setSection] = useState<LineSection>(
+    mode === "auto" ? "home" : "servers",
+  );
   const [settings, setSettings] = useState<SettingsSnapshot | null>(null);
   const [tourOpen, setTourOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [snapshot, setSnapshot] = useState<ConfigSnapshot | null>(null);
   const [selected, setSelected] = useState<LineServer | null>(null);
+  const [recentServerId, setRecentServerId] = useState<string | null>(null);
+  const [recentServerUnavailable, setRecentServerUnavailable] = useState(false);
   const [session, setSession] = useState<AuthSessionInfo | null>(null);
   const [receipt, setReceipt] = useState<InstallReceipt | null>(null);
   const [installedIds, setInstalledIds] = useState<Set<string>>(new Set());
@@ -200,12 +227,19 @@ export default function LineLauncher() {
       detailGeneration.current += 1;
       setSnapshot(next);
       setSelected(null);
+      const rememberedId = readRecentServerId(next.config.provider.id);
+      const rememberedExists = next.config.servers.some(
+        (server) => server.id === rememberedId,
+      );
+      setRecentServerId(rememberedExists ? rememberedId : null);
+      setRecentServerUnavailable(Boolean(rememberedId && !rememberedExists));
       setInstalledIds(new Set());
       // The account belongs to the project, so a config refresh keeps it unless
       // Rust dropped it (provider/auth change). Ask the backend, not the UI.
       const current = await lineApi.session().catch(() => null);
       if (!mounted.current || generation !== requestGeneration.current) return;
       setSession(current);
+      if (current) setSection("home");
       // The screen is only what the shell is pointed at once the gate lifts;
       // being signed out is what raises the gate, so this settles the landing
       // page rather than deciding whether the player gets in.
@@ -289,6 +323,7 @@ export default function LineLauncher() {
           const current = await lineApi.session().catch(() => null);
           if (cancelled) return;
           setSession(current);
+          if (current) setSection("home");
           setScreen(current ? "servers" : "account");
           // Stale-while-revalidate: cached cards are visible immediately; a fresh
           // successful fetch replaces them and clears the offline/stale badge.
@@ -322,6 +357,12 @@ export default function LineLauncher() {
       const next = await lineApi.fetchConfig(snapshot.sourceUrl, true);
       if (!mounted.current) return;
       setSnapshot(next);
+      const rememberedId = readRecentServerId(next.config.provider.id);
+      const rememberedExists = next.config.servers.some(
+        (server) => server.id === rememberedId,
+      );
+      setRecentServerId(rememberedExists ? rememberedId : null);
+      setRecentServerUnavailable(Boolean(rememberedId && !rememberedExists));
       // Only a provider/auth change drops the account; Rust decides that.
       const current = await lineApi.session().catch(() => null);
       if (!mounted.current) return;
@@ -359,6 +400,10 @@ export default function LineLauncher() {
     const generation = ++detailGeneration.current;
     setSection("servers");
     setSelected(server);
+    setRecentServerId(server.id);
+    setRecentServerUnavailable(false);
+    if (snapshot?.config.provider.id)
+      saveRecentServerId(snapshot.config.provider.id, server.id);
     setBackgrounded(false);
     setMinecraftProgress(null);
     setMinecraftFeedback(null);
@@ -463,7 +508,7 @@ export default function LineLauncher() {
         });
       }
       setScreen("servers");
-      setSection("servers");
+      setSection("home");
       // A different account must not inherit the previous player's uploaded
       // skin marker; the wardrobe re-syncs itself for this account.
       void lineApi.forgetSyncedSkin().catch(() => undefined);
@@ -814,15 +859,17 @@ export default function LineLauncher() {
   const canSyncSkin = Boolean(session && snapshot?.config.provider.wardrobe);
 
   const titleContext =
-    section === "settings"
-      ? t("nav.settings")
-      : section === "wardrobe"
-        ? t("nav.wardrobe")
-        : section === "account"
-          ? t("nav.account")
-          : screen === "detail" && selected
-            ? selected.name
-            : (snapshot?.config.provider.name ?? t("window.connecting"));
+    section === "home"
+      ? t("nav.home")
+      : section === "settings"
+        ? t("nav.settings")
+        : section === "wardrobe"
+          ? t("nav.wardrobe")
+          : section === "account"
+            ? t("nav.account")
+            : screen === "detail" && selected
+              ? selected.name
+              : (snapshot?.config.provider.name ?? t("window.connecting"));
 
   function navigate(next: LineSection) {
     if ((minecraftBusy || installing) && next !== "servers")
@@ -1066,17 +1113,33 @@ export default function LineLauncher() {
                 />
                 <div
                   data-testid="main-pane"
+                  data-main-pane
                   className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
                 >
                   <main
                     data-line-glass="main"
+                    data-server-detail-layout={
+                      section === "servers" && screen === "detail"
+                        ? "true"
+                        : undefined
+                    }
                     className="border-border/50 relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto rounded-[var(--radius-item)] border p-4 sm:p-5 lg:p-6"
                   >
                     {/* A stretched column all the way down. Pages that pin a
                       control to the bottom edge (the server dock) need the
                       scroll box's real height; a plain block wrapper collapses
                       to its content and the dock floats upwards. */}
-                    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col">
+                    {error &&
+                      !(section === "servers" && screen === "config") &&
+                      session && (
+                        <p
+                          role="alert"
+                          className="text-destructive bg-destructive/10 mb-5 rounded-[var(--radius-control)] p-3 text-xs"
+                        >
+                          {error}
+                        </p>
+                      )}
+                    <div className="main-content-wrapper mx-auto flex w-full max-w-5xl flex-1 flex-col">
                       {/* Signing out closes every server at once, and the
                         request that carried it can fail on the way back. That
                         failure is not something the player can act on: they are
@@ -1084,175 +1147,207 @@ export default function LineLauncher() {
                         Reporting it put a red line on screen for the frame
                         before the gate mounted — the same flash as the retry
                         card, in a smaller box. */}
-                      {error &&
-                        !(section === "servers" && screen === "config") &&
-                        session && (
-                          <p
-                            role="alert"
-                            className="text-destructive bg-destructive/10 mb-5 rounded-[var(--radius-control)] p-3 text-xs"
-                          >
-                            {error}
-                          </p>
-                        )}
                       <AnimatePresence mode="wait" initial={false}>
-                        {!(section === "servers" && screen === "detail") && (
-                          <m.div
-                            key={
-                              section === "servers"
-                                ? screen === "detail"
-                                  ? `detail-${selected?.id}`
-                                  : screen
-                                : section
-                            }
-                            initial={{ opacity: 0, y: 8 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -6 }}
-                            transition={{ duration: 0.18 }}
-                            className="flex min-h-full flex-1 flex-col"
-                          >
-                            {/* The snapshot arrives a moment after the shell does.
+                        <m.div
+                          key={
+                            section === "servers"
+                              ? screen === "detail"
+                                ? `detail-${selected?.id}`
+                                : screen
+                              : section
+                          }
+                          initial={{ opacity: 0, y: 8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -6 }}
+                          transition={{ duration: 0.18 }}
+                          data-server-detail-list={
+                            section === "servers" && screen === "detail"
+                              ? "true"
+                              : undefined
+                          }
+                          className={cn(
+                            "flex min-h-full flex-1 flex-col",
+                            section === "servers" &&
+                              screen === "detail" &&
+                              "server-detail-list-pane",
+                          )}
+                        >
+                          {/* The snapshot arrives a moment after the shell does.
                             Until it does, the page shows its own geometry instead
                             of an empty panel — the row of sections is the shape
                             a player learns on first visit. */}
-                            {section === "settings" && !settings && (
-                              <SkeletonSettings />
-                            )}
-                            {section === "settings" && settings && (
-                              <SettingsScreen
-                                snapshot={settings}
-                                onChange={setSettings}
-                                disabled={actionsBusy}
-                                providerEmail={
-                                  snapshot?.config.provider.support_email
-                                }
-                                telemetryAvailable={Boolean(
-                                  snapshot?.config.provider.telemetry_url &&
-                                  snapshot.config.provider.privacy_url,
-                                )}
-                                telemetryPrivacyUrl={
-                                  snapshot?.config.provider.telemetry_url &&
-                                  snapshot.config.provider.privacy_url
-                                    ? snapshot.config.provider.privacy_url
-                                    : undefined
-                                }
-                              />
-                            )}
-                            {section === "account" && session && (
-                              <ProfileScreen
-                                session={session}
-                                providerName={
-                                  snapshot?.config.provider.name ??
-                                  t("common.project")
-                                }
-                                canSync={canSyncSkin}
-                                onLogout={() => void logout()}
-                                onOpenWardrobe={() => navigate("wardrobe")}
-                                disabled={actionsBusy}
-                                servers={snapshot?.config.servers ?? []}
-                                recentServerId={selected?.id}
-                              />
-                            )}
-                            {section === "account" && !session && (
-                              // Signing out while this page is open must not leave a
-                              // blank panel; the sign-in screen is the honest state.
-                              <div className="text-muted-foreground mx-auto flex w-full max-w-3xl flex-col items-start gap-2 py-10 text-xs">
-                                <p>{t("status.noSession")}</p>
-                              </div>
-                            )}
-                            {section === "wardrobe" && (
-                              <WardrobeScreen
-                                username={session?.username}
-                                canSync={canSyncSkin}
-                                accountKey={session?.username ?? "signed-out"}
-                                onAuthRequired={requireAuth}
-                                disabled={actionsBusy}
-                              />
-                            )}
-                            {section === "servers" && screen === "config" && (
-                              <div className="flex min-h-full items-center justify-center py-4">
-                                {mode === "dev-url" ? (
-                                  <ConfigUrlInput
-                                    initialUrl={snapshot?.sourceUrl}
-                                    loading={loading}
-                                    error={error}
-                                    onSubmit={(url) => void loadConfig(url)}
-                                  />
-                                ) : (
-                                  <ConnectingScreen
-                                    loading={loading}
-                                    error={error}
-                                    unconfigured={mode === "unconfigured"}
-                                    onRetry={() =>
-                                      void loadConfig(
-                                        bakedProvider.configUrl,
-                                        true,
-                                      )
-                                    }
-                                  />
-                                )}
-                              </div>
-                            )}
-                            {section === "servers" &&
-                              screen === "account" &&
-                              // Not unreachable, and it used to be wrong. Signing in
-                              // is a page of its own (see `signedOut`), but this branch
-                              // still paints for the frame in which a session ends:
-                              // the gate is an `AnimatePresence` child and mounts a
-                              // render later, so the shell is drawn once with no
-                              // session first. It showed "Нет соединения" with a
-                              // retry button — a full-opacity lie, measured at five
-                              // frames — because a signed-out launcher was wired to
-                              // the same state as a failed fetch.
-                              //
-                              // There is nothing to report here and nothing to
-                              // retry: the gate covers the window. It stays only for
-                              // a dev template with no provider at all, where it is
-                              // the honest state and the gate never comes.
-                              (mode === "unconfigured" ? (
-                                <div className="flex min-h-full items-center justify-center py-4">
-                                  <ConnectingScreen
-                                    loading={false}
-                                    unconfigured
-                                    onRetry={() =>
-                                      void loadConfig(
-                                        bakedProvider.configUrl,
-                                        true,
-                                      )
-                                    }
-                                  />
-                                </div>
-                              ) : null)}
-                            {section === "servers" &&
-                              screen === "servers" &&
-                              !snapshot &&
-                              loading && <SkeletonServerGrid />}
-                            {section === "servers" &&
-                              screen === "servers" &&
-                              snapshot && (
-                                <ServerList
-                                  providerName={snapshot.config.provider.name}
-                                  statusFor={(server) =>
-                                    installedIds.has(server.id)
-                                      ? t("servers.ready")
-                                      : undefined
+                          {section === "home" && snapshot && session && (
+                            <HomeScreen
+                              snapshot={snapshot}
+                              recentServerId={recentServerId}
+                              recentServerUnavailable={recentServerUnavailable}
+                              onOpenServer={(server) =>
+                                void selectServer(server)
+                              }
+                              onBrowseServers={() => navigate("servers")}
+                            />
+                          )}
+                          {section === "home" && !snapshot && loading && (
+                            <SkeletonServerGrid />
+                          )}
+                          {section === "settings" && !settings && (
+                            <SkeletonSettings />
+                          )}
+                          {section === "settings" && settings && (
+                            <SettingsScreen
+                              snapshot={settings}
+                              onChange={setSettings}
+                              disabled={actionsBusy}
+                              providerEmail={
+                                snapshot?.config.provider.support_email
+                              }
+                              telemetryAvailable={Boolean(
+                                snapshot?.config.provider.telemetry_url &&
+                                snapshot.config.provider.privacy_url,
+                              )}
+                              telemetryPrivacyUrl={
+                                snapshot?.config.provider.telemetry_url &&
+                                snapshot.config.provider.privacy_url
+                                  ? snapshot.config.provider.privacy_url
+                                  : undefined
+                              }
+                            />
+                          )}
+                          {section === "account" && session && (
+                            <ProfileScreen
+                              session={session}
+                              providerName={
+                                snapshot?.config.provider.name ??
+                                t("common.project")
+                              }
+                              canSync={canSyncSkin}
+                              onLogout={() => void logout()}
+                              onOpenWardrobe={() => navigate("wardrobe")}
+                              disabled={actionsBusy}
+                              servers={snapshot?.config.servers ?? []}
+                              recentServerId={recentServerId ?? selected?.id}
+                            />
+                          )}
+                          {section === "account" && !session && (
+                            // Signing out while this page is open must not leave a
+                            // blank panel; the sign-in screen is the honest state.
+                            <div className="text-muted-foreground mx-auto flex w-full max-w-3xl flex-col items-start gap-2 py-10 text-xs">
+                              <p>{t("status.noSession")}</p>
+                            </div>
+                          )}
+                          {section === "wardrobe" && (
+                            <WardrobeScreen
+                              username={session?.username}
+                              canSync={canSyncSkin}
+                              accountKey={session?.username ?? "signed-out"}
+                              onAuthRequired={requireAuth}
+                              disabled={actionsBusy}
+                            />
+                          )}
+                          {section === "servers" && screen === "config" && (
+                            <div className="flex min-h-full items-center justify-center py-4">
+                              {mode === "dev-url" ? (
+                                <ConfigUrlInput
+                                  initialUrl={snapshot?.sourceUrl}
+                                  loading={loading}
+                                  error={error}
+                                  onSubmit={(url) => void loadConfig(url)}
+                                />
+                              ) : (
+                                <ConnectingScreen
+                                  loading={loading}
+                                  error={error}
+                                  unconfigured={mode === "unconfigured"}
+                                  onRetry={() =>
+                                    void loadConfig(
+                                      bakedProvider.configUrl,
+                                      true,
+                                    )
                                   }
-                                  servers={snapshot.config.servers}
-                                  installedIds={installedIds}
-                                  stale={snapshot.stale}
-                                  refreshing={refreshing}
-                                  actionsDisabled={actionsBusy}
-                                  onSelect={(server) =>
-                                    void selectServer(server)
-                                  }
-                                  onRefresh={() => void refresh()}
                                 />
                               )}
-                          </m.div>
-                        )}
+                            </div>
+                          )}
+                          {section === "servers" &&
+                            screen === "account" &&
+                            // Not unreachable, and it used to be wrong. Signing in
+                            // is a page of its own (see `signedOut`), but this branch
+                            // still paints for the frame in which a session ends:
+                            // the gate is an `AnimatePresence` child and mounts a
+                            // render later, so the shell is drawn once with no
+                            // session first. It showed "Нет соединения" with a
+                            // retry button — a full-opacity lie, measured at five
+                            // frames — because a signed-out launcher was wired to
+                            // the same state as a failed fetch.
+                            //
+                            // There is nothing to report here and nothing to
+                            // retry: the gate covers the window. It stays only for
+                            // a dev template with no provider at all, where it is
+                            // the honest state and the gate never comes.
+                            (mode === "unconfigured" ? (
+                              <div className="flex min-h-full items-center justify-center py-4">
+                                <ConnectingScreen
+                                  loading={false}
+                                  unconfigured
+                                  onRetry={() =>
+                                    void loadConfig(
+                                      bakedProvider.configUrl,
+                                      true,
+                                    )
+                                  }
+                                />
+                              </div>
+                            ) : null)}
+                          {section === "servers" &&
+                            screen === "servers" &&
+                            !snapshot &&
+                            loading && <SkeletonServerGrid />}
+                          {section === "servers" &&
+                            screen === "servers" &&
+                            snapshot && (
+                              <ServerList
+                                providerName={snapshot.config.provider.name}
+                                statusFor={(server) =>
+                                  installedIds.has(server.id)
+                                    ? t("servers.ready")
+                                    : undefined
+                                }
+                                servers={snapshot.config.servers}
+                                installedIds={installedIds}
+                                stale={snapshot.stale}
+                                refreshing={refreshing}
+                                actionsDisabled={actionsBusy}
+                                onSelect={(server) => void selectServer(server)}
+                                onRefresh={() => void refresh()}
+                              />
+                            )}
+                          {section === "servers" &&
+                            screen === "detail" &&
+                            snapshot && (
+                              <ServerList
+                                layout="list-detail"
+                                providerName={snapshot.config.provider.name}
+                                statusFor={(server) =>
+                                  installedIds.has(server.id)
+                                    ? t("servers.ready")
+                                    : undefined
+                                }
+                                servers={snapshot.config.servers}
+                                installedIds={installedIds}
+                                stale={snapshot.stale}
+                                refreshing={refreshing}
+                                actionsDisabled={actionsBusy}
+                                onSelect={(server) => void selectServer(server)}
+                                onRefresh={() => void refresh()}
+                              />
+                            )}
+                        </m.div>
                       </AnimatePresence>
                       {selected && session && (
                         <div
+                          data-server-detail-pane
                           hidden={section !== "servers" || screen !== "detail"}
+                          className="server-detail-pane"
                         >
                           <ServerDetail
                             key={selected.id}

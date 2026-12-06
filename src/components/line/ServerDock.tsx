@@ -128,11 +128,9 @@ export function ServerDockPrimary({
               // A wash of the label's own colour, not a second colour: the
               // button reads as filling, not as a bar laid on top of it.
               //
-              // `/12` of the *ink* on the accent plate. Liner's 12 % is white
-              // on a dark surface (`MiniPlayer.tsx`); here the plate is the
-              // near-white accent, so the tint that reads is the dark one. At a
-              // quarter white the growing area read as a grey slab cut into the
-              // button — «посредственно» was fair.
+              // `/12` of the dark ink on the pistachio accent plate. A subtle
+              // tint keeps the progress fill legible without reading as a grey
+              // slab cut into the button.
               "bg-primary-foreground/12 absolute inset-0 origin-left",
               "transition-transform duration-[600ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
             )}

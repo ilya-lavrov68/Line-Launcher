@@ -682,6 +682,21 @@ try {
     "closing the guidebook did not restore focus to its launcher button",
   );
   await page.setViewportSize(initialViewport);
+  // The first authenticated destination is the project dashboard. Its featured
+  // shortcut and provider-authored announcement come only from config.json.
+  const home = page.getByTestId("home-dashboard");
+  await home.waitFor();
+  await page.getByTestId("home-server-survival").waitFor();
+  await page
+    .getByRole("heading", { name: "Новый сезон", exact: true })
+    .waitFor();
+  check(
+    (await home.locator("a[target='_blank']").count()) === 1,
+    "the provider announcement action should be a single external HTTPS link",
+  );
+  await shot("home");
+  await page.getByRole("button", { name: "Аккаунт", exact: true }).click();
+  await page.getByRole("heading", { name: "Аккаунт" }).waitFor();
   await shot("account");
 
   // The mark is tinted through a CSS mask. Vite inlines the SVG as a data: URL
@@ -857,7 +872,7 @@ try {
   }));
   check(
     glassSurfaces.finish === "glass" &&
-      glassSurfaces.main === "rgba(12, 17, 24, 0.24)" &&
+      glassSurfaces.main === "rgba(9, 12, 9, 0.3)" &&
       glassSurfaces.sidebar === "rgba(0, 0, 0, 0)",
     `glass finish did not paint both shell panels: ${JSON.stringify(glassSurfaces)}`,
   );
@@ -875,7 +890,7 @@ try {
   }));
   check(
     solidSurfaces.finish === "solid" &&
-      solidSurfaces.main === "rgb(28, 35, 45)" &&
+      solidSurfaces.main === "rgb(19, 23, 18)" &&
       solidSurfaces.sidebar === "rgba(0, 0, 0, 0)",
     `solid finish did not paint both shell panels: ${JSON.stringify(solidSurfaces)}`,
   );
@@ -1116,6 +1131,66 @@ try {
   );
 
   await page.getByRole("button", { name: "Открыть сервер Survival" }).click();
+  check(
+    (await page.evaluate(() =>
+      localStorage.getItem("line-launcher:last-server:example-provider"),
+    )) === "survival",
+    "the player's last server must be saved locally under the provider scope",
+  );
+  await page.getByRole("button", { name: "Главная", exact: true }).click();
+  const resumedHome = page.getByTestId("home-dashboard");
+  await resumedHome.getByTestId("home-server-survival").waitFor();
+  check(
+    (
+      await resumedHome.getByTestId("home-server-survival").innerText()
+    ).includes("Продолжить") &&
+      (
+        await resumedHome.getByTestId("home-server-survival").innerText()
+      ).includes("Выбор проекта"),
+    "when recent and featured ids match, the dashboard must show one shortcut with both reasons",
+  );
+  await page.getByRole("button", { name: "Серверы", exact: true }).click();
+  // Wide panes keep the compact catalogue beside the existing server actions.
+  await page.locator("[data-server-detail-list='true']").waitFor();
+  const wideListDetail = await page.evaluate(() => ({
+    list: getComputedStyle(document.querySelector(".server-detail-list-pane"))
+      .display,
+    detail: getComputedStyle(document.querySelector(".server-detail-pane"))
+      .display,
+    listWidth: document
+      .querySelector(".server-detail-list-pane")
+      .getBoundingClientRect().width,
+    detailWidth: document
+      .querySelector(".server-detail-pane")
+      .getBoundingClientRect().width,
+  }));
+  check(
+    wideListDetail.list !== "none" &&
+      wideListDetail.detail !== "none" &&
+      wideListDetail.listWidth > 250 &&
+      wideListDetail.detailWidth > wideListDetail.listWidth,
+    `wide list-detail panes are not side-by-side: ${JSON.stringify(wideListDetail)}`,
+  );
+  await page.setViewportSize({ width: 800, height: 900 });
+  const narrowListDetail = await page.evaluate(() => ({
+    list: getComputedStyle(document.querySelector(".server-detail-list-pane"))
+      .display,
+    detail: getComputedStyle(document.querySelector(".server-detail-pane"))
+      .display,
+  }));
+  check(
+    narrowListDetail.list === "none" && narrowListDetail.detail !== "none",
+    `narrow layout must show only server details: ${JSON.stringify(narrowListDetail)}`,
+  );
+  await page.getByRole("button", { name: "Все серверы", exact: true }).click();
+  await page
+    .getByRole("button", { name: /^Открыть сервер Survival/ })
+    .waitFor();
+  await page.getByRole("button", { name: /^Открыть сервер Survival/ }).click();
+  await page
+    .getByRole("button", { name: "Установить сборку", exact: true })
+    .waitFor();
+  await page.setViewportSize(initialViewport);
   // No second login on the server screen.
   check(
     !(await page
@@ -1201,7 +1276,9 @@ try {
 
   await page.getByRole("button", { name: "Играть", exact: true }).click();
   await page.getByRole("button", { name: "Остановить игру" }).waitFor();
-  await page.getByRole("button", { name: "Остановить игру" }).click();
+  await page
+    .getByRole("button", { name: "Остановить игру" })
+    .evaluate((button) => button.click());
   // The terminal event must survive the deliberately reordered older event.
   await page.getByRole("button", { name: "Играть", exact: true }).waitFor();
   check(

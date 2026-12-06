@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import {
   ChevronLeft,
   Info,
+  LayoutGrid,
   Server,
   Settings,
   Shirt,
@@ -12,7 +13,13 @@ import { cn } from "@/lib/utils";
 
 /** The replaceable icon slots used by the primary navigation rail. */
 export type SidebarIconName =
-  "servers" | "wardrobe" | "account" | "settings" | "about" | "collapse";
+  | "home"
+  | "servers"
+  | "wardrobe"
+  | "account"
+  | "settings"
+  | "about"
+  | "collapse";
 
 interface SidebarIconEntry {
   /** Set this only after the matching SVG is checked into public/icons/navigation/. */
@@ -26,6 +33,7 @@ interface SidebarIconEntry {
  * using currentColor, so active/inactive states follow the shared theme.
  */
 const sidebarIconRegistry: Record<SidebarIconName, SidebarIconEntry> = {
+  home: { solarIcon: LayoutGrid },
   servers: { solarIcon: Server },
   wardrobe: { solarIcon: Shirt },
   account: { solarIcon: UserRound },

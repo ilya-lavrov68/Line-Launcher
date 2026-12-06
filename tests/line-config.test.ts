@@ -47,6 +47,43 @@ test("example satisfies the public schema contract", () => {
   assert.equal(new URL(example.provider.auth.login_url).protocol, "https:");
 });
 
+test("dashboard config only features provider-listed servers and safe localized copy", () => {
+  assert.ok(example.required_features?.includes("dashboard-v1"));
+  assert.ok(example.home?.featured_server_id);
+  assert.ok(
+    example.servers.some(
+      (server) => server.id === example.home?.featured_server_id,
+    ),
+  );
+  const translations = example.home?.announcement?.translations;
+  assert.ok(translations?.ru?.body);
+  assert.ok(translations?.en?.body);
+  assert.equal(new URL(translations?.ru?.action_url ?? "").protocol, "https:");
+
+  const rust = readFileSync(
+    new URL("../src-tauri/src/line/config.rs", import.meta.url),
+    "utf8",
+  );
+  assert.match(rust, /\| "dashboard-v1"/);
+  assert.match(
+    rust,
+    /self\.servers\.is_empty\(\) \|\| self\.home\.is_some\(\)/,
+  );
+  assert.match(rust, /translations\.keys\(\)\.any/);
+  assert.match(rust, /DateTime::parse_from_rfc3339\(expires_at\)/);
+  assert.match(rust, /validate_https\(url\)\?/);
+  assert.match(rust, /featured_server_id/);
+  assert.match(rust, /action_label и action_url должны быть заданы вместе/);
+
+  const types = readFileSync(
+    new URL("../src/types/line.ts", import.meta.url),
+    "utf8",
+  );
+  assert.match(types, /"dashboard-v1"/);
+  assert.match(types, /LineHomeConfig/);
+  assert.match(types, /LineHomeAnnouncementTranslation/);
+});
+
 test("IPC error guard accepts only the typed public DTO", () => {
   assert.ok(
     isLineError({

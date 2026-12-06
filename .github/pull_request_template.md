@@ -1,6 +1,6 @@
 ## Required visual-evidence refresh — complete for every PR
 
-- [ ] **Screenshots:** Ran `npm run screenshots`; reviewed the complete set of 14 current browser captures.
+- [ ] **Screenshots:** Ran `npm run screenshots`; reviewed the complete set of 15 current browser captures.
 - [ ] **Guidebook:** Regenerated and reviewed all six GIFs and all six posters from those browser captures.
 - [ ] **Docs:** Updated README.md and relevant docs; refreshed `docs/VERIFICATION.md` and `docs/visual-evidence.json`.
 - [ ] **Integrity:** `npm run visual-evidence:check` passes against the committed images and GIFs.

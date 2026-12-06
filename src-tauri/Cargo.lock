@@ -2082,6 +2082,7 @@ dependencies = [
 name = "line-launcher"
 version = "0.15.4"
 dependencies = [
+ "chrono",
  "libc",
  "mc-launcher-core",
  "reqwest",

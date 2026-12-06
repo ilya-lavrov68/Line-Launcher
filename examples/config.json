@@ -19,8 +19,29 @@
     "zip-sha256-v1",
     "launch-manifest-v1",
     "private-ipc-v1",
-    "skin-upload-v1"
+    "skin-upload-v1",
+    "dashboard-v1"
   ],
+  "home": {
+    "featured_server_id": "survival",
+    "announcement": {
+      "translations": {
+        "ru": {
+          "title": "Новый сезон",
+          "body": "Исследуйте мир вместе с друзьями. Все серверы проекта доступны из одной учётной записи.",
+          "action_label": "Новости проекта",
+          "action_url": "https://example.com/news"
+        },
+        "en": {
+          "title": "A new season",
+          "body": "Explore the world with friends. Every project server is available through one account.",
+          "action_label": "Project news",
+          "action_url": "https://example.com/news"
+        }
+      },
+      "expires_at": "2027-12-31T23:59:59Z"
+    }
+  },
   "servers": [
     {
       "id": "survival",

@@ -152,7 +152,7 @@ allowlisted полями:
 
 ```json
 {
-  "launcherVersion": "0.15.4",
+  "launcherVersion": "0.16.0",
   "os": "windows",
   "stage": "install",
   "durationMs": 18342,

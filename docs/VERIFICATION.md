@@ -3,6 +3,7 @@
 ## Current snapshot — 2026-11-17
 
 - `npm run check` passed (`tsc -b --pretty false`).
+- `npm run version:check` passed: **0.16.0** is synchronized across all five versioned metadata files.
 - `npm test` passed: **446 passed, 1 skipped, 0 failed** (447 total), including
   dashboard config/localization and provider-feature contract coverage.
 - `npm run build` passed. Vite reports the existing `skinview3d` chunk above its

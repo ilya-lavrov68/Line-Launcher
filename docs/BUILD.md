@@ -300,6 +300,7 @@ Linux).
 
 ```
 package.json                версия пакета
+package-lock.json           версия корневого пакета в lock-файле
 src-tauri/Cargo.toml        версия бинарника (её читает Tauri для установщика)
 src-tauri/tauri.conf.json   версия приложения
 src-tauri/Cargo.lock        запись о самом крейте

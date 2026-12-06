@@ -200,6 +200,16 @@ test("every PR is gated on full screenshots, guidebook refresh, docs, and hash e
     instructions,
     /full real-browser `npm run screenshots` capture/i,
   );
+  assert.match(instructions, /Mandatory changelog entry/);
+  assert.match(
+    instructions,
+    /update `CHANGELOG\.md` in the same branch and PR/,
+  );
+  assert.match(template, /\*\*Changelog:\*\* Updated `CHANGELOG\.md`/);
+  assert.match(
+    read("CONTRIBUTING.md"),
+    /Обновляйте `CHANGELOG\.md` в том же PR/,
+  );
   assert.match(template, /all six GIFs and all six posters/);
   assert.match(template, /\*\*Integrity:\*\* `npm run visual-evidence:check`/);
   assert.match(template, /docs\/visual-evidence\.json/);

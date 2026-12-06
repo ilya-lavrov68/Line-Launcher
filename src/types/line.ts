@@ -280,8 +280,6 @@ export interface LauncherSettings {
   javaPath: string | null;
   sidebarCollapsed: boolean;
   afterLaunch: AfterLaunch;
-  /** Backdrop theme id; unknown or absent means the default gradient. */
-  backdrop?: string | null;
   /**
    * Interface language code (`ru`, `en`, `de`, `fr`). Unknown or absent means
    * the UI follows the system language, then Russian.
@@ -298,15 +296,6 @@ export interface LauncherSettings {
    * reordering someone else's list. Absent = one flat list, as before 0.13.
    */
   serverLayout?: ServerLayout | null;
-  /**
-   * How the workspace behind the panels is painted: `glass` lets the animated
-   * backdrop read through, `solid` paints an opaque, deep charcoal field.
-   * Absent = the theme's default, so changing that default does not require
-   * rewriting anybody's settings file.
-   */
-  workspace?: WorkspaceFinish | null;
-  /** `live` animates the backdrop; `static` keeps the selected palette still. */
-  backdropMotion?: "static" | "live" | null;
   /** Stored per OS profile; legacy settings migrate as already completed. */
   onboardingCompleted?: boolean;
   /** The post-login guided product tour has been completed or skipped. */
@@ -314,9 +303,6 @@ export interface LauncherSettings {
   /** Explicit opt-in for provider telemetry; missing and false mean off. */
   telemetryConsent?: boolean;
 }
-
-/** The two finishes the workspace can be painted in. */
-export type WorkspaceFinish = "glass" | "solid";
 
 export interface SettingsSnapshot {
   settings: LauncherSettings;

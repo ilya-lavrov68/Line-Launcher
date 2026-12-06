@@ -101,15 +101,8 @@ pub struct LauncherSettings {
     /// run that opens a 208px labelled sidebar immediately contradicts it.
     pub sidebar_collapsed: bool,
     pub after_launch: AfterLaunch,
-    /// Backdrop theme id (`src/lib/line/backdrops.ts`). Stored as a plain
-    /// string on purpose: the launcher validates it against the list it ships
-    /// with, and an id it does not know falls back to the default instead of
-    /// breaking the window. Keeping the list in one place (TypeScript) avoids
-    /// two copies that drift.
-    #[serde(default)]
-    pub backdrop: Option<String>,
-    /// Interface language (`ru`, `en`, `de`, `fr`). A plain string for the same
-    /// reason as `backdrop`: the catalogue of languages lives in TypeScript, and
+    /// Interface language (`ru`, `en`, `de`, `fr`). A plain string because the
+    /// catalogue of languages lives in TypeScript, and
     /// an unknown code falls back to Russian rather than blanking the interface.
     /// `None` means "nobody has chosen yet": the UI then follows the system
     /// language, and Russian is only the floor when the system is neither `en`,
@@ -125,18 +118,6 @@ pub struct LauncherSettings {
     /// a layout that does not fit is discarded, never a reason to fail startup.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub server_layout: Option<ServerLayout>,
-    /// How the main panels are painted: `glass` (the animated backdrop shows
-    /// through) or `solid` (opaque deep-charcoal panels). The backdrop itself
-    /// remains unchanged in either finish.
-    ///
-    /// A plain string, like the backdrop id: the UI validates the two supported
-    /// values and falls back to its default for an unknown one. `None` means the
-    /// theme's own default, so changing that default does not rewrite settings.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub workspace: Option<String>,
-    /// `live` animates the backdrop; `static` preserves its selected palette.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub backdrop_motion: Option<String>,
     /// Missing in legacy settings means onboarding was already completed.
     #[serde(default = "legacy_onboarding_complete")]
     pub onboarding_completed: bool,
@@ -164,11 +145,8 @@ impl Default for LauncherSettings {
             java_path: None,
             sidebar_collapsed: true,
             after_launch: AfterLaunch::Keep,
-            backdrop: None,
             language: None,
             server_layout: None,
-            workspace: None,
-            backdrop_motion: None,
             onboarding_completed: false,
             launcher_tour_completed: false,
             telemetry_consent: false,
@@ -195,16 +173,6 @@ impl LauncherSettings {
         }
         if let Some(layout) = &self.server_layout {
             layout.validate()?;
-        }
-        if let Some(workspace) = &self.workspace {
-            if workspace != "glass" && workspace != "solid" {
-                return Err(LineError::input("Неизвестный вид рабочей зоны."));
-            }
-        }
-        if let Some(motion) = &self.backdrop_motion {
-            if motion != "static" && motion != "live" {
-                return Err(LineError::input("Неизвестный режим движения фона."));
-            }
         }
         if !(MIN_WINDOW_WIDTH..=MAX_WINDOW_DIMENSION).contains(&self.window_width)
             || !(MIN_WINDOW_HEIGHT..=MAX_WINDOW_DIMENSION).contains(&self.window_height)
@@ -368,21 +336,15 @@ mod tests {
     }
 
     #[test]
-    fn workspace_accepts_only_the_two_finishes_this_build_paints() {
-        let total = 16 * 1024 * 1024 * 1024;
-        for ok in [None, Some("glass"), Some("solid")] {
-            assert!(LauncherSettings {
-                workspace: ok.map(str::to_string),
-                ..LauncherSettings::default()
-            }
-            .validate(total)
-            .is_ok());
-        }
-        assert!(LauncherSettings {
-            workspace: Some("frosted".to_string()),
-            ..LauncherSettings::default()
-        }
-        .validate(total)
-        .is_err());
+    fn legacy_appearance_settings_are_ignored() {
+        let settings: LauncherSettings = serde_json::from_str(
+            r#"{"backdrop":"aurora","backdropMotion":"live","workspace":"glass","language":"de","windowWidth":1200}"#,
+        ).unwrap();
+        assert_eq!(settings.language.as_deref(), Some("de"));
+        assert_eq!(settings.window_width, 1200);
+        assert!(settings.validate(16 * 1024 * 1024 * 1024).is_ok());
+        let serialized = serde_json::to_string(&settings).unwrap();
+        assert!(!serialized.contains("backdrop"));
+        assert!(!serialized.contains("workspace"));
     }
 }

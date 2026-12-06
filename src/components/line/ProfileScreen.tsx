@@ -403,7 +403,7 @@ export default function ProfileScreen({
         <AlertDialogPrimitive.Portal>
           <AlertDialogPrimitive.Backdrop className="data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 fixed inset-0 z-50 bg-black/35 supports-backdrop-filter:backdrop-blur-xs" />
           <AlertDialogPrimitive.Popup
-            data-line-glass="raised"
+            data-line-surface="raised"
             className="text-popover-foreground ring-foreground/10 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100vh-2rem)] w-full max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-5 overflow-hidden rounded-xl p-5 text-sm ring-1 duration-150 outline-none sm:max-w-sm"
           >
             <AlertDialogPrimitive.Title className="font-heading text-base leading-snug font-semibold">

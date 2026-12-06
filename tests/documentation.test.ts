@@ -68,7 +68,7 @@ test("the in-app player guide has six authentic illustrations and direct chapter
   assert.match(component, /goToPage\(index\)/);
   assert.match(component, /role="tablist"/);
   assert.match(component, /aria-current/);
-  assert.match(component, /data-line-glass="guidebook"/);
+  assert.match(component, /data-line-surface="guidebook"/);
   assert.match(component, /data-testid="launcher-tour-media"/);
   assert.match(component, /data-testid="launcher-tour-copy"/);
   assert.match(component, /aspect-video/);

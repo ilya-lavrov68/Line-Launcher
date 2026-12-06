@@ -868,39 +868,6 @@ test("the launcher comes back by itself when the game exits or fails", () => {
 
 // ───────────────────────────────────────────────────────────── backdrops ──
 
-test("backdrop themes ship a persisted, validated choice", () => {
-  const settings = read("src-tauri/src/line/settings.rs");
-  const types = read("src/types/line.ts");
-  const launcher = read("src/components/line/LineLauncher.tsx");
-  const picker = read("src/components/line/BackdropPicker.tsx");
-
-  // Unknown ids must degrade to the default rather than blank the window: the
-  // id is stored as a plain string and resolved by `backdropTheme`.
-  assert.match(settings, /pub backdrop: Option<String>/);
-  assert.match(settings, /backdrop: None/);
-  assert.match(types, /backdrop\?: string \| null/);
-  assert.match(launcher, /themeId=\{settings\?\.settings\.backdrop/);
-
-  // The chooser is in settings, and it is a radio group, not a row of buttons:
-  // exactly one of a known set is selected.
-  assert.match(picker, /role="radiogroup"/);
-  assert.match(picker, /role="radio"/);
-  assert.match(picker, /aria-checked/);
-  assert.ok(
-    read("src/components/line/SettingsScreen.tsx").includes("<BackdropPicker"),
-    "the picker has to be reachable from settings",
-  );
-
-  // Every theme carries its own swatch and its own veil. The swatches are
-  // literals now, taken from each theme's own palette: the themes no longer
-  // come from one shared helper, they come from the generator.
-  const backdrops = read("src/lib/line/backdrops.ts");
-  const swatches = backdrops.match(/swatch: \["#/g)?.length ?? 0;
-  assert.ok(swatches >= 10, `expected a swatch per theme, found ${swatches}`);
-  const shades = backdrops.match(/shade: 0\./g)?.length ?? 0;
-  assert.ok(shades >= 10, `expected a shade per theme, found ${shades}`);
-});
-
 test("profile logout requires an explicit confirmation", () => {
   const profile = read("src/components/line/ProfileScreen.tsx");
   assert.match(profile, /setLogoutOpen\(true\)/);
@@ -1019,59 +986,9 @@ test("the close button is neutral at rest and reveals red on hover or focus", ()
   assert.match(button, /focus-visible:text-destructive-foreground/);
 
   const css = read("src/index.css");
-  assert.match(css, /--destructive-strong:\s*oklch\(0\.58 0\.24 27\)/);
+  assert.match(css, /--destructive-strong:\s*#D93636/);
   assert.match(css, /--destructive-foreground:\s*#fff/);
-  assert.match(css, /--line-error:\s*var\(--destructive\)/);
-});
-
-test("backdrops use quiet palettes, a readable veil, and restrained motion", () => {
-  const source = read("src/lib/line/backdrops.ts");
-  const shades = [...source.matchAll(/^\s*shade: ([\d.]+),/gm)].map((m) =>
-    Number(m[1]),
-  );
-  const speeds = [...source.matchAll(/^\s*speed: ([\d.]+),/gm)].map((m) =>
-    Number(m[1]),
-  );
-  const grains = [...source.matchAll(/^\s*grain: ([\d.]+),/gm)].map((m) =>
-    Number(m[1]),
-  );
-  const animationCenters = [
-    ...source.matchAll(/^\s*center: \[([\d.]+), ([\d.]+)\],/gm),
-  ].map((match) => [Number(match[1]), Number(match[2])]);
-  const motions = [...source.matchAll(/^\s*motion: "(\w+)",/gm)].map(
-    (m) => m[1],
-  );
-  assert.equal(shades.length, 12);
-  assert.equal(speeds.length, 12);
-  assert.equal(grains.length, 12);
-  assert.equal(animationCenters.length, 12);
-  assert.equal(motions.length, 12);
-  assert.ok(
-    animationCenters.every(([x]) => x >= 0.16 && x <= 0.24),
-    "the animated fields should cluster around the sidebar-to-content seam",
-  );
-
-  for (const shade of shades) {
-    assert.ok(
-      shade >= 0.5 && shade <= 0.58,
-      `shade ${shade} outside 0.50–0.58`,
-    );
-  }
-  assert.deepEqual(new Set(grains), new Set([0.28]));
-
-  // Keep distinct motions and speeds, but cap their visual intensity so the
-  // backdrop stays atmospheric rather than competing with launcher content.
-  assert.equal(new Set(motions).size, 3);
-  for (const motion of motions) {
-    assert.ok(
-      ["flow", "breathe", "drift"].includes(motion),
-      `unknown motion ${motion}`,
-    );
-  }
-  for (const speed of speeds) {
-    assert.ok(speed >= 1.4 && speed <= 1.8, `speed ${speed} outside 1.4–1.8`);
-  }
-  assert.ok(new Set(speeds).size >= 6, "speeds should differ between themes");
+  assert.match(css, /--line-error:\s*#FF4D4D/);
 });
 
 test("a missing Java runtime list does not blank the settings screen", () => {
@@ -1173,17 +1090,11 @@ test("server details use a roomier responsive frame and handle motion and failed
   assert.match(detail, /onError=\{\(\) => setIconFailed\(true\)\}/);
 });
 
-test("the active sidebar destination uses a tonal pistachio indicator", () => {
+test("the active sidebar destination uses a neutral tonal indicator", () => {
   const nav = read("src/components/line/SideNav.tsx");
   assert.match(nav, /aria-current=\{active \? "page" : undefined\}/);
-  assert.match(
-    nav,
-    /active\s*\?\s*"bg-primary\/10 text-primary hover:bg-primary\/15"/,
-  );
-  assert.match(
-    nav,
-    /section === "settings"[\s\S]{0,90}\? "bg-primary\/10 text-primary hover:bg-primary\/15"/,
-  );
+  assert.match(nav, /active\s*\?\s*"bg-fill text-foreground hover:bg-fill-hover"/);
+  assert.doesNotMatch(nav, /bg-primary\/10|text-primary/);
 });
 
 test("large directory tiles stand off the solid main panel without redundant outlines", () => {
@@ -1204,26 +1115,6 @@ test("collapsed sidebar buttons are direct centered flex items", () => {
   const smoke = read("scripts/ui-smoke.mjs");
   assert.match(smoke, /buttons\.every\(\(button\) =>/);
   assert.match(smoke, /buttonRect\.left \+\s*buttonRect\.width \/ 2/);
-});
-
-test("the animated backdrop keeps its saturation lift across theme changes", () => {
-  const launcher = read("src/components/line/LineLauncher.tsx");
-  const css = read("src/index.css");
-  const backdrop = read("src/components/line/AnimatedBackdrop.tsx");
-  assert.match(launcher, /className="line-backdrop-saturation"/);
-  assert.match(
-    css,
-    /\[data-line-backdrop\]\.line-backdrop-saturation\s*\{\s*filter: saturate\(1\.08\);/,
-  );
-  assert.match(backdrop, /exit=\{index < layers\.length - 1\}/);
-  assert.match(backdrop, /opacity: exit \? 0 : shown \? 1 : 0/);
-  assert.match(
-    backdrop,
-    /transitionDuration: reduced \? "0ms" : `\$\{CROSSFADE_MS\}ms`/,
-  );
-  const smoke = read("scripts/ui-smoke.mjs");
-  assert.match(smoke, /backdropFilterBefore/);
-  assert.match(smoke, /backdropFilterAfter/);
 });
 
 test("the sidebar preserves its rail width, enlarges glyphs and has custom icon slots", () => {

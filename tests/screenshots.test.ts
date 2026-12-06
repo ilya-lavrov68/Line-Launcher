@@ -39,7 +39,7 @@ const SCREENS = [
   "minecraft-actions",
   "wardrobe",
   "settings",
-  "workspace",
+  "appearance",
   "privacy",
 ] as const;
 
@@ -230,7 +230,7 @@ test("browser capture stages the entire gallery before publishing", () => {
     "minecraft",
     "minecraft-actions",
     "settings",
-    "workspace",
+    "appearance",
     "privacy",
   ]) {
     assert.match(browser, new RegExp(`shot\\("${page}"\\)`));
@@ -245,7 +245,7 @@ test("browser capture stages the entire gallery before publishing", () => {
     read("src/components/line/ServerCard.tsx").toString("utf8"),
     /data-line-card/,
   );
-  assert.match(browser, /workspace: "solid"/);
+  assert.doesNotMatch(browser, /backdrop:|workspace:|backdropMotion:/);
 });
 
 test("UI smoke holds only the first mocked installation", () => {

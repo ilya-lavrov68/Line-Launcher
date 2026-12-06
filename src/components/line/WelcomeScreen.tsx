@@ -13,7 +13,7 @@ import { useT } from "@/lib/line/i18n";
  *
  * It covers the launcher, so it has no chrome of its own — no title bar, no
  * rail, no panel. Only the word over the same colour field used by the rest
- * of the launcher; the greeting does not change the backdrop on exit.
+ * of the launcher; the greeting does not change the shell on exit.
  *
  * ## Why it is shorter than it used to be
  *
@@ -35,7 +35,7 @@ export interface WelcomeScreenProps {
    * Never leave before this many milliseconds have passed, even if the word
    * finished early.
    *
-   * The backdrop shader now starts loading immediately after the first paint,
+   * The greeting starts rendering immediately after the first paint,
    * alongside the greeting stroke. This floor is for the word itself to remain
    * readable, not to wait for a decorative asset.
    */

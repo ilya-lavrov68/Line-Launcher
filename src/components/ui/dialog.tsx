@@ -42,20 +42,20 @@ function DialogContent({
   children,
   showCloseButton = true,
   overlayClassName,
-  "data-line-glass": lineGlass = "raised",
+  "data-line-surface": lineSurface = "raised",
   style,
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean;
   overlayClassName?: string;
-  "data-line-glass"?: string;
+  "data-line-surface"?: string;
 }) {
   return (
     <DialogPortal>
       <DialogOverlay className={overlayClassName} />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
-        data-line-glass={lineGlass}
+        data-line-surface={lineSurface}
         style={style}
         className={cn(
           // The width caps are deliberately base-tier (`max-w-…` without `sm:`)

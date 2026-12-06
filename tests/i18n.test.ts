@@ -183,12 +183,13 @@ test("settings use balanced spacing and a flat active category marker", () => {
     /<nav[\s\S]*?data-settings-categories[\s\S]*?<\/nav>/,
   )?.[0];
   assert.ok(categoryNav);
-  assert.match(categoryNav, /bg-primary\/12/);
+  assert.match(categoryNav, /bg-white\/10/);
   assert.doesNotMatch(
     categoryNav,
     /border-primary\/20|border transition-transform/,
   );
-  assert.match(settings, /role="radio"[\s\S]*?rounded-lg border p-2/);
+  assert.match(settings, /SelectTrigger[\s\S]*?setting-language/);
+  assert.doesNotMatch(settings, /BackdropPicker|settings\.workspace|backdropMotion/);
   assert.match(
     launcher,
     /rounded-\[var\(--radius-item\)\] border p-4 sm:p-5 lg:p-6/,
@@ -214,28 +215,6 @@ test("new settings and logout confirmation labels exist in every locale", () => 
   }
 });
 
-test("every backdrop theme has a name in every language", () => {
-  const backdrops = read("src/lib/line/backdrops.ts");
-  const ids = [...backdrops.matchAll(/^    id: "([a-z]+)",$/gm)].map(
-    (match) => match[1],
-  );
-  assert.ok(ids.length >= 10, `expected the shipped themes, got ${ids.length}`);
-  for (const language of LANGUAGES) {
-    const dictionary = DICTIONARIES[language] as Record<string, string>;
-    for (const id of ids) {
-      assert.ok(
-        dictionary[`backdrop.${id}`],
-        `${language} is missing a name for the "${id}" backdrop`,
-      );
-    }
-  }
-  // The names are not the same string in all four languages; the picker would
-  // be lying if they were.
-  const german = DICTIONARIES.de as Record<string, string>;
-  const russian = DICTIONARIES.ru as Record<string, string>;
-  assert.notEqual(german[`backdrop.${ids[0]}`], russian[`backdrop.${ids[0]}`]);
-});
-
 test("the settings picker offers the four languages in order", () => {
   const settings = read("src/components/line/SettingsScreen.tsx");
   assert.match(settings, /LANGUAGES\.map\(/);
@@ -252,7 +231,6 @@ test("no component keeps a frozen Russian string of its own", () => {
   const files = [
     "AboutDialog",
     "AuthForm",
-    "BackdropPicker",
     "ConfigUrlInput",
     "ConnectingScreen",
     "LineLauncher",

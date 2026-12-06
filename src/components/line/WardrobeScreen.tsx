@@ -551,7 +551,7 @@ export default function WardrobeScreen({
             aria-label={t("wardrobe.pickDefault")}
             className={
               !activeId
-                ? "bg-primary/10 flex cursor-pointer items-center gap-3 rounded-lg p-2 text-left disabled:cursor-default"
+                ? "bg-fill flex cursor-pointer items-center gap-3 rounded-lg p-2 text-left disabled:cursor-default"
                 : "hover:bg-fill/60 flex cursor-pointer items-center gap-3 rounded-lg p-2 text-left disabled:cursor-not-allowed disabled:opacity-50"
             }
           >
@@ -572,7 +572,7 @@ export default function WardrobeScreen({
             </span>
             {!activeId && (
               <Check
-                className="text-primary h-4 w-4 shrink-0"
+                className="text-muted-foreground h-4 w-4 shrink-0"
                 aria-hidden="true"
               />
             )}
@@ -593,7 +593,7 @@ export default function WardrobeScreen({
                     key={skin.id}
                     className={
                       isActive
-                        ? "bg-primary/10 flex flex-col gap-2 rounded-[var(--radius-control)] p-2"
+                        ? "bg-fill flex flex-col gap-2 rounded-[var(--radius-control)] p-2"
                         : "bg-fill/60 flex flex-col gap-2 rounded-[var(--radius-control)] p-2"
                     }
                   >

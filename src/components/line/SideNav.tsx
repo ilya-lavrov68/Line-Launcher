@@ -37,7 +37,7 @@ interface NavItem {
 /**
  * Collapsible left navigation.
  *
- * Colours come from the shared semantic tokens (`bg-card/50`, `bg-primary/10`,
+ * Colours come from the shared semantic tokens (`bg-card/50`, `bg-fill`,
  * `text-muted-foreground`, `border-border/50`) rather than a bespoke palette, so
  * it needs no colour of its own. Geometry reuses Obsy's
  * radii and the shared Button primitive keeps keyboard/focus semantics.
@@ -75,7 +75,7 @@ export default function SideNav({
       transition={
         reducedMotion ? { duration: 0 } : { duration: 0.18, ease: "easeOut" }
       }
-      data-line-glass="sidebar"
+      data-line-surface="sidebar"
       className="relative z-20 flex min-h-0 shrink-0 flex-col"
     >
       <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-x-hidden overflow-y-auto p-1">
@@ -109,7 +109,7 @@ export default function SideNav({
                   ? "cursor-not-allowed opacity-50 hover:bg-transparent"
                   : "cursor-pointer",
                 active
-                  ? "bg-primary/10 text-primary hover:bg-primary/15"
+                  ? "bg-fill text-foreground hover:bg-fill-hover"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
@@ -147,7 +147,7 @@ export default function SideNav({
               ? "mx-auto h-10 w-10 justify-center px-0"
               : "h-11 w-full justify-start px-2.5",
             section === "settings"
-              ? "bg-primary/10 text-primary hover:bg-primary/15"
+              ? "bg-fill text-foreground hover:bg-fill-hover"
               : "text-muted-foreground hover:text-foreground",
           )}
         >

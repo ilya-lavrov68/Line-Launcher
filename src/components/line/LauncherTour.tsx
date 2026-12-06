@@ -88,7 +88,7 @@ export default function LauncherTour({ onFinish }: LauncherTourProps) {
     <Dialog open onOpenChange={(open) => !open && onFinish()}>
       <DialogContent
         showCloseButton={false}
-        data-line-glass="guidebook"
+        data-line-surface="guidebook"
         overlayClassName="bg-black/60 supports-backdrop-filter:backdrop-blur-xl"
         className="grid h-[min(820px,calc(100dvh-2rem))] max-h-none w-[min(1540px,calc(100vw-2rem))] max-w-none grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden rounded-none bg-transparent p-4 shadow-none ring-0 sm:max-w-none sm:p-7"
       >

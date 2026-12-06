@@ -21,7 +21,7 @@ import {
  *
  *  1. **No flash of nothing.** A dynamic import resolves quickly from the local
  *     bundle, but it *is* asynchronous. The fallback is the panel's own
- *     geometry — a quiet loading block on the glass — so the swap is a fill-in,
+ *     geometry — a quiet loading block on the fixed panel — so the swap is a fill-in,
  *     not a blank frame.
  *  2. **Failures are honest.** A chunk that will not load (a corrupted install,
  *     a dev server that went away) must not leave a permanent blank panel. The

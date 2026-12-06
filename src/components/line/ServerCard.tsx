@@ -64,7 +64,7 @@ export default function ServerCard({
       data-line-card
       className={cn(
         "group bg-fill-subtle hover:bg-fill flex h-full min-h-[17rem] w-full flex-col items-stretch overflow-hidden rounded-[var(--radius-item)] p-0 text-left whitespace-normal transition-colors duration-150",
-        "focus-visible:ring-primary focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2",
+        "focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2",
       )}
     >
       <div className="bg-background relative h-36 w-full shrink-0 overflow-hidden sm:h-40">
@@ -83,11 +83,11 @@ export default function ServerCard({
           <div className="bg-fill relative flex size-full items-center justify-center overflow-hidden">
             <div
               aria-hidden="true"
-              className="border-primary/30 absolute size-36 rotate-45 rounded-3xl border"
+              className="border-white/10 absolute size-36 rotate-45 rounded-3xl border"
             />
             <div
               aria-hidden="true"
-              className="bg-primary/10 absolute inset-y-0 right-0 w-1/3"
+              className="bg-white/5 absolute inset-y-0 right-0 w-1/3"
             />
           </div>
         )}

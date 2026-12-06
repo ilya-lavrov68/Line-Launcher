@@ -13,7 +13,7 @@ export const brand: Brand = {
   publisher: "Plus In Plus",
   windowTitle: "Line Launcher",
   description: "Official version of provider-configured Minecraft launcher - Line Launcher",
-  accent: "#DCF4CA",
+  accent: "#E5E5E5",
   logo: logoUrl,
   logoTinted: false,
   attribution: {

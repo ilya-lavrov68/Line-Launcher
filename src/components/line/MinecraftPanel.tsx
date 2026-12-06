@@ -369,7 +369,7 @@ export default function MinecraftPanel({
         <span
           className={cn(
             "inline-flex items-center gap-1",
-            running && "text-primary",
+            running && "text-muted-foreground",
             (status?.phase === "failed" || (error && !running)) &&
               "text-destructive",
           )}
@@ -434,7 +434,7 @@ export default function MinecraftPanel({
               aria-haspopup="menu"
               title={t("detail.moreActions")}
               className={cn(
-                "bg-primary text-primary-foreground hover:bg-primary/85 flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-s-none rounded-e-[calc(var(--radius-item)-1px)] transition-colors",
+                "bg-fill-strong text-foreground hover:bg-fill-hover flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-s-none rounded-e-[calc(var(--radius-item)-1px)] transition-colors",
                 "focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
                 locked && "pointer-events-none opacity-50",
               )}

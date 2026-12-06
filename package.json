@@ -2,7 +2,7 @@
   "name": "line-launcher",
   "private": true,
   "description": "Line Launcher by Plus In Plus — provider-configured Minecraft launcher",
-  "version": "0.16.0",
+  "version": "0.16.1",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "scripts": {
@@ -56,7 +56,6 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "framer-motion": "^12.43.0",
-    "hazeglow": "^0.6.1",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "skinview3d": "^3.4.2",

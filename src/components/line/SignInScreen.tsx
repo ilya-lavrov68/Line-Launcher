@@ -67,7 +67,7 @@ export default function SignInScreen({
   return (
     <div
       data-line-signin
-      // No background of its own: the shell paints the animated backdrop behind
+      // No extra background of its own: the shared shell paints the dark canvas behind
       // this layer, and an opaque page on top of it made the one screen with the
       // most empty space the only one that showed no colour.
       className="text-foreground relative flex h-dvh min-h-0 w-full flex-col overflow-hidden font-sans"
@@ -111,11 +111,11 @@ export default function SignInScreen({
               ` ${t("signin.serverCount", { count: serverCount })}`}
           </p>
 
-          {/* `gate`, not the shared `data-line-glass`: this card is the one
+          {/* `gate`, not the shared `data-line-surface`: this card is the one
               pane the whole screen is built around, so it follows the shell
               panes' density rather than the cards-inside-a-pane one. */}
           <div
-            data-line-glass="gate"
+            data-line-surface="gate"
             className="flex w-full flex-col gap-4 rounded-[var(--radius-panel)] p-6"
           >
             <AuthForm

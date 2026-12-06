@@ -343,10 +343,8 @@ await page.addInitScript(
               afterLaunch: "minimize",
               onboardingCompleted: false,
               telemetryConsent: false,
-              // Capture the unified server directory and opaque panels. The
-              // animated backdrop remains visible around panels in solid mode.
-              backdrop: "copper",
-              workspace: "solid",
+              // Legacy appearance keys are intentionally absent: the app
+              // renders one fixed neutral dark palette.
               windowWidth: 1280,
               windowHeight: 860,
               windowMaximized: false,
@@ -691,15 +689,14 @@ try {
   });
 
   // The first-run wizard is a real page in the app, before authentication.
-  // Capture its language, backdrop and motion choices from the reset settings.
+  // Capture the language picker on the neutral appearance settings page.
   await page.locator("[data-line-first-run-setup]").waitFor();
   await shot("setup");
   await page.getByRole("button", { name: "Сохранить и продолжить" }).click();
-  await page.getByRole("heading", { level: 1 }).waitFor();
 
   // The single sign-in gate: one account for the whole project, on a page of
   // its own — the provider's name is the heading, the card holds the form.
-  await page.getByRole("heading", { level: 1 }).waitFor();
+  await page.getByRole("heading", { name: "Plus In Plus Demo", exact: true }).waitFor();
   await page.getByRole("button", { name: "Войти", exact: true }).waitFor();
   await shot("account");
 
@@ -739,6 +736,7 @@ try {
   await playAction.waitFor();
   await page
     .getByRole("button", { name: "Все серверы" })
+    .last()
     .click({ force: true });
   // The directory replaces the server-detail pane with a Framer Motion fade;
   // wait for the 300ms shell transition to finish before taking the gallery shot.
@@ -1009,19 +1007,12 @@ try {
     });
   });
 
-  // The workspace finish lives in the Appearance category, not the default
-  // Performance panel. Open that category before scrolling to the section; the
-  // old capture waited for a heading that could never become visible.
+  // Appearance now contains only the language picker; capture that stable,
+  // neutral settings surface rather than the removed workspace selector.
   await page.locator('[data-settings-category="appearance"]').click();
-  const workspaceHeading = page.getByRole("heading", {
-    level: 3,
-    name: "Рабочая зона",
-  });
-  await workspaceHeading.evaluate((element) =>
-    element.scrollIntoView({ block: "start", behavior: "instant" }),
-  );
-  await page.getByRole("radiogroup", { name: "Рабочая зона" }).waitFor();
-  await shot("workspace");
+  await page.locator('[data-settings-panel="appearance"]').waitFor();
+  await page.locator("#setting-language").waitFor();
+  await shot("appearance");
   await page.locator('[data-settings-category="privacy"]').click();
   await page.locator('[data-settings-panel="privacy"]').waitFor();
   await shot("privacy");
@@ -1090,7 +1081,7 @@ try {
       "wardrobe",
       "profile",
       "settings",
-      "workspace",
+      "appearance",
       "privacy",
     ].map((name) => `line-${name}.png`);
     if (

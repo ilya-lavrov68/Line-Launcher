@@ -791,7 +791,7 @@ try {
   check(collapsed, "collapsing the sidebar was not persisted");
   await page.getByRole("button", { name: "Серверы" }).waitFor();
   await page.waitForFunction(() => {
-    const rail = document.querySelector('[data-line-glass="sidebar"]');
+    const rail = document.querySelector('[data-line-surface="sidebar"]');
     if (!rail) return false;
     const railRect = rail.getBoundingClientRect();
     const railCenter = railRect.left + railRect.width / 2;
@@ -808,7 +808,7 @@ try {
   });
   await page.waitForFunction(() => {
     const mark = document.querySelector("header [data-line-brand-mark]");
-    const rail = document.querySelector('[data-line-glass="sidebar"]');
+    const rail = document.querySelector('[data-line-surface="sidebar"]');
     if (!mark || !rail) return false;
     const markRect = mark.getBoundingClientRect();
     const railRect = rail.getBoundingClientRect();
@@ -858,95 +858,25 @@ try {
     "turning automatic heap on reloaded the page",
   );
   await page.locator('[data-settings-category="appearance"]').click();
-  const workspaceGlass = page
-    .locator('[role="radio"]')
-    .filter({ hasText: "Прозрачные панели" });
-  await workspaceGlass.click();
-  const glassSurfaces = await page.evaluate(() => ({
-    finish: document.documentElement.dataset.lineWorkspace,
-    main: getComputedStyle(document.querySelector('[data-line-glass="main"]'))
+  const appearance = page.locator('[data-settings-panel="appearance"]');
+  await appearance.locator("#setting-language").waitFor();
+  check(
+    (await appearance.locator('[role="radio"]').count()) === 0,
+    "appearance should expose language only, without palette or surface choices",
+  );
+  const surfaces = await page.evaluate(() => ({
+    main: getComputedStyle(document.querySelector('[data-line-surface="main"]'))
       .backgroundColor,
     sidebar: getComputedStyle(
-      document.querySelector('[data-line-glass="sidebar"]'),
+      document.querySelector('[data-line-surface="sidebar"]'),
     ).backgroundColor,
+    hasBackdrop: Boolean(document.querySelector("[data-line-backdrop]")),
   }));
   check(
-    glassSurfaces.finish === "glass" &&
-      glassSurfaces.main === "rgba(9, 12, 9, 0.3)" &&
-      glassSurfaces.sidebar === "rgba(0, 0, 0, 0)",
-    `glass finish did not paint both shell panels: ${JSON.stringify(glassSurfaces)}`,
-  );
-  await page
-    .locator('[role="radio"]')
-    .filter({ hasText: "Сплошные панели" })
-    .click();
-  const solidSurfaces = await page.evaluate(() => ({
-    finish: document.documentElement.dataset.lineWorkspace,
-    main: getComputedStyle(document.querySelector('[data-line-glass="main"]'))
-      .backgroundColor,
-    sidebar: getComputedStyle(
-      document.querySelector('[data-line-glass="sidebar"]'),
-    ).backgroundColor,
-  }));
-  check(
-    solidSurfaces.finish === "solid" &&
-      solidSurfaces.main === "rgb(19, 23, 18)" &&
-      solidSurfaces.sidebar === "rgba(0, 0, 0, 0)",
-    `solid finish did not paint both shell panels: ${JSON.stringify(solidSurfaces)}`,
-  );
-
-  // The color lift belongs to the composed backdrop, not any one theme layer;
-  // its strength must stay constant after the outgoing shader is discarded.
-  const backdropFilterBefore = await page
-    .locator("[data-line-backdrop]")
-    .evaluate((node) => getComputedStyle(node).filter);
-  const shaderLayers = page.locator(
-    '[data-line-backdrop] > [aria-hidden="true"]',
-  );
-  const shaderLayerCount = await shaderLayers.count();
-  const shaderTransitionDuration =
-    shaderLayerCount > 0
-      ? await shaderLayers
-          .first()
-          .evaluate((node) => getComputedStyle(node).transitionDuration)
-      : "0s";
-  await page.evaluate(() => {
-    window.__backdropOpacityTransitions = 0;
-    document
-      .querySelector("[data-line-backdrop]")
-      ?.addEventListener("transitionrun", (event) => {
-        if (
-          event.propertyName === "opacity" &&
-          event.target instanceof HTMLElement &&
-          event.target.getAttribute("aria-hidden") === "true"
-        ) {
-          window.__backdropOpacityTransitions += 1;
-        }
-      });
-  });
-  await page.getByRole("button", { name: /^Фон лаунчера:/ }).click();
-  // The selected language can persist from a previous run, so target the
-  // stable second theme rather than one translated display name.
-  await page
-    .getByRole("radiogroup", { name: "Фон лаунчера" })
-    .getByRole("radio")
-    .nth(1)
-    .click();
-  if (shaderLayerCount > 0 && shaderTransitionDuration !== "0s") {
-    await page.waitForFunction(() => window.__backdropOpacityTransitions >= 2);
-  }
-  await page.waitForFunction(
-    () =>
-      document.querySelector("[data-line-backdrop]")?.dataset
-        .lineBackdropTheme === "zenith",
-  );
-  const backdropFilterAfter = await page
-    .locator("[data-line-backdrop]")
-    .evaluate((node) => getComputedStyle(node).filter);
-  check(
-    backdropFilterBefore === "saturate(1.08)" &&
-      backdropFilterAfter === backdropFilterBefore,
-    `backdrop saturation changed across themes: ${backdropFilterBefore} → ${backdropFilterAfter}`,
+    surfaces.main === "rgb(10, 10, 10)" &&
+      surfaces.sidebar === "rgb(10, 10, 10)" &&
+      !surfaces.hasBackdrop,
+    `launcher should use fixed neutral surfaces: ${JSON.stringify(surfaces)}`,
   );
 
   const sectionIcons = await page

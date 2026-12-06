@@ -7,7 +7,6 @@ import {
   Gauge,
   HardDrive,
   Languages,
-  Layers,
   MemoryStick,
   MonitorCog,
   Download,
@@ -38,7 +37,6 @@ import type {
   SettingsSnapshot,
 } from "@/types/line";
 import { cn } from "@/lib/utils";
-import BackdropPicker from "@/components/line/BackdropPicker";
 import SupportSection from "@/components/line/SupportSection";
 import StableActionLabel from "@/components/line/StableActionLabel";
 import SectionIcon from "@/components/line/SectionIcon";
@@ -346,14 +344,14 @@ export default function SettingsScreen({
           <div className="relative flex min-w-[640px] gap-1 md:min-w-0 md:flex-col">
             <span
               aria-hidden="true"
-              className="bg-primary/12 pointer-events-none absolute top-0 bottom-0 left-0 w-[calc((100%-1rem)/5)] rounded-[calc(var(--radius-item)-5px)] transition-transform duration-300 ease-[var(--ease-line)] motion-reduce:transition-none md:hidden"
+              className="bg-white/10 pointer-events-none absolute top-0 bottom-0 left-0 w-[calc((100%-1rem)/5)] rounded-[calc(var(--radius-item)-5px)] transition-transform duration-300 ease-[var(--ease-line)] motion-reduce:transition-none md:hidden"
               style={{
                 transform: `translateX(calc(${activeGroupIndex} * (100% + 0.25rem)))`,
               }}
             />
             <span
               aria-hidden="true"
-              className="bg-primary/12 pointer-events-none absolute top-0 left-0 hidden h-10 w-full rounded-[calc(var(--radius-item)-5px)] transition-transform duration-300 ease-[var(--ease-line)] motion-reduce:transition-none md:block"
+              className="bg-white/10 pointer-events-none absolute top-0 left-0 hidden h-10 w-full rounded-[calc(var(--radius-item)-5px)] transition-transform duration-300 ease-[var(--ease-line)] motion-reduce:transition-none md:block"
               style={{
                 transform: `translateY(calc(${activeGroupIndex * 44}px))`,
               }}
@@ -557,141 +555,6 @@ export default function SettingsScreen({
               </div>
             </Section>
 
-            <Section
-              icon={Layers}
-              title={t("settings.workspace")}
-              description={t("settings.workspaceHint")}
-            >
-              {/* Two cards, not a select: this is a look, and a look has to be
-              seen to be chosen. Each option paints a swatch of exactly what it
-              produces — the backdrop is the same in both, and the difference
-              is the plate in the middle: a translucent one for glass, the
-              deep charcoal for solid — so the choice is made by
-              looking rather than by reading a word.
-
-              The default is solid, and it is the default only when nobody has
-              chosen: `workspace` stays absent until the player picks. */}
-              <div
-                role="radiogroup"
-                aria-label={t("settings.workspace")}
-                className="grid grid-cols-1 gap-2 sm:grid-cols-2"
-              >
-                {[
-                  {
-                    id: "glass" as const,
-                    label: "workspace.glass",
-                    hint: "workspace.glassHint",
-                  },
-                  {
-                    id: "solid" as const,
-                    label: "workspace.solid",
-                    hint: "workspace.solidHint",
-                  },
-                ].map((option) => {
-                  const active = (settings.workspace ?? "solid") === option.id;
-                  return (
-                    <button
-                      key={option.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={active}
-                      disabled={busy}
-                      onClick={() =>
-                        void persist({ ...settings, workspace: option.id })
-                      }
-                      className={cn(
-                        "flex cursor-pointer items-center gap-3 rounded-lg border p-2 text-left transition-colors",
-                        active
-                          ? "border-foreground/30 bg-fill-subtle"
-                          : "border-border/40 hover:border-foreground/20 hover:bg-fill-subtle/60",
-                        busy && "cursor-not-allowed opacity-60",
-                      )}
-                    >
-                      {/* The swatch is the thing itself, not a picture of it:
-                      the backdrop bands stand in for the haze in both, and
-                      the plate in the middle is what changes — translucent
-                      for glass, the opaque charcoal value for solid. */}
-                      <span
-                        aria-hidden="true"
-                        className="line-workspace-swatch relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-[6px] border border-white/10"
-                      >
-                        <span
-                          className={cn(
-                            "block size-6 rounded-none border border-white/15",
-                            option.id === "solid"
-                              ? "bg-[var(--line-solid-panel)]"
-                              : "bg-white/15 backdrop-blur-[2px]",
-                          )}
-                        />
-                      </span>
-                      <span className="flex min-w-0 flex-col">
-                        <span className="text-foreground text-xs font-medium">
-                          {t(option.label)}
-                        </span>
-                        <span className="text-muted-foreground text-[11px] leading-relaxed">
-                          {t(option.hint)}
-                        </span>
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </Section>
-
-            <Section
-              icon={Palette}
-              title={t("settings.backdrop")}
-              description={t("settings.backdropHint")}
-            >
-              <BackdropPicker
-                value={settings.backdrop}
-                disabled={busy}
-                onChange={(id) => void persist({ ...settings, backdrop: id })}
-              />
-            </Section>
-
-            <Section
-              icon={Palette}
-              title={t("settings.backdropMotion")}
-              description={t("settings.backdropMotionHint")}
-            >
-              <div
-                role="radiogroup"
-                aria-label={t("settings.backdropMotion")}
-                className="grid grid-cols-2 gap-2"
-              >
-                {(["static", "live"] as const).map((motion) => {
-                  const selected =
-                    (settings.backdropMotion ?? "live") === motion;
-                  return (
-                    <button
-                      key={motion}
-                      type="button"
-                      role="radio"
-                      aria-checked={selected}
-                      disabled={busy}
-                      onClick={() =>
-                        void persist({ ...settings, backdropMotion: motion })
-                      }
-                      className={cn(
-                        "flex min-h-10 cursor-pointer flex-col justify-center rounded-lg border px-3 py-2 text-start transition-colors",
-                        selected
-                          ? "border-foreground/30 bg-fill-subtle"
-                          : "border-border/40 hover:border-foreground/20 hover:bg-fill-subtle/60",
-                        busy && "cursor-not-allowed opacity-60",
-                      )}
-                    >
-                      <span className="text-foreground text-xs font-medium">
-                        {t(`onboarding.${motion}`)}
-                      </span>
-                      <span className="text-muted-foreground text-[11px]">
-                        {t(`onboarding.${motion}Hint`)}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </Section>
           </div>
           <div
             data-settings-panel="java"
@@ -755,7 +618,7 @@ export default function SettingsScreen({
                   </p>
                 )}
                 {!javaLoading && runtimes.length === 0 && !javaSearchError && (
-                  <p className="text-xs leading-relaxed text-amber-700">
+                  <p className="text-xs leading-relaxed text-line-update">
                     {t("settings.javaNotFound")}
                   </p>
                 )}

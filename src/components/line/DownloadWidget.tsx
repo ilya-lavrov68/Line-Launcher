@@ -64,12 +64,12 @@ export default function DownloadWidget({
     <aside
       aria-label={t("download.widgetTitle")}
       data-testid="download-widget"
-      data-line-glass
+      data-line-surface
       className="absolute right-4 bottom-4 z-30 w-[min(22rem,calc(100%-2rem))] rounded-[var(--radius-panel)] p-3"
     >
       <div className="flex items-start gap-3">
         <Download
-          className="text-primary mt-0.5 size-4 shrink-0"
+          className="text-muted-foreground mt-0.5 size-4 shrink-0"
           aria-hidden="true"
         />
         <div className="min-w-0 flex-1">
@@ -110,13 +110,13 @@ export default function DownloadWidget({
           {active && (
             <span
               aria-hidden="true"
-              className="bg-primary/20 pointer-events-none absolute inset-x-0 bottom-0 h-1"
+              className="bg-white/10 pointer-events-none absolute inset-x-0 bottom-0 h-1"
             >
               <span
                 className={
                   percent === null
-                    ? "bg-primary block h-full w-1/3 animate-pulse motion-reduce:animate-none"
-                    : "bg-primary block h-full transition-[width]"
+                    ? "bg-white/70 block h-full w-1/3 animate-pulse motion-reduce:animate-none"
+                    : "bg-white/70 block h-full transition-[width]"
                 }
                 style={percent === null ? undefined : { width: `${percent}%` }}
               />

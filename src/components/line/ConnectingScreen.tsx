@@ -28,7 +28,7 @@ export default function ConnectingScreen({
       <div className="mx-auto flex w-full max-w-md flex-col items-center gap-3 text-center">
         <AlertTriangle
           data-line-icon
-          className="h-7 w-7 text-amber-400"
+          className="h-7 w-7 text-line-update"
           aria-hidden="true"
         />
         <h2 className="text-foreground text-lg font-bold tracking-tight">
@@ -52,7 +52,7 @@ export default function ConnectingScreen({
       ) : (
         <Server
           data-line-icon
-          className="text-primary h-7 w-7"
+          className="text-muted-foreground h-7 w-7"
           aria-hidden="true"
         />
       )}

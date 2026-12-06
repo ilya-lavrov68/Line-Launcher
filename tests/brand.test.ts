@@ -31,16 +31,16 @@ function clone(): BrandConfig {
 }
 
 test("the shipped brand config defines a single validated accent", () => {
-  assert.equal(shipped.theme?.accent, "#DCF4CA");
+  assert.equal(shipped.theme?.accent, "#E5E5E5");
   const result = validateBrand(shipped);
-  assert.equal(result.accentColor, "#DCF4CA");
+  assert.equal(result.accentColor, "#E5E5E5");
 });
 
 test("the generated stylesheet overrides only the primary accent role", () => {
-  const css = renderCss("#DCF4CA");
-  assert.match(css, /--primary: #DCF4CA/);
-  assert.match(css, /--md-sys-color-primary: #DCF4CA/);
-  assert.match(css, /--line-accent: #DCF4CA/);
+  const css = renderCss("#E5E5E5");
+  assert.match(css, /--primary: #E5E5E5/);
+  assert.match(css, /--md-sys-color-primary: #E5E5E5/);
+  assert.match(css, /--line-accent: #E5E5E5/);
   assert.ok(!css.includes("--background:"), "surfaces remain shared");
   assert.ok(!css.includes("--radius"), "geometry remains shared");
   assert.ok(css.includes("GENERATED"));

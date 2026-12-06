@@ -546,7 +546,7 @@ export function PackCheckPanel({
       {(blocked || suspicious || hasUnproved) && (
         <div
           role="alert"
-          className="flex flex-col gap-1 rounded-[var(--radius-control)] bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-700"
+          className="flex flex-col gap-1 rounded-[var(--radius-control)] bg-line-update/10 p-3 text-xs leading-relaxed text-line-update"
         >
           <span className="inline-flex items-center gap-1.5 font-medium">
             <ShieldX className="size-4 shrink-0" aria-hidden="true" />

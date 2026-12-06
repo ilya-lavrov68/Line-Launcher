@@ -229,7 +229,7 @@ export default function ServerList({
       {stale && (
         <p
           role="status"
-          className="flex items-start gap-2 rounded-[var(--radius-control)] bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-700"
+          className="flex items-start gap-2 rounded-[var(--radius-control)] bg-line-update/10 p-3 text-xs leading-relaxed text-line-update"
         >
           <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <span>{t("servers.staleBody")}</span>

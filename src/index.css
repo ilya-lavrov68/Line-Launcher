@@ -8,16 +8,15 @@
  *
  * One palette, one set of surfaces, no variants. The tokens below keep the
  * names the components already use (`--background`, `--card`, `--border`,
- * `--primary`, …) and add the ones this design introduced (`--surface-glass`,
+ * `--primary`, …) and add the ones this design introduced (`--surface-panel`,
  * the `--fill-*` ladder, the radius scale). Nothing here is conditional: there
  * is no second look to switch to, so a rule is just a rule.
  *
  * Tokens ported from tryliner (`src/app/globals.css`): the `--fill-*` ladder,
- * `--surface-glass`, `--radius-control|item|panel`, `--text-caption|body|…`,
+ * `--surface-panel`, `--radius-control|item|panel`, `--text-caption|body|…`,
  * easing `[0.22, 1, 0.36, 1]`. Adapted, not copied: tryliner redraws the page
  * from cover art (an album's colour is the screen); a launcher has no artwork to
- * sample and must stay legible over a long session, so the accent is the brand
- * colour and the backdrop is whatever gradient the player chose.
+ * sample and must stay legible over a long session, so the interface stays monochrome; semantic status colours are reserved for status.
  */
 /* ─────────────────────────── theme palette ─────────────────────────── */
 
@@ -25,34 +24,33 @@
   --radius: 14px;
   /* Material 3-style dark tonal surfaces: near-black stays the canvas, while
    * successive charcoal layers provide hierarchy without bright borders. */
-  --background: #090b09;
-  --foreground: #e8ebe4;
-  --card: transparent;
-  --card-foreground: #e8ebe4;
-  --popover: #191d18;
-  --popover-foreground: #e8ebe4;
-  /* Brand accent selected with the player: pistachio #DCF4CA. Use it for
-   * primary actions and selected states; status colors remain semantic. */
-  --primary: #dcf4ca;
-  --primary-foreground: #141a10;
-  --secondary: color-mix(in srgb, var(--primary) 9%, transparent);
-  --secondary-foreground: #dce3d5;
-  --muted: color-mix(in srgb, var(--primary) 4.5%, transparent);
-  --muted-foreground: #a5ada0;
-  --accent: color-mix(in srgb, var(--primary) 12%, transparent);
-  --accent-foreground: #e7f3dd;
-  --destructive: oklch(0.66 0.21 22);
-  --destructive-strong: oklch(0.58 0.24 27);
-  --border: color-mix(in srgb, var(--primary) 12%, transparent);
-  --input: color-mix(in srgb, var(--primary) 19%, transparent);
-  --ring: color-mix(in srgb, var(--primary) 72%, transparent);
-  --sidebar: #0e110d;
-  --sidebar-foreground: #e8ebe4;
-  --sidebar-primary: var(--primary);
+  --background: #000000;
+  --foreground: #F5F5F5;
+  --card: #0A0A0A;
+  --card-foreground: #F5F5F5;
+  --popover: #1A1A1A;
+  --popover-foreground: #F5F5F5;
+  /* Neutral foreground accent for primary actions; status colors stay semantic. */
+  --primary: #E5E5E5;
+  --primary-foreground: #141414;
+  --secondary: rgba(255, 255, 255, 0.08);
+  --secondary-foreground: #E5E5E5;
+  --muted: rgba(255, 255, 255, 0.04);
+  --muted-foreground: #A3A3A3;
+  --accent: rgba(255, 255, 255, 0.08);
+  --accent-foreground: #F5F5F5;
+  --destructive: #FF4D4D;
+  --destructive-strong: #D93636;
+  --border: rgba(255, 255, 255, 0.12);
+  --input: rgba(255, 255, 255, 0.18);
+  --ring: rgba(255, 255, 255, 0.72);
+  --sidebar: #0A0A0A;
+  --sidebar-foreground: #F5F5F5;
+  --sidebar-primary: #F5F5F5;
   --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: color-mix(in srgb, var(--primary) 9%, transparent);
-  --sidebar-accent-foreground: #e7f3dd;
-  --sidebar-border: color-mix(in srgb, var(--primary) 8%, transparent);
+  --sidebar-accent: rgba(255, 255, 255, 0.08);
+  --sidebar-accent-foreground: #F5F5F5;
+  --sidebar-border: rgba(255, 255, 255, 0.1);
   --sidebar-ring: var(--ring);
   --destructive-foreground: #fff;
 
@@ -60,53 +58,45 @@
    * Keep component code on the semantic aliases above; these names make the
    * palette auditable and keep surface/on-surface pairs unambiguous. */
   --md-sys-color-primary: var(--primary);
-  --md-sys-color-on-primary: #141a10;
+  --md-sys-color-on-primary: #141414;
   --md-sys-color-primary-container: color-mix(
     in srgb,
     var(--primary) 18%,
     #090b09
   );
   --md-sys-color-on-primary-container: var(--primary);
-  --md-sys-color-secondary: #c1cbb9;
-  --md-sys-color-on-secondary: #1b2117;
-  --md-sys-color-secondary-container: #293025;
-  --md-sys-color-on-secondary-container: #dce3d5;
-  --md-sys-color-tertiary: #b8cbb1;
-  --md-sys-color-on-tertiary: #1c251a;
-  --md-sys-color-error: #ffb4ab;
+  --md-sys-color-secondary: #D4D4D4;
+  --md-sys-color-on-secondary: #141414;
+  --md-sys-color-secondary-container: #1A1A1A;
+  --md-sys-color-on-secondary-container: #F5F5F5;
+  --md-sys-color-tertiary: #A3A3A3;
+  --md-sys-color-on-tertiary: #141414;
+  --md-sys-color-error: #FF4D4D;
   --md-sys-color-on-error: #690005;
-  --md-sys-color-surface: #090b09;
-  --md-sys-color-on-surface: #e8ebe4;
-  --md-sys-color-on-surface-variant: #a5ada0;
-  --md-sys-color-surface-container-lowest: #070907;
-  --md-sys-color-surface-container-low: #10130f;
-  --md-sys-color-surface-container: #151914;
-  --md-sys-color-surface-container-high: #1b201a;
-  --md-sys-color-surface-container-highest: #222820;
-  --md-sys-color-outline: #858d80;
-  --md-sys-color-outline-variant: #3a4136;
+  --md-sys-color-surface: #000000;
+  --md-sys-color-on-surface: #F5F5F5;
+  --md-sys-color-on-surface-variant: #A3A3A3;
+  --md-sys-color-surface-container-lowest: #000000;
+  --md-sys-color-surface-container-low: #0A0A0A;
+  --md-sys-color-surface-container: #141414;
+  --md-sys-color-surface-container-high: #1A1A1A;
+  --md-sys-color-surface-container-highest: #222222;
+  --md-sys-color-outline: #A3A3A3;
+  --md-sys-color-outline-variant: #3A3A3A;
 
-  /* ── the quiet-fill ladder and the glass surface ──
-   *
-   * The glass is translucent on purpose: the colour of the window lives in the
-   * backdrop, and a panel is a pane in front of it, not a hole cut through it.
-   * The pane remains dark and translucent, with a warmer charcoal-green tint
-   * and pistachio-based quiet fills. It stays free of blur so the selected live
-   * backdrop still reads through. */
-  --fill-subtle: color-mix(in srgb, var(--primary) 3.5%, transparent);
-  --fill: color-mix(in srgb, var(--primary) 6.5%, transparent);
-  --fill-hover: color-mix(in srgb, var(--primary) 9.5%, transparent);
-  --fill-strong: color-mix(in srgb, var(--primary) 14%, transparent);
-  /* One fill, one name. `--glass-surface` is the token `[data-line-glass]`
-   * reads; `--surface-glass` stays as its alias so nothing that still names the
-   * old slot points at a value that no longer exists. */
-  --surface-glass: var(--glass-surface);
-  --line-hairline: rgba(229, 237, 248, 0.1);
+  /* Neutral fill ladder for controls and nested surfaces. */
+  --fill-subtle: rgba(255, 255, 255, 0.04);
+  --fill: rgba(255, 255, 255, 0.06);
+  --fill-hover: rgba(255, 255, 255, 0.09);
+  --fill-strong: rgba(255, 255, 255, 0.14);
+  /* Stable surface tokens used by the shell and overlay components. */
+  --surface-panel: var(--panel-surface);
+  --line-hairline: rgba(255, 255, 255, 0.1);
   --line-accent: var(--primary);
-  --line-online: oklch(0.8 0.17 155);
+  --line-online: #DCF4CA;
   --line-offline: oklch(0.66 0.02 250);
-  --line-update: oklch(0.82 0.15 85);
-  --line-error: var(--destructive);
+  --line-update: #FFDE9E;
+  --line-error: #FF4D4D;
 
   /* Shape scale: control → item → panel (tryliner's three steps). */
   --radius-control: 12px;
@@ -118,75 +108,43 @@
   --dur-fast: 120ms;
   --dur-page: 220ms;
 
-  /* One near-neutral black base beneath the live haze. The page itself stays flat; all
-   * atmospheric motion belongs to AnimatedBackdrop, never to a CSS wash. */
-  --line-canvas: #080a08;
+  /* Fixed near-black canvas; there is no decorative backdrop layer. */
+  --line-canvas: #000000;
 
-  /* ── workspace finishes ────────────────────────────────────────────────
-   *
-   * The player picks what the main panels are made of. Two finishes, one
-   * attribute: `data-line-workspace` on the root element, set from settings.
-   * The animated backdrop is the same in both — it is the beauty of the
-   * design, and neither finish touches it.
-   *
-   * `glass` is this design's own answer — the animated backdrop reads through
-   * a thin veil, and that is what every pane above is tuned for.
-   *
-   * `solid` makes the main page and sign-in plates opaque instead, in a flat
-   * deep charcoal. The warm-neutral charcoal lets the page recede behind its content instead of
-   * reading as another bright block.
-   *
-   * The rule lives here rather than in a component because the two page-level
-   * plates paint from two tokens — the main page from `--glass-surface-shell`,
-   * the sign-in plate from `--glass-surface-gate` —
-   * and a component-by-component switch would drift the moment one of them
-   * was touched. */
-  --line-solid-panel: #131712;
 
-  /* Glass: a dark pane over the moving backdrop. The charcoal veil lets the
-   * colour field read through while keeping light text legible — a darkening
-   * panel, not a bright sheet that hides the backdrop. */
-  /* The shared pane: a darkening tint. Everything that is *not* the shell —
-   * cards, the dock, rows inside a pane — sits on this. */
-  --glass-surface: rgba(9, 12, 9, 0.6);
-  --glass-surface-strong: rgba(9, 12, 9, 0.72);
-  /* The sign-in card. A page-level plate rather than a card inside a pane.
-   * Its charcoal veil darkens the backdrop while keeping light ink readable. */
-  --glass-surface-gate: rgba(9, 12, 9, 0.3);
-  /* Page and sign-in plates are tonal veils, not bright sheets: they keep the
-   * charcoal canvas grounded while allowing the animated backdrop to show
-   * through. The rail stays transparent to read as navigation. The gate and
-   * workspace share the same veil density so their surfaces feel coherent. */
-  --glass-surface-shell: rgba(9, 12, 9, 0.3);
-  /* Soft neutral ink on the dark charcoal veil. */
-  --glass-shell-ink: #e8ebe4;
-  /* Body copy stays softer than headings without dropping into low contrast
-   * over the partly transparent charcoal veil. */
-  --glass-shell-ink-soft: #d0d7c9;
-  /* State colours keep their canvas lightness: the pane is dark again, so
-   * «проверена» can be drawn in the same green it is drawn in everywhere
-   * else. */
-  --glass-shell-online: oklch(0.8 0.17 155);
-  --glass-shell-update: oklch(0.82 0.15 85);
-  --glass-shell-error: oklch(0.72 0.19 22);
-  --glass-ink: #e8ebe4;
-  --glass-ink-soft: #a5ada0;
-  --glass-ink-faint: #818a7c;
-  --glass-hairline: color-mix(in srgb, var(--primary) 10%, transparent);
-  --glass-fill-subtle: color-mix(in srgb, var(--primary) 3.5%, transparent);
-  --glass-fill: color-mix(in srgb, var(--primary) 6.5%, transparent);
-  --glass-fill-hover: color-mix(in srgb, var(--primary) 9.5%, transparent);
-  --glass-fill-strong: color-mix(in srgb, var(--primary) 14%, transparent);
-  --glass-border: color-mix(in srgb, var(--primary) 12%, transparent);
-  --glass-input: color-mix(in srgb, var(--primary) 19%, transparent);
-  --glass-ring: color-mix(in srgb, var(--primary) 72%, transparent);
-  --glass-online: oklch(0.8 0.17 155);
-  --glass-offline: oklch(0.66 0.02 250);
-  --glass-update: oklch(0.82 0.15 85);
+  /* Layered charcoal surfaces keep the fixed dark canvas legible and calm. */
+  --panel-surface: #141414;
+  --panel-surface-strong: #1A1A1A;
+  /* A consistent canvas for the sign-in gate. */
+  --panel-surface-gate: #0A0A0A;
+  /* Shared neutral surface and text colors for the main panel. */
+  --panel-surface-shell: #0A0A0A;
+  /* Soft neutral ink on charcoal. */
+  --panel-shell-ink: #F5F5F5;
+  /* Body copy remains softer than headings without losing contrast. */
+  --panel-shell-ink-soft: #D4D4D4;
+  /* Semantic status colors stay distinct from the monochrome accent. */
+  --panel-shell-online: #DCF4CA;
+  --panel-shell-update: #FFDE9E;
+  --panel-shell-error: #FF4D4D;
+  --panel-ink: #F5F5F5;
+  --panel-ink-soft: #A3A3A3;
+  --panel-ink-faint: #737373;
+  --panel-hairline: rgba(255, 255, 255, 0.1);
+  --panel-fill-subtle: rgba(255, 255, 255, 0.04);
+  --panel-fill: rgba(255, 255, 255, 0.06);
+  --panel-fill-hover: rgba(255, 255, 255, 0.09);
+  --panel-fill-strong: rgba(255, 255, 255, 0.14);
+  --panel-border: rgba(255, 255, 255, 0.12);
+  --panel-input: rgba(255, 255, 255, 0.18);
+  --panel-ring: rgba(255, 255, 255, 0.72);
+  --panel-online: #DCF4CA;
+  --panel-offline: #A3A3A3;
+  --panel-update: #FFDE9E;
 }
 
 /* Tailwind v4: expose the slots as utilities (`bg-fill`, `bg-fill-hover`,
- * `bg-surface-glass`, `text-line-online`, `rounded-item`, `rounded-panel`).
+ * `bg-surface-panel`, `text-line-online`, `rounded-item`, `rounded-panel`).
  * `inline` keeps them pointing at the live variables, so a branding preset that
  * rewrites a palette value restyles utilities already baked into the build. */
 @theme inline {
@@ -251,18 +209,17 @@
   --color-fill-subtle: var(--fill-subtle);
   --color-fill-hover: var(--fill-hover);
   --color-fill-strong: var(--fill-strong);
-  --color-surface-glass: var(--surface-glass);
+  --color-surface-panel: var(--surface-panel);
   --color-line-online: var(--line-online);
   --color-line-offline: var(--line-offline);
   --color-line-update: var(--line-update);
-  /* Frost tokens, for the few places that need to draw *on* a panel without
-   * relying on the scoped override below (an inner control, a hover step). */
-  --color-glass-surface: var(--glass-surface);
-  --color-glass-surface-strong: var(--glass-surface-strong);
-  --color-glass-ink: var(--glass-ink);
-  --color-glass-ink-soft: var(--glass-ink-soft);
-  --color-glass-ink-faint: var(--glass-ink-faint);
-  --color-glass-hairline: var(--glass-hairline);
+  /* Surface tokens for nested controls and hover states. */
+  --color-panel-surface: var(--panel-surface);
+  --color-panel-surface-strong: var(--panel-surface-strong);
+  --color-panel-ink: var(--panel-ink);
+  --color-panel-ink-soft: var(--panel-ink-soft);
+  --color-panel-ink-faint: var(--panel-ink-faint);
+  --color-panel-hairline: var(--panel-hairline);
   --radius-control: var(--radius-control);
   --radius-item: var(--radius-item);
   --radius-panel: var(--radius-panel);
@@ -271,146 +228,56 @@
 /* ─────────────────────── component opt-in rules ─────────────────────── */
 
 @layer components {
-  /* Panel surfaces, only while the new theme is active.
-   *
-   * No outline: a 1px border around every panel is the loudest thing on a dark
-   * screen — twelve panels draw twelve boxes and the eye reads a grid of frames
-   * instead of content. Separation comes from the fill and rounded shape.
-   * Translucent panels are a plain tint over the animated backdrop, not frost:
-   * the colour field stays crisp and no backdrop blur is applied. */
-  [data-line-glass] {
-    background: var(--glass-surface);
-    /* No token re-pointing here. tryliner's rule is «glass only on the outer
-     * container; never nest glass in glass» — flipping the whole palette per
+  /* Fixed, opaque charcoal surfaces; hierarchy comes from tonal fills and shape. */
+  [data-line-surface] {
+    background: var(--panel-surface);
+    /* No token re-pointing here. tryliner's rule is «panel only on the outer
+     * container; never nest panel in panel» — flipping the whole palette per
      * subtree is what made every pane a board with its own inverted ink. One
      * palette in `:root` serves both the page and the panes painted on it;
      * what a pane changes is its *fill*, not the ink. */
   }
 
-  /* Keep the navigation open to the animated backdrop. The page is its own
-   * readable plate, visually distinct from the rail without an extra seam. */
-  [data-line-glass="sidebar"] {
-    background: transparent;
+  /* Keep navigation and the main page on matching dark surfaces. */
+  [data-line-surface="sidebar"] {
+    background: #0A0A0A;
     scrollbar-gutter: stable;
   }
 
-  [data-line-glass="main"] {
-    background: var(--glass-surface-shell);
+  [data-line-surface="main"] {
+    background: #0A0A0A;
     scrollbar-gutter: stable;
-    --foreground: var(--glass-shell-ink);
-    --card-foreground: var(--glass-shell-ink);
-    --popover-foreground: var(--glass-shell-ink);
-    --muted-foreground: var(--glass-shell-ink-soft);
-    --secondary-foreground: var(--glass-shell-ink);
-    --accent-foreground: var(--glass-shell-ink);
-    --sidebar-foreground: var(--glass-shell-ink);
-    --sidebar-accent-foreground: var(--glass-shell-ink);
+    --foreground: var(--panel-shell-ink);
+    --card-foreground: var(--panel-shell-ink);
+    --popover-foreground: var(--panel-shell-ink);
+    --muted-foreground: var(--panel-shell-ink-soft);
+    --secondary-foreground: var(--panel-shell-ink);
+    --accent-foreground: var(--panel-shell-ink);
+    --sidebar-foreground: var(--panel-shell-ink);
+    --sidebar-accent-foreground: var(--panel-shell-ink);
   }
 
   /* The sign-in gate's own plate: the pane a whole screen is built on. It is a
    * dark veil, so the root ink already reads on it — no re-pointing here. */
-  [data-line-glass="gate"] {
-    background: var(--glass-surface-gate);
+  [data-line-surface="gate"] {
+    background: #0A0A0A;
     scrollbar-gutter: stable;
   }
 
-  /* A floating surface (menu, dialog, preview popover): opaque on purpose.
-   * These overlap text the player is reading; a translucent panel there lets
-   * the page show through the menu that is covering it, which reads as a
-   * rendering bug. They were never the point of the brief. */
-  [data-line-glass="raised"] {
+  /* Floating surfaces stay opaque so menus and dialogs fully cover the page. */
+  [data-line-surface="raised"] {
     background: var(--popover);
   }
 
   /* The action dock: one continuous surface, no separate header block. */
-  [data-line-glass="dock"] {
+  [data-line-surface="dock"] {
     border-radius: var(--radius-panel);
-  }
-
-  /* ── workspace finish previews and panel treatment ───────────────────── */
-  /* The workspace-finish swatch: a stand-in for the shared haze, since the
-   * real one is a WebGL canvas that cannot be sampled into a 40px tile. The
-   * backdrop stays the same in both choices; only the plate over these bands
-   * changes. */
-  .line-workspace-swatch {
-    background-image: linear-gradient(135deg, #090b09, #1d2819 48%, #10130f);
-  }
-
-  /* Solid is the default finish, so the rule matches two states: the
-   * attribute saying `solid`, and no attribute at all — which is what the root
-   * carries before settings arrive. Writing it the other way round (glass by
-   * default, an override for solid) would make the launcher open on the shader
-   * for the frame before the player's choice loads, then flip.
-   *
-   * The animated backdrop stays: glass shows it through the shared plate;
-   * solid hides it under that plate. The page background remains the shader,
-   * not a flat field, so --line-canvas is left alone. */
-  :root:not([data-line-workspace="glass"]) {
-    --glass-surface-shell: var(--line-solid-panel);
-    --glass-surface-gate: var(--line-solid-panel);
-  }
-
-  /* Paint the distinct main plate and sign-in gate from the saved finish;
-   * navigation stays transparent in either state. */
-  :root[data-line-workspace="glass"] [data-line-glass="main"] {
-    background-color: rgba(9, 12, 9, 0.3);
-  }
-
-  :root[data-line-workspace="glass"] [data-line-glass="gate"] {
-    background-color: rgba(9, 12, 9, 0.3);
-  }
-
-  :root:not([data-line-workspace="glass"]) [data-line-glass="main"],
-  :root:not([data-line-workspace="glass"]) [data-line-glass="gate"] {
-    background-color: var(--line-solid-panel);
   }
 
   /* Card hover: a faint lift of the fill ladder rather than a colour change, so
    * the catalogue reads as one surface and every preset keeps working. */
   [data-line-card] {
     transition: background-color var(--dur-fast) var(--ease-line);
-  }
-
-  /* ── the living backdrop ──────────────────────────────────────────────
-   *
-   * The colour field behind the window drifts. Two things move it:
-   *
-   *   1. this rule, which slides the CSS gradient layer's background-position
-   *      around a large virtual canvas for 90 seconds, and
-   *   2. the WebGL haze in AnimatedBackdrop, when the machine can draw it.
-   *
-   * Either alone is enough to keep the page alive, which is the point: the
-   * design must not collapse into a flat rectangle on a laptop with a
-   * blacklisted driver (hazeglow refuses software rasterisers by design).
-   *
-   * The layer is oversized (`-inset-[20%]`) so the drift never exposes an
-   * edge, and the keyframes move `background-position` — a compositor-cheap,
-   * paint-only property on a layer that has nothing else to do. */
-
-  /* Keep a steady saturation lift on the composed backdrop, outside the theme
-   * layers themselves. During a theme swap the incoming/outgoing shader layers
-   * briefly overlap; applying one stable filter to the finished field prevents
-   * the final single layer from looking washed out when the crossfade completes.
-   */
-  [data-line-backdrop].line-backdrop-saturation {
-    filter: saturate(1.08);
-  }
-
-  [data-line-haze] {
-    animation: line-haze-drift 90s var(--ease-line) infinite;
-    will-change: background-position;
-  }
-
-  /* The second, out-of-phase copy: same field, flipped, drifting the other
-   * way. Without it the motion is a straight line and the eye can predict it
-   * within a few seconds, which reads as a scrolling texture rather than as
-   * light. Blended additively so overlapping pools get brighter, not muddier. */
-  [data-line-haze="echo"] {
-    animation-direction: reverse;
-    animation-duration: 130s;
-    mix-blend-mode: screen;
-    opacity: 0.55;
-    transform: scaleX(-1);
   }
 
   /* ── skeletons ────────────────────────────────────────────────────────
@@ -582,17 +449,15 @@
     box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 40%, transparent);
   }
 
-  /* The option list itself is painted by the OS and ignores most CSS, but an
-   * explicit background keeps Windows from opening a menu in the *other*
-   * palette — a white list over a dark popover, or a black one over a frosted
-   * panel. Both are the same two values the surfaces use. */
+  /* The option list is painted by the OS; set its colors to match the dark
+   * popover explicitly so it does not open with a light native palette. */
   select:not([data-line-select]) option {
     /* The native option list is painted by the OS and ignores most CSS, but an
      * explicit background keeps Windows from opening a menu in the other
      * palette. Dark, like the popover it drops from — the light value here was
      * left over from the version where the window was white, and it opened a
      * white list over a dark panel. */
-    background: #14161b;
+    background: #141414;
     color: var(--foreground);
   }
 }
@@ -600,86 +465,19 @@
 /* A quiet, warm light field behind the skin gives the 3D model a sense of place
  * without a drop shadow or a boxed-in product-card look. */
 .skin-stage {
-  background:
-    radial-gradient(
-      ellipse at 50% 36%,
-      rgba(190, 156, 112, 0.13),
-      transparent 54%
-    ),
-    radial-gradient(
-      ellipse at 50% 4%,
-      rgba(255, 255, 255, 0.045),
-      transparent 64%
-    ),
-    var(--fill-subtle);
+  background: #141414;
 }
 
 /* A quiet, wide skin stage: enough warm light to separate the model, without
  * turning the minimal account page into a cinematic poster. */
 .skin-stage.skin-hero-viewer {
-  background:
-    radial-gradient(
-      ellipse at 50% 42%,
-      rgba(204, 172, 135, 0.14),
-      transparent 52%
-    ),
-    #111318;
+  background: #141414;
 }
 
-/* Reduced motion stops movement, not colour. The shader freezes at its first
- * frame (see AnimatedBackdrop) and the glass keeps its blur, so the window the
- * player chose looks the same — it just stops moving. An earlier rule painted
- * every panel solid grey here, which silently turned the whole design
- * monochrome for anyone with the OS setting on. */
+/* Respect the operating system's reduced-motion preference for transitions. */
 @media (prefers-reduced-motion: reduce) {
-  [data-line-glass] {
+  [data-line-surface] {
     transition: none;
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  [data-line-glass] {
-    /* A solid pane for anyone who asked the OS for it — but a *dark* one.
-     * `#f4f5f7` came from the version where the window was light; on the dark
-     * ground it would put a white slab over the backdrop and put light text on
-     * it. Same family as the translucent pane, just opaque. */
-    background: #14161b;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-}
-
-/* Slow enough to be felt rather than watched. A full cycle is deliberately
- * shorter than the animation's 90s so the path never repeats exactly on
- * screen at the same time as the other layer. */
-@keyframes line-haze-drift {
-  0% {
-    background-position:
-      0% 0%,
-      100% 100%,
-      80% 0%,
-      40% 60%;
-  }
-  33% {
-    background-position:
-      12% 8%,
-      86% 92%,
-      68% 12%,
-      52% 54%;
-  }
-  66% {
-    background-position:
-      4% 14%,
-      96% 82%,
-      88% 6%,
-      34% 66%;
-  }
-  100% {
-    background-position:
-      0% 0%,
-      100% 100%,
-      80% 0%,
-      40% 60%;
   }
 }
 
@@ -724,10 +522,6 @@
 /* Movement is a preference, colour is not: with reduced motion the field keeps
  * every one of its stops and simply stops travelling. */
 @media (prefers-reduced-motion: reduce) {
-  [data-line-haze] {
-    animation: none;
-  }
-
   /* A still skeleton still shows the shape, which is the information; only the
    * sweep is decoration. */
   .line-skeleton {
@@ -769,11 +563,7 @@ code {
   }
   body {
     @apply text-foreground;
-    /* One flat value, always. It is the floor under the animated backdrop: the
-     * colour the player picked is painted by `AnimatedBackdrop`, and this is
-     * what shows while WebGL is unavailable or the window is still mounting.
-     * A gradient here would be a second backdrop nobody asked for, and the one
-     * that used to be here flashed on every cold start. */
+    /* The application always paints a flat, neutral canvas. */
     background: var(--line-canvas);
     background-attachment: fixed;
   }
@@ -866,7 +656,7 @@ code {
   }
 
   ::-webkit-scrollbar-thumb:active {
-    background-color: color-mix(in oklch, var(--primary) 70%, transparent);
+    background-color: color-mix(in oklch, var(--foreground) 42%, transparent);
   }
 
   /* Horizontal pill gets the same inset so both axes match. */
@@ -908,8 +698,8 @@ input[id*="hidden-input"],
  * a single line of text in it. The component's own base class
  * (`max-w-[calc(100vw-2rem)]`) already provides that safety net, without
  * `!important`, so a caller can shrink it. */
-[data-slot="dialog-content"]:not([data-line-glass="guidebook"]),
-[data-base-ui-dialog-popup]:not([data-line-glass="guidebook"]) {
+[data-slot="dialog-content"]:not([data-line-surface="guidebook"]),
+[data-base-ui-dialog-popup]:not([data-line-surface="guidebook"]) {
   max-height: calc(100vh - 2.5rem) !important;
   padding: 1.25rem !important;
   gap: 1rem !important;

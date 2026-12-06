@@ -8,7 +8,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // `--primary` is the pistachio action accent in both workspace
+        // `--primary` is the provider-configured action accent across the dark surfaces
         // finishes; the foreground token keeps the label dark and legible.
         default: "bg-primary text-primary-foreground hover:bg-primary/85",
         outline:

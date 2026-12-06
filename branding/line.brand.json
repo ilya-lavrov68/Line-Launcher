@@ -12,7 +12,7 @@
     "app_icon": "assets/app-icon.svg"
   },
   "theme": {
-    "accent": "#DCF4CA"
+    "accent": "#E5E5E5"
   },
   "attribution": {
     "placement": "footer",

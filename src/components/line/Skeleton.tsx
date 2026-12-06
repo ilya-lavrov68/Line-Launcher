@@ -226,7 +226,7 @@ export function SkeletonAuthCard() {
       <SkeletonBlock className="mx-auto h-6 w-2/5" />
       <SkeletonBlock className="mx-auto mb-2 h-3 w-3/5" />
       <div
-        data-line-glass
+        data-line-surface
         className="flex flex-col gap-4 rounded-[var(--radius-panel)] p-6"
       >
         <SkeletonBlock className="h-7 w-full" rounded="md" />

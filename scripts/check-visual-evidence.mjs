@@ -19,7 +19,7 @@ const screenshotNames = [
   "wardrobe",
   "profile",
   "settings",
-  "workspace",
+  "appearance",
   "privacy",
 ].map((name) => `docs/images/line-${name}.png`);
 const chapters = [

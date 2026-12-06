@@ -54,7 +54,7 @@ function HomeServerLink({
             onError={() => setBannerFailed(true)}
           />
         ) : null}
-        <div className="from-primary/10 absolute inset-0 grid place-items-center bg-gradient-to-br to-transparent">
+        <div className="from-white/5 absolute inset-0 grid place-items-center bg-gradient-to-br to-transparent">
           {iconUrl && !logoFailed ? (
             <img
               src={iconUrl}
@@ -77,7 +77,7 @@ function HomeServerLink({
           {reasons.map((reason) => (
             <span
               key={reason}
-              className="text-primary bg-primary/10 rounded-full px-2 py-0.5 text-[10px] leading-4 font-semibold"
+              className="text-muted-foreground bg-fill rounded-full px-2 py-0.5 text-[10px] leading-4 font-semibold"
             >
               {reason}
             </span>
@@ -177,7 +177,7 @@ export default function HomeScreen({
               onError={() => setProviderLogoFailed(true)}
             />
           ) : (
-            <Server className="text-primary size-6" aria-hidden="true" />
+            <Server className="text-muted-foreground size-6" aria-hidden="true" />
           )}
         </div>
         <div className="min-w-0">
@@ -196,7 +196,7 @@ export default function HomeScreen({
           className="border-border/50 bg-fill-subtle flex flex-col gap-3 rounded-[var(--radius-item)] border p-4 sm:p-5"
         >
           <div>
-            <p className="text-primary mb-1 text-[11px] font-semibold tracking-[0.06em] uppercase">
+            <p className="text-muted-foreground mb-1 text-[11px] font-semibold tracking-[0.06em] uppercase">
               {t("home.announcement")}
             </p>
             {localizedAnnouncement.title && (
@@ -222,7 +222,7 @@ export default function HomeScreen({
                 href={localizedAnnouncement.action_url}
                 target="_blank"
                 rel="noreferrer"
-                className="text-primary focus-visible:outline-ring inline-flex min-h-10 w-fit items-center gap-2 rounded-full px-3 text-sm font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="text-foreground focus-visible:outline-ring inline-flex min-h-10 w-fit items-center gap-2 rounded-full px-3 text-sm font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 {localizedAnnouncement.action_label}
                 <ArrowUpRight className="size-4" aria-hidden="true" />

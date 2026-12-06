@@ -95,9 +95,8 @@ export interface Translator {
   /**
    * `key` is a `MessageKey` for every literal call, which is what makes a typo
    * a compile error. The union is widened with `(string & {})` so a
-   * data-driven key (`backdrop.${id}`) is accepted; those are covered by
-   * `tests/i18n.test.ts`, which checks every theme id has a name in every
-   * language.
+   * data-driven keys are accepted for the profile pose, statistics and
+   * advancement labels; explicit catalogue coverage keeps them translated.
    */
   (key: MessageKey | (string & {}), values?: MessageValues): string;
   /** The language the caller is reading, for `lang` attributes and pickers. */

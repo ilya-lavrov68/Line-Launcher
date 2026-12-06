@@ -137,15 +137,15 @@ export function loadTokens() {
     return found;
   };
   // One `:root` holds the whole palette and the additive ladder (--fill*,
-  // --surface-glass, --radius-*). It used to be two blocks in two files, and
+  // --surface-panel, --radius-*). It used to be two blocks in two files, and
   // reading only one of them silently resolved every token to the white
   // fallback — white cards on a dark page.
   const raw = new Map([...readBlock(":root {")]);
   // The dark palette is only what the *canvas* paints. Every panel is a
-  // `[data-line-glass]` sheet, and that rule re-points most of the palette
+  // `[data-line-surface]` sheet, and that rule re-points most of the palette
   // (`--foreground`, `--fill*`, `--border`, `--primary`…) for its own subtree.
   // Reading `:root` alone drew a design the app does not ship: white frost with
-  // ink meant for black panels. Read the glass rules too and let them win, the
+  // ink meant for black panels. Read the panel rules too and let them win, the
   // way the cascade does.
   const readRule = (selector) => {
     const start = sheet.indexOf(selector);
@@ -172,7 +172,7 @@ export function loadTokens() {
   const canvasInkSoft = parseColor(resolveRoot("--muted-foreground")) ?? [
     255, 255, 255, 1,
   ];
-  for (const rule of ["[data-line-glass] {", '[data-line-glass="raised"] {']) {
+  for (const rule of ["[data-line-surface] {", '[data-line-surface="raised"] {']) {
     for (const [name, value] of readRule(rule)) raw.set(name, value);
   }
   const resolve = (name, depth = 0) => {
@@ -193,8 +193,8 @@ export function loadTokens() {
     // light — the same way the rest of the palette paints on `#08090c`. The
     // strips that sit directly on the field (title bar, footer) ask for
     // `canvasInk` explicitly.
-    foreground: parseColor(resolve("--glass-shell-ink")) ?? [244, 245, 246, 1],
-    mutedForeground: parseColor(resolve("--glass-shell-ink-soft")) ?? [
+    foreground: parseColor(resolve("--panel-shell-ink")) ?? [244, 245, 246, 1],
+    mutedForeground: parseColor(resolve("--panel-shell-ink-soft")) ?? [
       230, 232, 234, 1,
     ],
     primary: color("--primary"),
@@ -204,13 +204,13 @@ export function loadTokens() {
     fill: color("--fill"),
     fillSubtle: color("--fill-subtle"),
     fillHover: color("--fill-hover"),
-    // Two panes, because the design has two: `--glass-surface` is the dark
-    // tint everything nested sits on, `--glass-surface-shell` is the thin grey
+    // Two panes, because the design has two: `--panel-surface` is the dark
+    // tint everything nested sits on, `--panel-surface-shell` is the thin grey
     // wash of the rail and the page area. The shell one is read with
     // an explicit fallback — a missing token used to give `parseColor("")` →
     // white, so every panel rendered as a white board while the CSS was right.
-    surfaceGlass: color("--glass-surface"),
-    surfaceShellGlass: parseColor(resolve("--glass-surface-shell")) ?? [
+    surfacePanel: color("--panel-surface"),
+    surfaceShellPanel: parseColor(resolve("--panel-surface-shell")) ?? [
       230, 233, 238, 0.13,
     ],
     online: color("--line-online"),
@@ -222,20 +222,20 @@ export function loadTokens() {
     canvasInk,
     canvasInkSoft,
     // Ink for everything painted *on* the shell pane. The shell sets
-    // `--foreground` from `--glass-shell-ink` (see the rule in index.css), so
+    // `--foreground` from `--panel-shell-ink` (see the rule in index.css), so
     // the renderer reads the same token the app does; the fallbacks match the
     // dark wash rather than the light sheet this used to assume.
-    shellInk: parseColor(resolve("--glass-shell-ink")) ?? [244, 245, 246, 1],
-    shellInkSoft: parseColor(resolve("--glass-shell-ink-soft")) ?? [
+    shellInk: parseColor(resolve("--panel-shell-ink")) ?? [244, 245, 246, 1],
+    shellInkSoft: parseColor(resolve("--panel-shell-ink-soft")) ?? [
       230, 232, 234, 1,
     ],
-    shellOnline: parseColor(resolve("--glass-shell-online")) ?? [
+    shellOnline: parseColor(resolve("--panel-shell-online")) ?? [
       97, 208, 138, 1,
     ],
-    shellUpdate: parseColor(resolve("--glass-shell-update")) ?? [
+    shellUpdate: parseColor(resolve("--panel-shell-update")) ?? [
       232, 190, 94, 1,
     ],
-    shellError: parseColor(resolve("--glass-shell-error")) ?? [
+    shellError: parseColor(resolve("--panel-shell-error")) ?? [
       232, 116, 116, 1,
     ],
     popover: color("--popover"),
@@ -593,7 +593,7 @@ function icon(ctx, name, x, y, size, color, width = 1.75) {
 // ───────────────────────────── shell ─────────────────────────────
 
 /**
- * The window field under the glass.
+ * The window field under the panel.
  *
  * This is the «Медный куст» backdrop (`id: "copper"` in
  * `src/lib/line/backdrops.ts`), not the flat canvas: a copper blob around a
@@ -632,7 +632,7 @@ function titleBar(ctx, context, trailing) {
   // Transparent, like `TitleBar`: it floats over the page's colour field and
   // nothing separates it from the content but space. The inks below are the
   // canvas palette — near-white — because this strip sits on the dark backdrop,
-  // not on a glass sheet. Filling it and using the glass ink drew a black band
+  // not on a panel sheet. Filling it and using the panel ink drew a black band
   // with black text on it.
   const canvasInk = rgba(T.canvasInk, 1);
   const canvasInkSoft = rgba(T.canvasInkSoft, 1);
@@ -686,9 +686,9 @@ const NAV = [
 function sideNav(ctx, top, height, active, { providerName, username } = {}) {
   const w = 208;
   ctx.save();
-  // No panel fill: in the app the rail *is* a `[data-line-glass]` element
-  // (`SideNav`), so its background is the frost painted by `shellGlass` and the
-  // ink is the glass palette. `--sidebar` is a near-black canvas value that
+  // No panel fill: in the app the rail *is* a `[data-line-surface]` element
+  // (`SideNav`), so its background is the frost painted by `shellPanel` and the
+  // ink is the panel palette. `--sidebar` is a near-black canvas value that
   // nothing in `src/` reads; painting it here put dark ink on a black strip.
   ctx.strokeStyle = rgba(T.border, 0.6);
   ctx.beginPath();
@@ -706,8 +706,8 @@ function sideNav(ctx, top, height, active, { providerName, username } = {}) {
   NAV.forEach((item, index) => {
     const y = top + 52 + index * 36;
     const isActive = active === item.id;
-    // The rail is inside `[data-line-glass="sidebar"]`, which re-points
-    // `--foreground` to `--glass-shell-ink` in the app; read the same token.
+    // The rail is inside `[data-line-surface="sidebar"]`, which re-points
+    // `--foreground` to `--panel-shell-ink` in the app; read the same token.
     // The active pill is a *lift* of the fill ladder, not a shadow: on a dark
     // wash a black 7% pill is invisible, which is what the old value drew.
     if (isActive) fillRound(ctx, 8, y, w - 16, 32, 8, "rgba(255,255,255,0.08)");
@@ -785,7 +785,7 @@ function sideNav(ctx, top, height, active, { providerName, username } = {}) {
 
 function appFooter(ctx, top, height) {
   // Also on the dark canvas, below the sheets: light ink and a faint light rule,
-  // not the glass hairlines (which are dark and vanish on black).
+  // not the panel hairlines (which are dark and vanish on black).
   ctx.strokeStyle = "rgba(255,255,255,0.08)";
   ctx.beginPath();
   ctx.moveTo(0, top);
@@ -818,7 +818,7 @@ function appFooter(ctx, top, height) {
  * gallery that invented a shadow would be documenting a design the app does
  * not ship.
  */
-function glass(ctx, x, y, w, h, radius = 18) {
+function panel(ctx, x, y, w, h, radius = 18) {
   // A card inside the shell pane. The pane is already a thin dark wash, so the
   // card only needs the fill ladder step above it — the same `--fill-subtle`
   // the app paints (`rgba(255,255,255,0.045)`). A light sheet here (the old
@@ -830,15 +830,15 @@ function glass(ctx, x, y, w, h, radius = 18) {
 
 /**
  * The two structural sheets of the shell — the navigation rail and the main
- * pane. Both are `[data-line-glass]` elements in the app, so they paint the
+ * pane. Both are `[data-line-surface]` elements in the app, so they paint the
  * thin grey wash over the canvas. Painted before the rail, so the rail's ink
  * lands on the wash rather than under it.
  */
-function shellGlass(ctx, top, footerH, navW) {
+function shellPanel(ctx, top, footerH, navW) {
   const height = SHOT_HEIGHT - top - footerH - 6;
   // Both shell panes are the same thin wash; the field stays visible through
-  // them and the cards inside are a single step above (`glass()`).
-  fillRound(ctx, 6, top + 6, navW - 6, height, 12, rgba(T.surfaceShellGlass));
+  // them and the cards inside are a single step above (`panel()`).
+  fillRound(ctx, 6, top + 6, navW - 6, height, 12, rgba(T.surfaceShellPanel));
   fillRound(
     ctx,
     navW + 2,
@@ -846,7 +846,7 @@ function shellGlass(ctx, top, footerH, navW) {
     SHOT_WIDTH - navW - 8,
     height,
     12,
-    rgba(T.surfaceShellGlass),
+    rgba(T.surfaceShellPanel),
   );
 }
 
@@ -938,7 +938,7 @@ function shell(ctx, context, { active = "servers", signedIn = false } = {}) {
   background(ctx);
   const top = titleBar(ctx, context);
   // The sheets go under the rail, not over it.
-  shellGlass(ctx, top, FOOTER_H, NAV_WIDTH);
+  shellPanel(ctx, top, FOOTER_H, NAV_WIDTH);
   const nav = sideNav(ctx, top, SHOT_HEIGHT - top - FOOTER_H, active, {
     providerName: signedIn ? "Plus In Plus Demo" : undefined,
     username: signedIn ? "Player_1" : undefined,
@@ -1122,8 +1122,8 @@ function screenWelcome(ctx) {
   // image can only show where it ends up, so the size and the face carry it.
   //
   // `--canvas` ink, not `--foreground`: the greeting is `fixed inset-0` over the
-  // backdrop, outside every glass panel, so `text-foreground` resolves to the
-  // light canvas value. The glass override is dark ink for sheets, and using it
+  // backdrop, outside every panel panel, so `text-foreground` resolves to the
+  // light canvas value. The panel override is dark ink for sheets, and using it
   // here drew a black word on a dark purple field.
   ctx.save();
   ctx.fillStyle = rgba(T.canvasInk);
@@ -1139,7 +1139,7 @@ function screenWelcome(ctx) {
  * Sign-in — a full-window page, not a panel inside the launcher.
  *
  * Real structure: the window's own frame (caption buttons only), then a centred
- * column of mark, provider name, one sentence and the glass card that holds
+ * column of mark, provider name, one sentence and the panel card that holds
  * AuthForm. There is no rail and no catalogue behind it: signing in happens
  * before the launcher exists, and the drawing has to say so.
  */
@@ -1162,8 +1162,8 @@ function screenAccount(ctx) {
   brandMark(ctx, cx - 22, y, 44);
   y += 44 + 18;
   // Above the card, on the dark backdrop: canvas ink. `SignInScreen` paints the
-  // wordmark and the sub-line outside the `[data-line-glass]` panel, so they
-  // resolve to `--foreground` from `:root`, not the glass override.
+  // wordmark and the sub-line outside the `[data-line-surface]` panel, so they
+  // resolve to `--foreground` from `:root`, not the panel override.
   text(ctx, "Plus In Plus Demo", cx, y + 18, {
     size: 24,
     weight: 600,
@@ -1187,7 +1187,7 @@ function screenAccount(ctx) {
   );
   y += 24;
 
-  glass(ctx, x, y, cardW, cardH, 18);
+  panel(ctx, x, y, cardW, cardH, 18);
   const ix = x + 24;
   const innerW = cardW - 48;
   let iy = y + 24;
@@ -1334,7 +1334,7 @@ function serverCard(ctx, x, y, w, h, server) {
 
 function catalogRail(ctx, x, y, w) {
   const h = 56;
-  glass(ctx, x, y, w, h, 14);
+  panel(ctx, x, y, w, h, 14);
   fillRound(ctx, x + 14, y + 13, 36, 36, 8, "#0f766e");
   ctx.fillStyle = "rgba(255,255,255,0.92)";
   ctx.font = font(16, 700);
@@ -1359,7 +1359,7 @@ function screenServers(ctx) {
   const top = titleBar(ctx, "Plus In Plus Demo", undefined);
   const nav = 208;
   const footerH = 28;
-  shellGlass(ctx, top, footerH, nav);
+  shellPanel(ctx, top, footerH, nav);
   sideNav(ctx, top, SHOT_HEIGHT - top - footerH, "servers", {
     providerName: "Plus In Plus Demo",
     username: "Player_1",
@@ -1424,7 +1424,7 @@ function screenServer(ctx) {
   const top = titleBar(ctx, "Plus In Plus Demo / Survival", undefined);
   const nav = 208;
   const footerH = 28;
-  shellGlass(ctx, top, footerH, nav);
+  shellPanel(ctx, top, footerH, nav);
   sideNav(ctx, top, SHOT_HEIGHT - top - footerH, "servers", {
     providerName: "Plus In Plus Demo",
     username: "Player_1",
@@ -1470,7 +1470,7 @@ function screenServer(ctx) {
   //
   // Ни строки прогресса под кнопкой: полоса — это сама кнопка.
   const dockH = 132;
-  glass(ctx, x, y, contentW, dockH, 18);
+  panel(ctx, x, y, contentW, dockH, 18);
   const pad = 16;
   let rowY = y + pad;
   icon(ctx, "check", x + pad, rowY - 1, 12, rgba(T.online), 2.2);
@@ -1566,7 +1566,7 @@ function screenMinecraft(ctx) {
   const top = titleBar(ctx, "SkyBlock", undefined);
   const nav = 208;
   const footerH = 28;
-  shellGlass(ctx, top, footerH, nav);
+  shellPanel(ctx, top, footerH, nav);
   sideNav(ctx, top, SHOT_HEIGHT - top - footerH, "servers", {
     providerName: "Plus In Plus Demo",
     username: "Player_1",
@@ -1638,7 +1638,7 @@ function screenMinecraft(ctx) {
 
   // The dock: one status line, the single filled action, the quiet links.
   const dockH = 152;
-  glass(ctx, x, y, contentW, dockH, 18);
+  panel(ctx, x, y, contentW, dockH, 18);
   const pad = 16;
   let rowY = y + pad;
   icon(ctx, "wifi", x + pad, rowY - 1, 12, rgba(T.shellOnline), 2.2);
@@ -1745,7 +1745,7 @@ function screenWardrobe(ctx) {
   // ── Card 1: add a texture. Idle form: picker, name, model select.
   // 18 padding + title/description + two stacked field rows + 18 padding.
   const addH = 18 + 40 + 58 + 8 + 50 + 16;
-  glass(ctx, x, y, w, addH, 16);
+  panel(ctx, x, y, w, addH, 16);
   let iy = y + 18;
   // Title on the left, the accepted format on the right — one row instead of
   // a heading plus a sentence under it.
@@ -1823,7 +1823,7 @@ function screenWardrobe(ctx) {
   const rowH = 44;
   const tileH = 92;
   const historyH = 18 + 34 + 12 + rowH + 12 + tileH + 16;
-  glass(ctx, x, y, w, historyH, 16);
+  panel(ctx, x, y, w, historyH, 16);
   iy = y + 18;
   icon(ctx, "history", x + 20, iy + 6, 20, rgba(T.primary), 1.7);
   text(ctx, "Локальная история", x + 50, iy + 13, { size: 12, weight: 600 });
@@ -1898,7 +1898,7 @@ function screenWardrobe(ctx) {
 
   // ── Card 3: what the servers see. The upload already happened on its own.
   const syncH = 74;
-  glass(ctx, x, y, w, syncH, 16);
+  panel(ctx, x, y, w, syncH, 16);
   icon(ctx, "shirt", x + 20, y + 18, 20, rgba(T.primary), 1.7);
   text(ctx, "Скин на серверах проекта", x + 60, y + 30, {
     size: 12,
@@ -1948,7 +1948,7 @@ function screenSettings(ctx) {
   const top = titleBar(ctx, "Plus In Plus Demo / Настройки", undefined);
   const nav = 208;
   const footerH = 28;
-  shellGlass(ctx, top, footerH, nav);
+  shellPanel(ctx, top, footerH, nav);
   sideNav(ctx, top, SHOT_HEIGHT - top - footerH, "settings", {
     providerName: "Plus In Plus Demo",
     username: "Player_1",
@@ -2114,9 +2114,9 @@ function screenSettings(ctx) {
     });
   });
 
-  // The real SettingsScreen now has a workspace-finish section between memory
-  // and the backdrop picker. This lightweight canvas sketch omits it; the README
-  // uses only the Playwright capture, which shows the actual settings UI.
+  // The real SettingsScreen keeps appearance controls to language only. This
+  // lightweight canvas sketch omits the category page; the README uses browser
+  // captures for the actual settings UI.
 }
 
 /**
@@ -2152,7 +2152,7 @@ function screenProfile(ctx) {
 
   // ── Left card: who you are.
   const cardH = 196;
-  glass(ctx, x, y, leftW, cardH, 16);
+  panel(ctx, x, y, leftW, cardH, 16);
   let iy = y + 16;
   icon(ctx, "user", x + 20, iy + 2, 26, rgba(T.mutedForeground));
   text(ctx, "Player_1", x + 56, iy + 14, { size: 13, weight: 600 });
@@ -2195,7 +2195,7 @@ function screenProfile(ctx) {
 
   // ── Right column: the skin viewer (fallback silhouette) + one sentence.
   const vx = x + leftW + gap;
-  glass(ctx, vx, y, right, 288, 16);
+  panel(ctx, vx, y, right, 288, 16);
   const cx = vx + right / 2;
   // The flat `SkinPreview` proportions: 16x32 skin pixels, head 8x8, torso 8x12,
   // arms 4 wide hanging at the sides, legs 4 each. Drawn at 7px per pixel so the

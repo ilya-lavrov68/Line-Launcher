@@ -30,7 +30,6 @@ import ConfigUrlInput from "./ConfigUrlInput";
 import ConnectingScreen from "./ConnectingScreen";
 import { bakedProvider } from "@/brand/provider.generated";
 import { connectionMode, isAllowedCachedUrl } from "@/lib/line/provider-flow";
-import AnimatedBackdrop from "./AnimatedBackdrop";
 import SignInScreen from "./SignInScreen";
 import QuarantineDialog from "./QuarantineDialog";
 import ServerDetail from "./ServerDetail";
@@ -195,27 +194,6 @@ export default function LineLauncher() {
    */
   const railCollapsed = settings?.settings.sidebarCollapsed ?? true;
 
-  /**
-   * The workspace finish, written onto <html>.
-   *
-   * The main shell panes and sign-in plate read it from `:root`, so the
-   * attribute has to sit above the component tree. The backdrop is untouched.
-   * An effect rather than a static attribute because the answer arrives with
-   * settings, and the attribute is removed while that answer is unknown — so a
-   * player who chose glass does not watch the window start solid and then change.
-   */
-  useEffect(() => {
-    const root = document.documentElement;
-    const finish = settings?.settings.workspace;
-    if (finish === "glass") {
-      root.setAttribute("data-line-workspace", "glass");
-    } else if (finish === "solid") {
-      root.setAttribute("data-line-workspace", "solid");
-    } else {
-      root.removeAttribute("data-line-workspace");
-    }
-    return () => root.removeAttribute("data-line-workspace");
-  }, [settings?.settings.workspace]);
 
   const loadConfig = useCallback(async (url: string, force = false) => {
     const generation = ++requestGeneration.current;
@@ -964,31 +942,8 @@ export default function LineLauncher() {
     <LazyMotion features={domAnimation} strict>
       <MotionConfig reducedMotion="user">
         <TooltipProvider>
-          {/* The workspace finish is an attribute on <html> (set by an effect
-              below), not a prop threaded through six surfaces: the colour
-              field, both shell pans, the sign-in plate and the two backdrop
-              layers all paint from it, and one attribute is what the CSS keys
-              off. It has to live on the root element rather than this div
-              because the page background is painted by `:root`. */}
           <div className="bg-background text-foreground relative flex h-dvh min-h-0 w-full flex-col overflow-hidden font-sans">
-            {/* The haze is the only colour field in the design; every surface
-                above it is glass. It is decoration and nothing depends on it:
-                without WebGL2 it keeps the CSS colour field; reduced motion
-                stops animation without removing the field. */}
-            <AnimatedBackdrop
-              imageUrl={selected?.banner_url}
-              themeId={settings?.settings.backdrop ?? undefined}
-              motion={
-                settings?.settings.backdropMotion === "static"
-                  ? "static"
-                  : "live"
-              }
-              className="line-backdrop-saturation"
-            />
-            {/* The gate sits on the same backdrop as the app. It is painted
-                after the shell in DOM order and given its own stacking context,
-                so it covers the rail and the panels rather than sitting beside
-                them in the layout. */}
+            {/* Full-window sign-in gate above the shell. */}
             <AnimatePresence mode="wait" initial={false}>
               {signedOut ? (
                 <m.div
@@ -1077,11 +1032,8 @@ export default function LineLauncher() {
                 It fades rather than being cut. `invisible` took the whole shell
                 out of paint in a single frame, while the gate above it spent
                 300ms fading in — so for a third of a second the window showed
-                nothing but backdrop, and the brighter field left behind read as
-                a flash. It was worst on the left, where the rail and the account
-                card are the only large surfaces: they vanished first and left
-                the widest empty strip. Both sides now run the same 300ms on the
-                same curve, so the two layers cross and no bare frame is shown.
+                the bare window canvas. Both sides now run the same 300ms on the
+                same curve, so the two layers cross without a flash.
 
                 The fade is a plain CSS transition, not motion: it still runs
                 with reduced motion (where it is the only thing that hides the
@@ -1117,7 +1069,7 @@ export default function LineLauncher() {
                   className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
                 >
                   <main
-                    data-line-glass="main"
+                    data-line-surface="main"
                     data-server-detail-layout={
                       section === "servers" && screen === "detail"
                         ? "true"

@@ -78,7 +78,7 @@ export interface ValidatedBrand {
   accentColor: string;
 }
 
-const DEFAULT_ACCENT = "#DCF4CA";
+const DEFAULT_ACCENT = "#E5E5E5";
 const PRIMARY_INK = "#141A10";
 
 function relativeLuminance(hex: string): number {

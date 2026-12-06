@@ -168,7 +168,7 @@ export default function ServerActionPanel({
               className={cn(
                 "inline-flex items-center gap-1",
                 phase === "failed" && "text-destructive",
-                active && "text-primary",
+                active && "text-muted-foreground",
               )}
             >
               {unavailable ? (
@@ -246,7 +246,7 @@ export default function ServerActionPanel({
               aria-haspopup="menu"
               title={t("detail.moreActions")}
               className={cn(
-                "bg-primary text-primary-foreground hover:bg-primary/85 flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-s-none rounded-e-[calc(var(--radius-item)-1px)] transition-colors",
+                "bg-fill-strong text-foreground hover:bg-fill-hover flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-s-none rounded-e-[calc(var(--radius-item)-1px)] transition-colors",
                 "focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
                 (disabled || installing || active) &&
                   "pointer-events-none opacity-50",

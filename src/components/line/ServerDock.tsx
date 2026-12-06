@@ -14,7 +14,7 @@ export function ServerDock({
   const reducedMotion = useReducedMotion();
   return (
     <m.section
-      data-line-glass="dock"
+      data-line-surface="dock"
       role="region"
       aria-labelledby="server-action-title"
       initial={

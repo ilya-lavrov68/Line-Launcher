@@ -89,7 +89,7 @@ test("the palette keeps the slots the components already use", () => {
     "--fill-subtle",
     "--fill-hover",
     "--fill-strong",
-    "--surface-glass",
+    "--surface-panel",
     "--line-hairline",
     "--line-accent",
     "--line-online",
@@ -163,7 +163,7 @@ test("ServerActionPanel is the dock: one status, one progress, one button", () =
   }
   assert.match(dock, /role="progressbar"/);
   assert.match(dock, /aria-valuenow/);
-  assert.match(dock, /data-line-glass="dock"/);
+  assert.match(dock, /data-line-surface="dock"/);
   assert.match(dock, /role="region"/);
   assert.match(dock, /aria-labelledby="server-action-title"/);
   assert.match(dock, /h-11 w-full/);
@@ -277,7 +277,7 @@ test("the login screen is one panel, not nested cards", () => {
   // The login card must use the same surface as the dock, not the old bg-card
   // (which is transparent in the new theme and looked like nothing changed).
   // The attribute itself, not the comment that names it.
-  assert.match(account, /data-line-glass/);
+  assert.match(account, /data-line-surface/);
   assert.doesNotMatch(account, /bg-card(?!\/)/);
   // And no decorative wash over the card: a gradient tint on top of a panel is
   // what made the first screen look dirty at the corners.
@@ -310,16 +310,6 @@ test("the greeting draws itself and ends without waiting for the network", () =>
   // `minMs` keeps the greeting readable; it is no longer an artificial wait
   // for the shader, which now starts loading alongside the stroke.
   assert.match(welcome, /Math\.max\(drawMs \+ holdMs, minMs, REDUCED_MIN_MS\)/);
-  const backdrop = read("src/components/line/AnimatedBackdrop.tsx");
-  assert.match(
-    backdrop,
-    /requestAnimationFrame\(\(\) => setHazeReady\(true\)\)/,
-  );
-  assert.match(backdrop, /void import\("hazeglow"\)/);
-  assert.doesNotMatch(
-    backdrop,
-    /HAZE_DEFER_MS|setTimeout\(\(\) => setHazeReady/,
-  );
   // No fetch, no session check, no promise: only the timer decides.
   assert.doesNotMatch(welcome, /\bawait\b|\bPromise\b|lineApi\./);
 
@@ -352,107 +342,7 @@ test("the greeting draws itself and ends without waiting for the network", () =>
   assert.match(read("src/index.css"), /@import "@fontsource\/pacifico"/);
   assert.match(read("src/index.css"), /--font-hand: "Pacifico"/);
 
-  // The same background wash stays behind every screen; the welcome fade
-  // must not remove it and make the colours look washed out afterwards.
-  assert.doesNotMatch(welcome, /WASH|style=\{\{ background/);
-  assert.match(backdrop, /data-line-backdrop-wash/);
-  assert.match(backdrop, /style=\{\{ background: BACKDROP_WASH \}\}/);
-  assert.match(backdrop, /rgba\(8,9,12,0\.28\)/);
-  assert.match(backdrop, /rgba\(8,9,12,0\.52\)/);
-});
 
-test("the animated backdrop is decoration that cannot take the window down", () => {
-  const backdrop = read("src/components/line/AnimatedBackdrop.tsx");
-  const launcher = read("src/components/line/LineLauncher.tsx");
-
-  // Mounted once, behind the whole window — not per screen.
-  assert.match(launcher, /<AnimatedBackdrop/);
-  assert.match(backdrop, /data-line-backdrop/);
-  assert.match(backdrop, /aria-hidden="true"/);
-  assert.match(backdrop, /pointer-events-none/);
-
-  // Three independent ways it refuses to matter:
-  //  1. a capability probe, so a machine without WebGL2 never pays for it;
-  assert.match(backdrop, /function hasWebgl2\(/);
-  assert.match(backdrop, /getContext\("webgl2"\)/);
-  //  2. an error boundary, because a driver can hand out a context and then
-  //     fail inside the shader — that used to unmount the entire window;
-  assert.match(backdrop, /class BackdropBoundary extends Component/);
-  assert.match(backdrop, /getDerivedStateFromError/);
-  assert.match(backdrop, /<BackdropBoundary>/);
-  //  3. a CSS colour field under the canvas, so the window has colour even
-  //     when hazeglow declines the renderer (it refuses software rasterisers).
-  //     The field is built from the theme's own palette in `backdrops.ts`, so the
-  //     gradient generator and the shader config cannot drift apart.
-  assert.match(backdrop, /backgroundImage: field/);
-  const backdrops = read("src/lib/line/backdrops.ts");
-  assert.match(backdrops, /export function backdropField\(/);
-  assert.match(backdrops, /radial-gradient/);
-  assert.match(backdrop, /backdropField\(active\)/);
-
-  // Reduced motion freezes the shader instead of leaving the page grey.
-  assert.match(backdrop, /prefers-reduced-motion: reduce/);
-  assert.match(backdrop, /motion: "none"/);
-
-  // Switching backdrops has to dissolve, not cut: hazeglow re-renders a new
-  // config in one frame, so the only way to fade between two themes is to keep
-  // both mounted for the length of a crossfade and animate opacity.
-  assert.match(backdrop, /CROSSFADE_MS/);
-  assert.match(backdrop, /transition-opacity/);
-  assert.match(backdrops, /BACKDROP_THEMES/);
-
-  // At least ten selectable themes, each with its own legibility veil — one
-  // global `shade` cannot serve both a navy and a white ramp.
-  const themes = backdrops.match(/^ {4}id: "/gm)?.length ?? 0;
-  assert.ok(
-    themes >= 10,
-    `expected at least 10 backdrop themes, found ${themes}`,
-  );
-  assert.match(backdrops, /shade:/);
-
-  // The configs come from hazeglow's own randomizer, not from hand-edited
-  // ramps. That is the point of the rewrite: `randomConfig` varies the shape,
-  // the size, the warp and the grain as well as the colours, which is why the
-  // themes stopped looking like one picture in twelve tints.
-  assert.match(backdrops, /randomConfig\(/);
-  // And they must not all be the same shape either.
-  const shapes = new Set(
-    [...backdrops.matchAll(/^ {6}shape: "(\w+)"/gm)].map((m) => m[1]),
-  );
-  assert.ok(
-    shapes.size >= 4,
-    `themes should cover several shapes, found ${[...shapes].join(", ")}`,
-  );
-
-  // The compact picker: a folded list with a preview beside it, not a grid of
-  // static tiles. The preview has to be animated, and it has to paint the same
-  // field the page does — a static swatch was what made every theme look alike.
-  const picker = read("src/components/line/BackdropPicker.tsx");
-  assert.match(picker, /Popover/);
-  assert.match(picker, /role="radiogroup"/);
-  assert.match(picker, /data-backdrop-preview/);
-  assert.match(picker, /backdropField\(theme\)/);
-  assert.match(picker, /onMouseEnter/);
-  // Not the old twelve-tile grid.
-  assert.doesNotMatch(picker, /grid-cols-2 gap-2 sm:grid-cols-3/);
-
-  // The shader is the only WebGL in the app: one dependency, one place.
-  const pkg = JSON.parse(read("package.json")) as {
-    dependencies: Record<string, string>;
-  };
-  assert.ok(pkg.dependencies.hazeglow, "hazeglow must be a real dependency");
-  assert.deepEqual(
-    Object.keys(pkg.dependencies).filter((name) =>
-      /shader|gradient/.test(name),
-    ),
-    [],
-    "the backdrop lab's extra engines must not ship",
-  );
-  assert.match(
-    pkg.dependencies.hazeglow,
-    /^\^?\d+\.\d+\.\d+$/,
-    "a range, so a patch fix can land without a code change",
-  );
 });
 
 test("the brand mark in the gallery is the real logo file, not a drawing", () => {
@@ -484,12 +374,12 @@ test("the launcher casts no shadows", () => {
   // highlight drew a second border inside the real one. Both were removed on
   // purpose, so they must not creep back one component at a time.
   const css = read("src/index.css");
-  const glass = css.slice(
-    css.indexOf("[data-line-glass] {"),
-    css.indexOf("[data-line-glass] {") + 400,
+  const surface = css.slice(
+    css.indexOf("[data-line-surface] {"),
+    css.indexOf("[data-line-surface] {") + 400,
   );
   // Match the declaration, not the comment that explains why it is gone.
-  assert.doesNotMatch(glass, /^\s*box-shadow\s*:/m);
+  assert.doesNotMatch(surface, /^\s*box-shadow\s*:/m);
 
   const files = [
     "src/components/line/ConfigUrlInput.tsx",
@@ -562,25 +452,6 @@ test("the account lives in the navigation list, not at the bottom of the rail", 
   assert.match(read("src/components/line/ProfileScreen.tsx"), /onLogout/);
 });
 
-test("the backdrop picker shows names, and only the live preview shows the art", () => {
-  const picker = read("src/components/line/BackdropPicker.tsx");
-  // Twelve 32x18 gradient thumbnails were twelve smears. The preview beside the
-  // list is an actual rendering at 208px, so it is the only picture needed.
-  assert.doesNotMatch(
-    picker,
-    /function Swatch/,
-    "the chip-size swatch must be gone",
-  );
-  assert.doesNotMatch(picker, /radial-gradient\(120% 120% at 12% 18%/);
-  // The live preview stays — this is what replaced them.
-  assert.match(picker, /data-backdrop-preview/);
-  assert.match(picker, /backdropField\(theme\)/);
-  // The options are still a full radiogroup, so removing the thumbnail did not
-  // remove the semantics.
-  assert.match(picker, /role="radiogroup"/);
-  assert.match(picker, /role="radio"/);
-});
-
 test("the 3D skin is centred and only moves when the player chooses", () => {
   const viewer = read("src/components/line/SkinViewer3D.tsx");
   // The canvas was appended into an absolutely-positioned host with no layout:
@@ -651,85 +522,6 @@ test("signing out does not flash a connection error before the gate", () => {
   );
 });
 
-test("panes are a darkening tint over the moving backdrop", () => {
-  // The brief, in the user's words: «должна быть чуть затемняющая панель как
-  // было в одном фиксе старом» — a pane that *darkens* what is behind it, not a
-  // white sheet and not an opaque panel. That state is in this repo's history
-  // (`rgba(10, 12, 16, 0.45)` over `#08090c`), and both rejected readings are
-  // recorded so they cannot come back:
-  //
-  //   - a white 0.55–0.82 sheet turned the panels into white boards that hid
-  //     the animated backdrop the window is built around;
-  //   - lightening `--background` too flattened the whole window to one colour.
-  //
-  // What the pane must do: keep the dark ground, be translucent enough for the
-  // backdrop's colour to read through it, and stay dark.
-  assert.match(
-    indexCss,
-    /--background:\s*#090b09/,
-    "the ground stays dark; the backdrop paints over it",
-  );
-
-  const pane = /--glass-surface:\s*rgba\((\d+), (\d+), (\d+), 0\.(\d+)\)/.exec(
-    indexCss,
-  );
-  assert.ok(pane, "--glass-surface must be an rgba quadruple");
-  const [r, g, b] = [Number(pane[1]), Number(pane[2]), Number(pane[3])];
-  const alpha = Number(`0.${pane[4]}`);
-  assert.ok(
-    r < 60 && g < 60 && b < 60,
-    `a pane must darken, not whiten — got rgb(${r}, ${g}, ${b})`,
-  );
-  assert.ok(
-    alpha > 0.3 && alpha < 0.65,
-    `the pane must be translucent enough to show the backdrop, got ${alpha}`,
-  );
-
-  // The panes no longer re-point the palette per subtree, so no pane carries a
-  // second, inverted ink.
-  const glassRule = /\[data-line-glass\]\s*\{([\s\S]*?)\n  \}/.exec(indexCss);
-  assert.ok(glassRule, "the [data-line-glass] rule must exist");
-  assert.match(
-    glassRule[1],
-    /background:\s*var\(--glass-surface\)/,
-    "the pane paints the shared tint",
-  );
-  assert.doesNotMatch(
-    glassRule[1],
-    /--foreground:\s*var\(--glass-ink\)/,
-    "the pane must not flip the ink per subtree",
-  );
-
-  // Light text: the pane is dark, so the ink is near-white.
-  assert.match(
-    indexCss,
-    /--foreground:\s*#e8ebe4/,
-    "the ink is light, because the ground is dark",
-  );
-
-  assert.match(
-    read("src/components/line/LineLauncher.tsx"),
-    /<main\s+data-line-glass="main"/,
-  );
-  assert.match(
-    read("src/components/line/SideNav.tsx"),
-    /data-line-glass="sidebar"/,
-  );
-});
-
-test("the chosen pistachio palette follows dark Material 3 semantic roles", () => {
-  const css = read("src/index.css");
-  assert.match(css, /--primary:\s*#dcf4ca/);
-  assert.match(css, /--primary-foreground:\s*#141a10/);
-  assert.match(css, /--md-sys-color-primary-container:\s*color-mix\(/);
-  assert.match(css, /--md-sys-color-on-primary-container:\s*var\(--primary\)/);
-  assert.match(css, /--md-sys-color-surface-container-lowest:\s*#070907/);
-  assert.match(css, /--md-sys-color-surface-container-highest:\s*#222820/);
-  assert.match(css, /--radius-control:\s*12px/);
-  assert.match(css, /--radius-item:\s*16px/);
-  assert.match(css, /--radius-panel:\s*24px/);
-});
-
 test("the page cannot shift sideways when a screen starts overflowing", () => {
   // Measured defect: the page pane scrolled its own content, so a screen taller
   // than the pane (settings) and one shorter than it (server catalogue) had
@@ -743,12 +535,12 @@ test("the page cannot shift sideways when a screen starts overflowing", () => {
   const css = read("src/index.css");
   assert.match(
     css,
-    /\[data-line-glass="main"\]\s*\{[\s\S]*?scrollbar-gutter:\s*stable;/,
+    /\[data-line-surface="main"\]\s*\{[\s\S]*?scrollbar-gutter:\s*stable;/,
     "the main page must reserve its scrollbar gutter",
   );
   assert.match(
     css,
-    /\[data-line-glass="sidebar"\]\s*\{[\s\S]*?scrollbar-gutter:\s*stable;/,
+    /\[data-line-surface="sidebar"\]\s*\{[\s\S]*?scrollbar-gutter:\s*stable;/,
     "the sidebar must reserve its scrollbar gutter",
   );
 
@@ -788,43 +580,6 @@ test("the server directory uses oversized cards in a vertically scrollable grid"
   );
 });
 
-test("the sign-in plate is half the density of the shared pane", () => {
-  // The brief: «главная плитка должна быть такая же» on the sign-in screen — the
-  // gate card is a page-level plate, not a card inside a pane, so it is the
-  // shared tint at half the density rather than a second surface.
-  //
-  // A later round painted it light grey and twice as transparent; that round was
-  // reverted in full, and this test pins the shape it was reverted to. The dark
-  // veil is the point: the plate darkens what is behind it, so the root ink
-  // reads on it without any per-subtree palette.
-  const css = read("src/index.css");
-  assert.match(
-    css,
-    /--glass-surface:\s*rgba\(9,\s*12,\s*9,\s*0\.6\)/,
-    "--glass-surface must stay the shared pane value",
-  );
-  assert.match(
-    css,
-    /--glass-surface-gate:\s*rgba\(9,\s*12,\s*9,\s*0\.3\)/,
-    "the gate plate must be half the shared pane density",
-  );
-  assert.doesNotMatch(
-    css,
-    /--glass-surface-gate:\s*rgba\(230,\s*233,\s*238/,
-    "the gate plate is a dark veil, not a light sheet — that version was reverted",
-  );
-  assert.match(
-    css,
-    /\[data-line-glass="gate"\]\s*\{[\s\S]*?background:\s*var\(--glass-surface-gate\)/,
-    "the gate attribute must paint the gate plate",
-  );
-  assert.match(
-    read("src/components/line/SignInScreen.tsx"),
-    /data-line-glass="gate"/,
-    "the sign-in card must opt into the gate plate",
-  );
-});
-
 test("the skin placeholder cannot stretch the card around it", () => {
   // The bug: a paragraph saying «Не удалось показать текстуру» lived inside a
   // 32×64 box on the wardrobe page. Text does not shrink to fit, so it pushed
@@ -852,67 +607,6 @@ test("the skin placeholder cannot stretch the card around it", () => {
     preview,
     /aria-label=\{failed \? t\("skin\.previewFailed"\) : t\("skin\.none"\)\}/,
     "the placeholder must keep its accessible label for both states",
-  );
-});
-
-test("the sidebar blends into the backdrop while the main page stays distinct", () => {
-  const css = read("src/index.css");
-  const shell = /--glass-surface-shell:\s*rgba\(9,\s*12,\s*9,\s*0\.3\)/.exec(
-    css,
-  );
-  const gate = /--glass-surface-gate:\s*rgba\(9,\s*12,\s*9,\s*0\.3\)/.exec(css);
-  assert.ok(shell, "the main page must keep its dark translucent plate");
-  assert.ok(gate, "the sign-in plate must share the page's dark veil");
-  assert.match(
-    css,
-    /\[data-line-glass="sidebar"\]\s*\{\s*background:\s*transparent/,
-    "the sidebar blends into the animated backdrop",
-  );
-  assert.match(
-    css,
-    /\[data-line-glass="main"\]\s*\{\s*background:\s*var\(--glass-surface-shell\)/,
-    "the content page remains a distinct panel",
-  );
-  const launcher = read("src/components/line/LineLauncher.tsx");
-  assert.doesNotMatch(launcher, /data-line-glass="workspace"/);
-  assert.match(
-    launcher,
-    /<SideNav[\s\S]*?<main\s+data-line-glass="main"/,
-    "navigation and page remain separate surfaces",
-  );
-  const mainStart = launcher.lastIndexOf(
-    "<main",
-    launcher.indexOf('data-line-glass="main"'),
-  );
-  const main = launcher.slice(mainStart, launcher.indexOf(">", mainStart));
-  assert.match(main, /border-border\/50/);
-  assert.match(main, /rounded-\[var\(--radius-item\)\].*border/);
-  const serverCard = read("src/components/line/ServerCard.tsx");
-  assert.match(serverCard, /bg-fill-subtle hover:bg-fill/);
-  assert.match(serverCard, /min-h-\[17rem\]/);
-  assert.doesNotMatch(
-    serverCard,
-    /border-border\/50 bg-fill/,
-    "directory rows use tonal separation instead of another card outline",
-  );
-  assert.match(
-    launcher,
-    /className="flex min-h-0 w-full flex-1 gap-1\.5 overflow-hidden"/,
-    "a small gap preserves the separation between rail and page",
-  );
-  assert.match(css, /--line-solid-panel:\s*#131712/);
-  assert.doesNotMatch(
-    css,
-    /--glass-surface-shell:\s*rgba\(230,/,
-    "the page panel must not go back to the light sheet",
-  );
-  const shellValue = /--glass-surface-shell:\s*([^;]+);/.exec(css)?.[1];
-  const gateValue = /--glass-surface-gate:\s*([^;]+);/.exec(css)?.[1];
-  assert.ok(shellValue && gateValue, "both plate tokens must be declared");
-  assert.equal(
-    shellValue,
-    gateValue,
-    "the main page and sign-in plates must share one value",
   );
 });
 

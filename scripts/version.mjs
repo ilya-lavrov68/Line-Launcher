@@ -2,11 +2,11 @@
 /**
  * One version number, five files that need it.
  *
- * The launcher's version lived in four places written by hand — package.json,
- * Cargo.toml, tauri.conf.json and a `const LAUNCHER_VERSION` in the shell — plus
- * Cargo.lock, which records it too. They drifted exactly as you would expect:
- * every file still said 0.1.0 long after the build had grown past it, so the
- * number in «О программе» was decoration rather than information.
+ * The launcher's version lived in five metadata files written by hand —
+ * package.json, package-lock.json, Cargo.toml, tauri.conf.json and Cargo.lock —
+ * plus a `const LAUNCHER_VERSION` in the shell. They drifted exactly as you
+ * would expect: every file still said 0.1.0 long after the build had grown past
+ * it, so the number in «О программе» was decoration rather than information.
  *
  * `version.json` is now the only place the number is authored. This script
  * pushes it into every derived file:
@@ -55,6 +55,25 @@ const TARGETS = [
     // objects use "version" too, so anchor on the two-space indent.
     pattern: /^(\s{2}"version":\s*")[^"]*(")/m,
     current: (text) => text.match(/^\s{2}"version":\s*"([^"]*)"/m)?.[1],
+  },
+  {
+    file: "package-lock.json",
+    // npm records the root package version both in the lockfile header and in
+    // `packages[""]`; keep those root metadata fields aligned, not dependency versions.
+    pattern: /(^\{\n  "name": "line-launcher",\n  "version": ")[^"]*(")/m,
+    current: (text) =>
+      text.match(
+        /^\{\n  "name": "line-launcher",\n  "version": "([^"]*)"/m,
+      )?.[1],
+  },
+  {
+    file: "package-lock.json",
+    pattern:
+      /(^    "": \{\n      "name": "line-launcher",\n      "version": ")[^"]*(")/m,
+    current: (text) =>
+      text.match(
+        /^    "": \{\n      "name": "line-launcher",\n      "version": "([^"]*)"/m,
+      )?.[1],
   },
   {
     file: "src-tauri/Cargo.toml",
@@ -109,7 +128,7 @@ export function apply(root, version) {
       changed.push(target.file);
     }
   }
-  return changed;
+  return [...new Set(changed)];
 }
 
 function main(argv) {
@@ -139,7 +158,7 @@ function main(argv) {
       process.exit(1);
     }
     console.log(
-      `Version ${version} is consistent across ${TARGETS.length} files`,
+      `Version ${version} is consistent across ${new Set(TARGETS.map(({ file }) => file)).size} files`,
     );
     return;
   }

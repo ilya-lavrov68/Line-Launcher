@@ -11,6 +11,9 @@
     "logo": "assets/logo.svg",
     "app_icon": "assets/app-icon.svg"
   },
+  "theme": {
+    "accent": "#DCF4CA"
+  },
   "attribution": {
     "placement": "footer",
     "language": "en"

@@ -29,6 +29,7 @@ const SCREENS = [
   "welcome",
   "setup",
   "account",
+  "home",
   "guidebook",
   "profile",
   "servers",

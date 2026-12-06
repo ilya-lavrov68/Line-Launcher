@@ -34,5 +34,6 @@ export interface Brand {
    * title bar). Colour artwork keeps its own fills and is rendered as an image.
    */
   logoTinted: boolean;
+  accent: string;
   attribution: BrandAttribution;
 }

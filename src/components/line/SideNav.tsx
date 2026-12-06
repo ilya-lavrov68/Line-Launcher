@@ -14,7 +14,8 @@ import {
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/line/i18n";
 
-export type LineSection = "servers" | "wardrobe" | "account" | "settings";
+export type LineSection =
+  "home" | "servers" | "wardrobe" | "account" | "settings";
 
 export interface SideNavProps {
   section: LineSection;
@@ -55,6 +56,7 @@ export default function SideNav({
   const reducedMotion = useReducedMotion();
   const t = useT();
   const items: NavItem[] = [
+    { id: "home", label: t("nav.home"), icon: "home" },
     { id: "servers", label: t("nav.servers"), icon: "servers" },
     // Not gated by feature flags: the section is a normal destination once the
     // player is signed in (the sign-in page covers the whole window until then).
@@ -95,7 +97,7 @@ export default function SideNav({
               title={collapsed && !item.hint ? item.label : undefined}
               onClick={() => onNavigate(item.id)}
               className={cn(
-                "items-center gap-2.5 rounded-lg text-xs font-medium",
+                "items-center gap-2.5 rounded-full text-xs font-medium",
                 // Keep the original rail and target geometry; only the glyph grows.
                 collapsed
                   ? "mx-auto h-10 w-10 justify-center px-0"
@@ -107,7 +109,7 @@ export default function SideNav({
                   ? "cursor-not-allowed opacity-50 hover:bg-transparent"
                   : "cursor-pointer",
                 active
-                  ? "text-foreground hover:bg-transparent"
+                  ? "bg-primary/10 text-primary hover:bg-primary/15"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
@@ -140,12 +142,12 @@ export default function SideNav({
           title={collapsed ? t("nav.settings") : undefined}
           onClick={() => onNavigate("settings")}
           className={cn(
-            "items-center gap-2.5 rounded-lg text-xs",
+            "items-center gap-2.5 rounded-full text-xs",
             collapsed
               ? "mx-auto h-10 w-10 justify-center px-0"
               : "h-11 w-full justify-start px-2.5",
             section === "settings"
-              ? "text-foreground hover:bg-transparent"
+              ? "bg-primary/10 text-primary hover:bg-primary/15"
               : "text-muted-foreground hover:text-foreground",
           )}
         >

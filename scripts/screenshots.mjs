@@ -55,6 +55,25 @@ const config = JSON.parse(
   readFileSync(path.join(root, "examples/config.json"), "utf8"),
 );
 config.provider.name = "Plus In Plus Demo";
+config.home ??= {};
+config.home.featured_server_id = config.servers[0].id;
+config.home.announcement = {
+  translations: {
+    ru: {
+      title: "Летний сезон уже близко",
+      body: "Соберите друзей и выберите свой мир. Все серверы проекта доступны из одной учётной записи.",
+      action_label: "Новости проекта",
+      action_url: "https://demo.plusinplus.ru/news",
+    },
+    en: {
+      title: "The summer season is near",
+      body: "Bring your friends and choose a world. Every project server is available through one account.",
+      action_label: "Project news",
+      action_url: "https://demo.plusinplus.ru/news",
+    },
+  },
+  expires_at: "2027-12-31T23:59:59Z",
+};
 config.provider.telemetry_url = "https://demo.plusinplus.ru/line/telemetry";
 config.provider.privacy_url = "https://demo.plusinplus.ru/privacy";
 
@@ -244,6 +263,12 @@ await page.addInitScript(
       return value;
     };
     window.isTauri = true;
+    // Show both equal quick paths in the dashboard gallery: the player-selected
+    // recent server is local state, while the featured one belongs to config.
+    window.localStorage.setItem(
+      "line-launcher:last-server:example-provider",
+      "skyblock",
+    );
     window.__callbacks = new Map();
     window.__cid = 1;
     // Keep the short welcome screen stable long enough for cold, software
@@ -312,9 +337,9 @@ await page.addInitScript(
             settings: {
               heapMb: 4096,
               javaPath: null,
-              // The sidebar is a 48px icon rail; the gallery documents the
-              // default the first run actually opens with.
-              sidebarCollapsed: true,
+              // Keep the navigation expanded so the gallery shows the named
+              // destinations, not only their icon rail.
+              sidebarCollapsed: false,
               afterLaunch: "minimize",
               onboardingCompleted: false,
               telemetryConsent: false,
@@ -690,6 +715,10 @@ try {
     .getByRole("button", { name: "Позже — закрыть справочник" })
     .click();
   await page.getByRole("dialog").waitFor({ state: "hidden" });
+  await page.getByTestId("home-dashboard").waitFor();
+  await page.getByTestId("home-server-survival").waitFor();
+  await shot("home");
+  await page.getByRole("button", { name: "Серверы", exact: true }).click();
   await page.getByRole("button", { name: /Открыть сервер Survival/ }).waitFor();
 
   // Open and return once to leave the catalogue in the same state a player
@@ -711,6 +740,9 @@ try {
   await page
     .getByRole("button", { name: "Все серверы" })
     .click({ force: true });
+  // The directory replaces the server-detail pane with a Framer Motion fade;
+  // wait for the 300ms shell transition to finish before taking the gallery shot.
+  await page.waitForTimeout(700);
   await shot("servers");
 
   // Record real, reversible navigation between the section rail and catalog.
@@ -1048,6 +1080,7 @@ try {
       "welcome",
       "setup",
       "account",
+      "home",
       "guidebook",
       "servers",
       "server",

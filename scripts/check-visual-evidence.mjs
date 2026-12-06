@@ -9,6 +9,7 @@ const screenshotNames = [
   "welcome",
   "setup",
   "account",
+  "home",
   "guidebook",
   "servers",
   "server",
@@ -95,5 +96,5 @@ try {
 
 if (process.exitCode) process.exit(process.exitCode);
 console.log(
-  "[visual-evidence] 14 screenshots, 6 GIFs, and 6 posters match the capture manifest.",
+  "[visual-evidence] 15 screenshots, 6 GIFs, and 6 posters match the capture manifest.",
 );

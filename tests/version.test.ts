@@ -17,9 +17,8 @@ test("the version has exactly one authored source", () => {
   const version = readVersion(ROOT);
   assert.match(version, SEMVER);
 
-  // Every derived file agrees with version.json. The launcher shipped 0.1.0 for
-  // four releases because four hand-written copies drifted; this is the check
-  // that makes that impossible.
+  // Every derived file agrees with version.json. Older metadata copies drifted
+  // across several releases; this is the check that makes that impossible.
   assert.deepEqual(drift(ROOT, version), []);
 
   // And the frontend has no literal of its own: Vite injects the number, so a
@@ -45,9 +44,12 @@ test("the version has exactly one authored source", () => {
 test("the repository's own version is what the package declares", () => {
   const version = readVersion(ROOT);
   const pkg = JSON.parse(read("package.json"));
+  const packageLock = JSON.parse(read("package-lock.json"));
   const tauri = JSON.parse(read("src-tauri/tauri.conf.json"));
   const cargo = read("src-tauri/Cargo.toml");
   assert.equal(pkg.version, version);
+  assert.equal(packageLock.version, version);
+  assert.equal(packageLock.packages[""].version, version);
   assert.equal(tauri.version, version);
   assert.match(
     cargo,

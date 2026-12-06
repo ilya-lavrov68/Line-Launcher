@@ -5,18 +5,10 @@
  * has no runtime dependency: the generator (scripts/apply-brand.ts) imports the
  * types only, and the app consumes the generated `src/brand/generated.ts`.
  *
- * Design rule: the palette is FIXED. Re-branding changes the product name,
- * the logo and the icon — never the colours. The interface is built around this
- * exact palette (deep surfaces, one bright accent, status colours tuned against
- * them), and a swapped accent does not "re-brand" it, it breaks it: contrast
- * ratios that make the sidebar readable stop holding, and the animated
- * backdrops are generated against these hues.
- *
- * The old `preset`/`palette` keys were removed in 0.12.0 rather than kept with
- * a single "obsy" value: a setting with one legal value is an invitation to add
- * a second one in the next release. A config that still carries them fails
- * `npm run brand` with an explanation instead of silently building an
- * unpredictable interface.
+ * The structure and dark surface system stay shared across provider builds.
+ * A single build-time accent is configurable; validation guarantees that the
+ * dark label on primary actions remains readable. Old preset/palette selectors
+ * are still rejected rather than silently mapped to the new single-color role.
  */
 
 export interface BrandProduct {
@@ -29,6 +21,11 @@ export interface BrandProduct {
   publisher: string;
   window_title: string;
   description: string;
+}
+
+export interface BrandTheme {
+  /** One primary accent in #RRGGBB form; dark text must retain 4.5:1 contrast. */
+  accent?: string;
 }
 
 export interface BrandAssets {
@@ -63,12 +60,12 @@ export interface BrandConfig {
   product: BrandProduct;
   assets: BrandAssets;
   attribution: BrandAttribution;
+  theme?: BrandTheme;
 }
 
 /**
- * Keys that used to configure colours. They are rejected by name so an older
- * config gets "the palette is fixed" instead of a generic unknown-key error,
- * which would suggest the key moved somewhere.
+ * Old multi-palette selector keys remain rejected by name; a provider now sets
+ * only the semantic primary accent under `theme.accent`.
  */
 export const REMOVED_PALETTE_KEYS = ["preset", "palette"] as const;
 

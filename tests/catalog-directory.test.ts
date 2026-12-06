@@ -4,7 +4,7 @@ import test from "node:test";
 
 const read = (path: string) => readFileSync(path, "utf8");
 
-test("server catalogue is a flat, responsive grid of large vertically-scrollable cards", () => {
+test("server catalogue keeps the wide card grid and adds compact list-detail rows", () => {
   const list = read("src/components/line/ServerList.tsx");
   const card = read("src/components/line/ServerCard.tsx");
   assert.match(
@@ -15,7 +15,17 @@ test("server catalogue is a flat, responsive grid of large vertically-scrollable
     list,
     /grid-cols-1[\s\S]*?sm:grid-cols-2[\s\S]*?lg:grid-cols-3[\s\S]*?xl:grid-cols-4/,
   );
-  assert.match(list, /max-h-\[min\(68vh,780px\)\][\s\S]*?overflow-y-auto/);
+  assert.match(
+    list,
+    /layout === "list-detail"[\s\S]*?"server-detail-server-rows"/,
+  );
+  assert.match(
+    list,
+    /"max-h-\[min\(68vh,780px\)\] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"/,
+  );
+  assert.match(list, /overflow-y-auto/);
+  assert.match(list, /data-line-server-row/);
+  assert.match(list, /servers\.empty/);
   assert.match(list, /visibleServers\.map\(\(server\) =>/);
   assert.doesNotMatch(
     list,

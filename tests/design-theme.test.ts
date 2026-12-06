@@ -666,7 +666,7 @@ test("panes are a darkening tint over the moving backdrop", () => {
   // backdrop's colour to read through it, and stay dark.
   assert.match(
     indexCss,
-    /--background:\s*#0d1117/,
+    /--background:\s*#090b09/,
     "the ground stays dark; the backdrop paints over it",
   );
 
@@ -703,7 +703,7 @@ test("panes are a darkening tint over the moving backdrop", () => {
   // Light text: the pane is dark, so the ink is near-white.
   assert.match(
     indexCss,
-    /--foreground:\s*#f2f1ec/,
+    /--foreground:\s*#e8ebe4/,
     "the ink is light, because the ground is dark",
   );
 
@@ -715,6 +715,19 @@ test("panes are a darkening tint over the moving backdrop", () => {
     read("src/components/line/SideNav.tsx"),
     /data-line-glass="sidebar"/,
   );
+});
+
+test("the chosen pistachio palette follows dark Material 3 semantic roles", () => {
+  const css = read("src/index.css");
+  assert.match(css, /--primary:\s*#dcf4ca/);
+  assert.match(css, /--primary-foreground:\s*#141a10/);
+  assert.match(css, /--md-sys-color-primary-container:\s*color-mix\(/);
+  assert.match(css, /--md-sys-color-on-primary-container:\s*var\(--primary\)/);
+  assert.match(css, /--md-sys-color-surface-container-lowest:\s*#070907/);
+  assert.match(css, /--md-sys-color-surface-container-highest:\s*#222820/);
+  assert.match(css, /--radius-control:\s*12px/);
+  assert.match(css, /--radius-item:\s*16px/);
+  assert.match(css, /--radius-panel:\s*24px/);
 });
 
 test("the page cannot shift sideways when a screen starts overflowing", () => {
@@ -787,13 +800,13 @@ test("the sign-in plate is half the density of the shared pane", () => {
   const css = read("src/index.css");
   assert.match(
     css,
-    /--glass-surface:\s*rgba\(12,\s*17,\s*24,\s*0\.48\)/,
+    /--glass-surface:\s*rgba\(9,\s*12,\s*9,\s*0\.6\)/,
     "--glass-surface must stay the shared pane value",
   );
   assert.match(
     css,
-    /--glass-surface-gate:\s*rgba\(12,\s*17,\s*24,\s*0\.24\)/,
-    "the gate plate must be half the shared pane: 0.45 → 0.225",
+    /--glass-surface-gate:\s*rgba\(9,\s*12,\s*9,\s*0\.3\)/,
+    "the gate plate must be half the shared pane density",
   );
   assert.doesNotMatch(
     css,
@@ -844,14 +857,12 @@ test("the skin placeholder cannot stretch the card around it", () => {
 
 test("the sidebar blends into the backdrop while the main page stays distinct", () => {
   const css = read("src/index.css");
-  const shell = /--glass-surface-shell:\s*rgba\(12,\s*17,\s*24,\s*0\.24\)/.exec(
+  const shell = /--glass-surface-shell:\s*rgba\(9,\s*12,\s*9,\s*0\.3\)/.exec(
     css,
   );
-  const gate = /--glass-surface-gate:\s*rgba\(12,\s*17,\s*24,\s*0\.24\)/.exec(
-    css,
-  );
+  const gate = /--glass-surface-gate:\s*rgba\(9,\s*12,\s*9,\s*0\.3\)/.exec(css);
   assert.ok(shell, "the main page must keep its dark translucent plate");
-  assert.ok(gate, "the sign-in plate must be the same dark veil at 0.225");
+  assert.ok(gate, "the sign-in plate must share the page's dark veil");
   assert.match(
     css,
     /\[data-line-glass="sidebar"\]\s*\{\s*background:\s*transparent/,
@@ -889,7 +900,7 @@ test("the sidebar blends into the backdrop while the main page stays distinct", 
     /className="flex min-h-0 w-full flex-1 gap-1\.5 overflow-hidden"/,
     "a small gap preserves the separation between rail and page",
   );
-  assert.match(css, /--line-solid-panel:\s*#1c232d/);
+  assert.match(css, /--line-solid-panel:\s*#131712/);
   assert.doesNotMatch(
     css,
     /--glass-surface-shell:\s*rgba\(230,/,

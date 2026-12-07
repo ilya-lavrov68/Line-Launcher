@@ -1052,10 +1052,7 @@ test("settings open in a modal and the sidebar scales with a full-size canvas", 
   );
   assert.match(settings, /role="tablist"[\s\S]*?data-settings-categories/);
   assert.match(nav, /min-width: 1536px/);
-  assert.match(
-    nav,
-    /width: collapsed \? \(largeCanvas \? 76 : 64\) : largeCanvas \? 232 : 184/,
-  );
+  assert.match(nav, /width: collapsed \? 56 : largeCanvas \? 232 : 184/);
 });
 
 test("the application frame and setup surfaces share Liner's black and charcoal tokens", () => {
@@ -1077,7 +1074,10 @@ test("the application frame and setup surfaces share Liner's black and charcoal 
 test("the title-bar brand mark stays pinned in the compact rail corner", () => {
   const titleBar = read("src/components/line/TitleBar.tsx");
   assert.match(titleBar, /"justify-between gap-3 pr-1 select-none"/);
-  assert.match(titleBar, /largeCanvas \? "w-\[76px\]" : "w-16"/);
+  assert.match(
+    titleBar,
+    /className="flex w-14 shrink-0 items-center justify-center"/,
+  );
   assert.match(titleBar, /<BrandMark className="h-5 w-5 shrink-0" \/>/);
   assert.match(titleBar, /function WindowMinimizeGlyph/);
   assert.match(titleBar, /function WindowMaximizeGlyph/);
@@ -1167,23 +1167,23 @@ test("collapsed sidebar buttons are direct centered flex items", () => {
 
 test("the sidebar preserves its rail width, enlarges glyphs and has custom icon slots", () => {
   const nav = read("src/components/line/SideNav.tsx");
-  assert.match(
-    nav,
-    /width: collapsed \? \(largeCanvas \? 76 : 64\) : largeCanvas \? 232 : 184/,
-  );
+  assert.match(nav, /width: collapsed \? 56 : largeCanvas \? 232 : 184/);
   assert.match(nav, /min-width: 1536px\) and \(min-height: 864px/);
-  assert.match(nav, /largeCanvas && "h-\[72px\] w-\[72px\]"/);
+  assert.match(nav, /"mx-auto h-9 w-11 justify-center p-0"/);
   assert.match(nav, /name="settings"/);
   assert.match(nav, /name="about"/);
-  assert.equal((nav.match(/h-12 w-12/g) ?? []).length, 4);
+  assert.equal((nav.match(/size-\[26px\]/g) ?? []).length, 4);
   assert.match(nav, /name="collapse"/);
-  assert.match(nav, /"mx-auto h-\[60px\] w-\[60px\] justify-center px-0"/);
-  assert.match(nav, /largeCanvas && "h-\[72px\] w-\[72px\]"/);
-  assert.match(nav, /"h-\[66px\] w-full justify-start px-2\.5"/);
-  assert.match(nav, /largeCanvas && "h-\[72px\]"/);
-  assert.equal((nav.match(/rounded-lg text-xs/g) ?? []).length >= 2, true);
+  assert.match(nav, /largeCanvas && "size-7"/);
+  assert.match(
+    nav,
+    /"h-auto min-h-10 w-fit max-w-full justify-start px-3 py-2"/,
+  );
+  assert.match(nav, /largeCanvas && "min-h-12"/);
+  assert.equal((nav.match(/rounded-\[9px\] text-xs/g) ?? []).length >= 2, true);
   assert.doesNotMatch(nav, /rounded-full/);
-  assert.match(nav, /h-\[42px\] w-\[42px\]/);
+  assert.match(nav, /size-6/);
+  assert.match(nav, /"mx-auto h-9 w-11 justify-center p-0"/);
   const sidebarIcons = read("src/components/ui/sidebar-icons.tsx");
   for (const name of [
     "servers",

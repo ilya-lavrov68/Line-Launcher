@@ -4,59 +4,59 @@
   "browser": "158.0.8127.0",
   "screenshotCount": 15,
   "screenshots": {
-    "docs/images/line-welcome.png": "47db74e0803b6a76fa7df6c3ef742129598ab263c2c1c48ce393148e90e7a284",
-    "docs/images/line-setup.png": "e7a10b67651a9704742fe47d56e3929471de267d7973b35313b07b119e4c120c",
-    "docs/images/line-account.png": "22615b113a196307a8b9a9f7a02d01ad0b483ff4a43dbd5cb8f12527fc5fe786",
-    "docs/images/line-home.png": "121606b0c83ebcf94b8866e724000b6e68ac80d98d4a039b1846249221b9110f",
-    "docs/images/line-guidebook.png": "6be12bc022c2fd70b5f047202d4fc65d89171c271721470cc24de034830393e3",
-    "docs/images/line-servers.png": "a89b238ac6d463b74de20a10d9ddd98f4a9ee2a3a45e73c754e35ce927728a42",
-    "docs/images/line-server.png": "8e4333d0e3e85ce93ce16cdc15077db8d7032032d6812120174ec00914de3e7d",
-    "docs/images/line-server-actions.png": "b15f5034db7b9428c3094be907748fdce81d507b52867196c7f3e07663ae6195",
-    "docs/images/line-minecraft.png": "c914e3cd0b9016ded7cdb2e43ac294ec2021cedd185e3faac72cbe60d98da364",
-    "docs/images/line-minecraft-actions.png": "b67ea5bfc70c1a0edfb110942e4eea34fed44b708bd27240fdf5d9f17e08292f",
-    "docs/images/line-wardrobe.png": "2473685b3d8251ec3f1d40344b5005a3b54536fe1f145d330403d9767b51f85c",
-    "docs/images/line-profile.png": "38d705f4386e40897fcb76a51973d5534db260b3f66af14f8114ef73a0b70fd4",
-    "docs/images/line-settings.png": "fa8025183237c111bda79501d3f3623baf4a6adabc0504f6f6eac423cd0f0681",
-    "docs/images/line-appearance.png": "dda5e181d407c9ffe5e9b225ad52beb84bc6089cde10d6cd1fc7a58c79828859",
-    "docs/images/line-privacy.png": "a68dd23291a17b3f8e44f10033f95f35c92fa97298c189fd913151530d884c3b"
+    "docs/images/line-welcome.png": "9a4f880cd0defaf036698f7dcd99c7859700b082d140c2afd7e35c3a9a51bb01",
+    "docs/images/line-setup.png": "adfae77fa87709052c1b69b89ad22d64a4cb99af94f0cc1271eced16904ed533",
+    "docs/images/line-account.png": "33c5fcdc36a323cb3c55196ec5a078c8dc8d5894a2f83112fa219e0f7f7c88af",
+    "docs/images/line-home.png": "17aad13c30ce603a71775604a9945292bb7f8663843509c186ece45ffa424dea",
+    "docs/images/line-guidebook.png": "378cf98d7644cb8e8552d9da9094b27e2e41740eea44bc71b9c905beb7f3d8ef",
+    "docs/images/line-servers.png": "c027aea1f6d7419f7b8371f65437fec3d845d39b9dc2bf31bf1bd1e92d4da0d5",
+    "docs/images/line-server.png": "5e8c475b7bf5184675160d2fe06645020ae3511d476af64fd5d45770a57e66b9",
+    "docs/images/line-server-actions.png": "95d84918a532793edef9a09a2b923c72f8c82d19fa13ab712ea381627388da8d",
+    "docs/images/line-minecraft.png": "eae3235114b91b9b4e3ed94909d3ed179079a67e569012184042b73bc62a3a55",
+    "docs/images/line-minecraft-actions.png": "2aabf5dba41126a4806120e62a4e325a5be886be1ff8caa131a0acae71d96f84",
+    "docs/images/line-wardrobe.png": "7134e13dab7196c31ba3dea89ebcabfe031349ff2a44e8f6e71a6d5cf95f9082",
+    "docs/images/line-profile.png": "d19dc19e66ebbd1bdd8ffd2c97ec23537f4af153045e2a4cb70616381189a1e3",
+    "docs/images/line-settings.png": "ca659f2d335768bddc5ab858bd8330921cf9db82e5eccbcf5cb12e671b3a7321",
+    "docs/images/line-appearance.png": "3c85fd4d85bcf84d2af446a75ec038fa7390962f98f9acde717f36b426500abd",
+    "docs/images/line-privacy.png": "bb3cb017b9feaef06a1b906351356b84f55456bffb0ab4f52abba728e50f80d5"
   },
   "guidebookChapterCount": 6,
   "guidebook": {
     "navigation": {
       "gif": "public/guidebook/navigation.gif",
-      "gifSha256": "9efa5f0859fec7b2a8fe17f73e71ac2de5434afb768c0f34e828b93c551c8c4d",
+      "gifSha256": "a734c5e35bddcb53c0a00e84ec4226dddcff56abdb4b0712b477d8b003f644d1",
       "poster": "public/guidebook/navigation.png",
-      "posterSha256": "371ec73ec86c54d99946393a441ebb94c6c529e516a3bc2bce43e4e34c97a999"
+      "posterSha256": "b51f06cd73a21817b26c4f6be8e85d71f3def20f5bc4edf6096e2d5f5a71d6da"
     },
     "servers": {
       "gif": "public/guidebook/servers.gif",
-      "gifSha256": "e4984aad602e9d9224a3219aaf9f3df71d2dc5be232ec5a02e17e6e0522e475b",
+      "gifSha256": "7851cd016fbea30e2441f39d80d666727de618762cdc77a086c975079eca56ec",
       "poster": "public/guidebook/servers.png",
-      "posterSha256": "40ed829afc74d04fca652cb22b2a7da654c8108e1aac7687990b00e70e7e0c19"
+      "posterSha256": "306cc79bf4e8e689fdd3155dcc4d99b32118b9c2c3b302a64990a3327e1baa9e"
     },
     "server-actions": {
       "gif": "public/guidebook/server-actions.gif",
-      "gifSha256": "ae7d8fb02f401544f82c0fb08becb76c28e8a668172ffbe283b0b6a5f1007d59",
+      "gifSha256": "b8c151ee8e4b2060d68591196c98531769f47babe8473af88413a3eb16655a4c",
       "poster": "public/guidebook/server-actions.png",
-      "posterSha256": "7bef961834f587811499d0e819fc37def1a50952737fc43a65d35773b9275738"
+      "posterSha256": "1cc13fdd777781b1b9ac63c9b92cf1bf131f094f31b30b2c8b49afc5e8fbff9d"
     },
     "wardrobe": {
       "gif": "public/guidebook/wardrobe.gif",
-      "gifSha256": "602c4898f077c9f02503b0b2bcec7b427fcf29b8cb1e1de6c47208507e834998",
+      "gifSha256": "9bfd55239ed0225ac20686e6efe40c08b6f55a58a828a0322b5775c3d2a9299c",
       "poster": "public/guidebook/wardrobe.png",
-      "posterSha256": "6863802c570cfd867ce2f0c2e39d385990127208e011cb36004b649e7bfc0c9f"
+      "posterSha256": "c01f72c2389146c442e175891bc4be31ee4b037c47994a1038c66a7409062eb5"
     },
     "account": {
       "gif": "public/guidebook/account.gif",
-      "gifSha256": "c64fa1c291bbf675088ebb0fc388238cc4831915e941c9e27eb5aa4dd2cf9841",
+      "gifSha256": "a22c8ad48cbdd78b8aa394612c4b00be8c3683b66dc6e25483647a79ae23856f",
       "poster": "public/guidebook/account.png",
-      "posterSha256": "16044c565990e5e52c8a60dc2512794ec1c908e14950e4338e953486fcfc6e57"
+      "posterSha256": "df12902feabd5a4ee95c727dcf1c434a2dc430f387044e7a99e6c2f536153baa"
     },
     "settings": {
       "gif": "public/guidebook/settings.gif",
-      "gifSha256": "333852b2c560d753c6bb3a277562d4b0184619ead7ae0fdb12b85cdbbe2ee236",
+      "gifSha256": "d1f557c7caf1cd2a5b183306cbe402f9f735e139ca5bd6a30c6a04a5c53337a8",
       "poster": "public/guidebook/settings.png",
-      "posterSha256": "c1cf3d2da42147e64cb110ca1f9e951997413d423f08f6ab1e93e159308c4153"
+      "posterSha256": "3cde1545eb20cd4d6ff9a438b4eb2504d9706e3bbac47e3664dc61f231191164"
     }
   }
 }

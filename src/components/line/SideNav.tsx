@@ -86,7 +86,7 @@ export default function SideNav({
       aria-label={t("nav.primary")}
       initial={false}
       animate={{
-        width: collapsed ? (largeCanvas ? 76 : 64) : largeCanvas ? 232 : 184,
+        width: collapsed ? 56 : largeCanvas ? 232 : 184,
       }}
       transition={
         reducedMotion ? { duration: 0 } : { duration: 0.18, ease: "easeOut" }
@@ -113,16 +113,13 @@ export default function SideNav({
               title={collapsed && !item.hint ? item.label : undefined}
               onClick={() => onNavigate(item.id)}
               className={cn(
-                "items-center gap-2.5 rounded-lg text-xs font-medium",
-                // Scale icon targets and glyphs together so they remain comfortable to hit.
+                "items-center gap-2.5 rounded-[9px] text-xs font-medium",
+                // Keep the button footprint close to its icon and label.
                 collapsed
-                  ? cn(
-                      "mx-auto h-[60px] w-[60px] justify-center px-0",
-                      largeCanvas && "h-[72px] w-[72px]",
-                    )
+                  ? cn("mx-auto h-9 w-11 justify-center p-0")
                   : cn(
-                      "h-[66px] w-full justify-start px-2.5",
-                      largeCanvas && "h-[72px]",
+                      "h-auto min-h-10 w-fit max-w-full justify-start px-3 py-2",
+                      largeCanvas && "min-h-12",
                     ),
                 // focusableWhenDisabled drops the native :disabled styling, so
                 // the muted look is restored explicitly. It stays hoverable so
@@ -138,8 +135,9 @@ export default function SideNav({
               <SidebarIcon
                 name={item.icon}
                 className={cn(
-                  "h-[42px] w-[42px] shrink-0",
-                  largeCanvas && "h-12 w-12",
+                  collapsed ? "size-[26px]" : "size-6",
+                  !collapsed && largeCanvas && "size-7",
+                  "shrink-0",
                 )}
                 aria-hidden="true"
               />
@@ -167,15 +165,12 @@ export default function SideNav({
           title={collapsed ? t("nav.settings") : undefined}
           onClick={() => onNavigate("settings")}
           className={cn(
-            "items-center gap-2.5 rounded-lg text-xs",
+            "items-center gap-2.5 rounded-[9px] text-xs",
             collapsed
-              ? cn(
-                  "mx-auto h-[60px] w-[60px] justify-center px-0",
-                  largeCanvas && "h-[72px] w-[72px]",
-                )
+              ? cn("mx-auto h-9 w-11 justify-center p-0")
               : cn(
-                  "h-[66px] w-full justify-start px-2.5",
-                  largeCanvas && "h-[72px]",
+                  "h-auto min-h-10 w-fit max-w-full justify-start px-3 py-2",
+                  largeCanvas && "min-h-12",
                 ),
             settingsOpen
               ? "bg-fill text-foreground hover:bg-fill-hover"
@@ -185,8 +180,9 @@ export default function SideNav({
           <SidebarIcon
             name="settings"
             className={cn(
-              "h-[42px] w-[42px] shrink-0",
-              largeCanvas && "h-12 w-12",
+              collapsed ? "size-[26px]" : "size-6",
+              !collapsed && largeCanvas && "size-7",
+              "shrink-0",
             )}
             aria-hidden="true"
           />
@@ -198,23 +194,21 @@ export default function SideNav({
           title={collapsed ? t("nav.about") : undefined}
           onClick={onAbout}
           className={cn(
-            "text-muted-foreground hover:text-foreground cursor-pointer items-center gap-2.5 rounded-lg text-xs",
+            "text-muted-foreground hover:text-foreground cursor-pointer items-center gap-2.5 rounded-[9px] text-xs",
             collapsed
-              ? cn(
-                  "mx-auto h-[60px] w-[60px] justify-center px-0",
-                  largeCanvas && "h-[72px] w-[72px]",
-                )
+              ? cn("mx-auto h-9 w-11 justify-center p-0")
               : cn(
-                  "h-[66px] w-full justify-start px-2.5",
-                  largeCanvas && "h-[72px]",
+                  "h-auto min-h-10 w-fit max-w-full justify-start px-3 py-2",
+                  largeCanvas && "min-h-12",
                 ),
           )}
         >
           <SidebarIcon
             name="about"
             className={cn(
-              "h-[42px] w-[42px] shrink-0",
-              largeCanvas && "h-12 w-12",
+              collapsed ? "size-[26px]" : "size-6",
+              !collapsed && largeCanvas && "size-7",
+              "shrink-0",
             )}
             aria-hidden="true"
           />
@@ -234,23 +228,21 @@ export default function SideNav({
           aria-label={collapsed ? t("nav.expand") : t("nav.collapse")}
           title={collapsed ? t("nav.expand") : t("nav.collapse")}
           className={cn(
-            "text-muted-foreground hover:text-foreground cursor-pointer items-center gap-2.5 rounded-lg text-xs",
+            "text-muted-foreground hover:text-foreground cursor-pointer items-center gap-2.5 rounded-[9px] text-xs",
             collapsed
-              ? cn(
-                  "mx-auto h-[60px] w-[60px] justify-center px-0",
-                  largeCanvas && "h-[72px] w-[72px]",
-                )
+              ? cn("mx-auto h-9 w-11 justify-center p-0")
               : cn(
-                  "h-[66px] w-full justify-start px-2.5",
-                  largeCanvas && "h-[72px]",
+                  "h-auto min-h-10 w-fit max-w-full justify-start px-3 py-2",
+                  largeCanvas && "min-h-12",
                 ),
           )}
         >
           <SidebarIcon
             name="collapse"
             className={cn(
-              "h-[42px] w-[42px] shrink-0 transition-transform",
-              largeCanvas && "h-12 w-12",
+              collapsed ? "size-[26px]" : "size-6",
+              !collapsed && largeCanvas && "size-7",
+              "shrink-0 transition-transform",
               collapsed && "rotate-180",
             )}
             aria-hidden="true"

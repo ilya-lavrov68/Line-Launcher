@@ -97,17 +97,6 @@ export default function TitleBar({
 }: TitleBarProps) {
   const t = useT();
   const [maximized, setMaximized] = useState(false);
-  const [largeCanvas, setLargeCanvas] = useState(false);
-
-  useEffect(() => {
-    const query = window.matchMedia(
-      "(min-width: 1536px) and (min-height: 864px)",
-    );
-    const update = () => setLargeCanvas(query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
 
   useEffect(() => {
     if (!hasCustomFrame) return;
@@ -147,10 +136,7 @@ export default function TitleBar({
             its expanded width. Keep the product name off this compact chrome. */}
         <div
           data-tauri-drag-region
-          className={cn(
-            "flex shrink-0 items-center justify-center",
-            largeCanvas ? "w-[76px]" : "w-16",
-          )}
+          className="flex w-14 shrink-0 items-center justify-center"
         >
           <BrandMark className="h-5 w-5 shrink-0" />
         </div>

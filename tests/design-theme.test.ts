@@ -301,6 +301,11 @@ test("the greeting draws itself and ends without waiting for the network", () =>
   // The word is written by one stroke crossing it — not faded in as a block,
   // and not split into per-letter boxes (see the test below for why).
   assert.match(welcome, /const word = "Welcome"/);
+  assert.match(welcome, /data-testid="welcome-continue"/);
+  assert.match(welcome, /aria-label=\{t\("welcome\.continue"\)\}/);
+  assert.match(welcome, /size-12 rounded-full p-0/);
+  assert.match(welcome, /d="m9 5 7 7-7 7"/);
+  assert.match(welcome, /flex flex-col items-center gap-8/);
   assert.match(welcome, /DRAW_DURATION/);
   // A fixed-length prologue: the timer is not tied to a fetch or a session.
   assert.match(welcome, /setTimeout\(onDone, total\)/);
@@ -341,8 +346,6 @@ test("the greeting draws itself and ends without waiting for the network", () =>
   // silently resolve to the system sans on most machines.
   assert.match(read("src/index.css"), /@import "@fontsource\/pacifico"/);
   assert.match(read("src/index.css"), /--font-hand: "Pacifico"/);
-
-
 });
 
 test("the brand mark in the gallery is the real logo file, not a drawing", () => {

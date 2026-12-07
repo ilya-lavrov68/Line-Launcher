@@ -1186,6 +1186,7 @@ test("the sidebar preserves its rail width, enlarges glyphs and has custom icon 
   assert.match(nav, /"mx-auto h-9 w-11 justify-center p-0"/);
   const sidebarIcons = read("src/components/ui/sidebar-icons.tsx");
   for (const name of [
+    "home",
     "servers",
     "wardrobe",
     "account",
@@ -1197,6 +1198,7 @@ test("the sidebar preserves its rail width, enlarges glyphs and has custom icon 
   }
   assert.match(sidebarIcons, /maskImage/);
   assert.match(sidebarIcons, /solarIcon/);
+  assert.match(sidebarIcons, /home: \{ solarIcon: Home \}/);
   assert.ok(
     read("public/icons/navigation/README.md").includes("currentColor"),
     "custom navigation SVG contract must explain monochrome/currentColor assets",

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type KeyboardEvent } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -84,6 +84,23 @@ export default function LauncherTour({ onFinish }: LauncherTourProps) {
     setPage(Math.max(0, Math.min(PAGES.length - 1, index)));
   };
 
+  const handleTabKeyDown = (
+    event: KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) => {
+    let nextIndex: number | undefined;
+    if (event.key === "ArrowRight") nextIndex = (index + 1) % PAGES.length;
+    else if (event.key === "ArrowLeft")
+      nextIndex = (index - 1 + PAGES.length) % PAGES.length;
+    else if (event.key === "Home") nextIndex = 0;
+    else if (event.key === "End") nextIndex = PAGES.length - 1;
+    if (nextIndex === undefined) return;
+
+    event.preventDefault();
+    goToPage(nextIndex);
+    document.getElementById(`launcher-tour-tab-${nextIndex}`)?.focus();
+  };
+
   return (
     <Dialog open onOpenChange={(open) => !open && onFinish()}>
       <DialogContent
@@ -146,6 +163,8 @@ export default function LauncherTour({ onFinish }: LauncherTourProps) {
           </figure>
 
           <article
+            id="launcher-tour-panel"
+            role="tabpanel"
             data-testid="launcher-tour-copy"
             className="min-h-0 min-w-0 overflow-y-auto py-2"
             aria-live="polite"
@@ -180,6 +199,13 @@ export default function LauncherTour({ onFinish }: LauncherTourProps) {
           >
             <ChevronLeft className="size-4" aria-hidden="true" />
           </Button>
+          <span
+            role="status"
+            aria-live="polite"
+            className="text-muted-foreground shrink-0 px-1 text-xs tabular-nums"
+          >
+            {page + 1} / {PAGES.length}
+          </span>
           <nav
             data-testid="launcher-tour-step-nav"
             role="tablist"
@@ -190,14 +216,20 @@ export default function LauncherTour({ onFinish }: LauncherTourProps) {
               <button
                 key={item.title}
                 type="button"
+                id={`launcher-tour-tab-${index}`}
                 role="tab"
                 aria-selected={page === index}
                 aria-current={page === index ? "page" : undefined}
+                aria-controls="launcher-tour-panel"
+                aria-posinset={index + 1}
+                aria-setsize={PAGES.length}
+                tabIndex={page === index ? 0 : -1}
                 onClick={() => goToPage(index)}
-                className={`focus-visible:ring-ring min-h-9 shrink-0 px-2 text-left text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none sm:flex-1 sm:px-3 sm:text-[13px] ${
+                onKeyDown={(event) => handleTabKeyDown(event, index)}
+                className={`focus-visible:ring-ring min-h-10 shrink-0 rounded-lg px-3 text-left text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none sm:flex-1 sm:text-[13px] ${
                   page === index
-                    ? "text-foreground font-semibold"
-                    : "text-muted-foreground hover:text-foreground"
+                    ? "text-foreground bg-white/10 font-semibold"
+                    : "text-muted-foreground hover:text-foreground hover:bg-white/[0.06]"
                 }`}
               >
                 <span className="whitespace-nowrap">{t(item.title)}</span>

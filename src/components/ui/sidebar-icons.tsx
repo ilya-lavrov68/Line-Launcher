@@ -1,8 +1,8 @@
 import type { CSSProperties } from "react";
 import {
   ChevronLeft,
+  Home,
   Info,
-  LayoutGrid,
   Server,
   Settings,
   Shirt,
@@ -29,11 +29,11 @@ interface SidebarIconEntry {
 
 /**
  * Keep the shell's icon contract in one place. Until custom artwork is supplied,
- * every slot uses a Solar Linear glyph. Custom SVGs remain alpha masks painted
+ * every slot uses a semantically matched Solar Bold glyph. Custom SVGs remain alpha masks painted
  * using currentColor, so active/inactive states follow the shared theme.
  */
 const sidebarIconRegistry: Record<SidebarIconName, SidebarIconEntry> = {
-  home: { solarIcon: LayoutGrid },
+  home: { solarIcon: Home },
   servers: { solarIcon: Server },
   wardrobe: { solarIcon: Shirt },
   account: { solarIcon: UserRound },

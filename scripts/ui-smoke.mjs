@@ -470,6 +470,7 @@ try {
   await page
     .locator("[data-line-welcome] [aria-label='Welcome']")
     .waitFor({ timeout: 5_000 });
+  if (process.env.SMOKE_CAPTURE_WELCOME === "1") await shot("welcome");
   await page.locator("[data-line-welcome]").waitFor({
     state: "detached",
     timeout: 10_000,
@@ -586,6 +587,24 @@ try {
     const dialog = document.querySelector('[role="dialog"]');
     return dialog?.contains(document.activeElement) ?? false;
   });
+  const guideTabs = guideDialog.getByRole("tab");
+  await guideTabs.nth(0).focus();
+  await page.keyboard.press("ArrowRight");
+  await page.waitForFunction(
+    () =>
+      document.querySelector('[role="tab"][aria-selected="true"]')?.id ===
+      "launcher-tour-tab-1",
+  );
+  check(
+    (await guideDialog.getByRole("status").innerText()).includes("2 / 6"),
+    "the guidebook step counter did not follow keyboard navigation",
+  );
+  await page.keyboard.press("Home");
+  await page.waitForFunction(
+    () =>
+      document.querySelector('[role="tab"][aria-selected="true"]')?.id ===
+      "launcher-tour-tab-0",
+  );
   for (let index = 0; index < 12; index += 1) {
     await page.keyboard.press("Tab");
     // The focus manager may briefly return to body before its queued restore

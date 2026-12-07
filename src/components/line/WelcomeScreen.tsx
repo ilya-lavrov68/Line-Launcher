@@ -1,15 +1,15 @@
 import { m, useReducedMotion } from "framer-motion";
 import { useEffect } from "react";
+import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/line/i18n";
 
 /**
  * The greeting a player sees before anything else.
  *
- * One word, and nothing else. It is written the way a pen writes: a hard-edged
- * stroke sweeps across it and leaves the finished word behind, so the eye
- * follows a hand instead of watching a block of text appear. There is no
- * product name under it and no rule: those were a caption on a greeting, and a
- * greeting does not have a caption.
+ * One word and one obvious way forward. The word is written the way a pen
+ * writes: a hard-edged stroke sweeps across it and leaves the finished word
+ * behind; a centered round arrow below it lets the player continue immediately.
+ * There is no product name or decorative rule to compete with the greeting.
  *
  * It covers the launcher, so it has no chrome of its own — no title bar, no
  * rail, no panel. Only the word over the same colour field used by the rest
@@ -88,7 +88,8 @@ export default function WelcomeScreen({
       }}
       className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden"
     >
-      {/*
+      <div className="flex flex-col items-center gap-8">
+        {/*
         One element, one mask — the word is never split into per-letter boxes.
         A script face is a single joined stroke: putting each letter in its own
         `overflow: hidden` box clipped the ascenders that rise above the cap
@@ -103,32 +104,52 @@ export default function WelcomeScreen({
         crop it top and bottom. `leading-none` plus the generous `clip-path`
         inset leaves the whole glyph intact.
       */}
-      <m.span
-        aria-label={word}
-        data-line-welcome-word
-        // `font-hand` is Pacifico, the one place a handwriting face is used.
-        // It is a sweeping, connected script, so it needs more room than a sans
-        // wordmark of the same letters: 120px here reads like roughly 80px of
-        // Geist, and the swashes reach further out than the advance width.
-        className="text-foreground font-hand block text-[15vw] leading-none select-none sm:text-[120px]"
-        initial={reduced ? false : { clipPath: "inset(-40% 100% -40% -12%)" }}
-        animate={{ clipPath: "inset(-40% -12% -40% -12%)" }}
-        transition={{
-          duration: reduced ? 0 : DRAW_DURATION,
-          // Quick where the nib lands, easing as it lifts: the stroke moves
-          // fastest in the middle of the word, like a hand, not like a wipe.
-          ease: [0.55, 0, 0.25, 1],
-        }}
-      >
-        {word}
-      </m.span>
-      <button
-        type="button"
-        onClick={onDone}
-        className="bg-primary text-primary-foreground hover:bg-primary/85 focus-visible:ring-ring absolute end-8 bottom-8 min-h-11 rounded-[var(--radius-item)] px-5 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-offset-2"
-      >
-        {t("welcome.continue")}
-      </button>
+        <m.span
+          aria-label={word}
+          data-line-welcome-word
+          // `font-hand` is Pacifico, the one place a handwriting face is used.
+          // It is a sweeping, connected script, so it needs more room than a sans
+          // wordmark of the same letters: 120px here reads like roughly 80px of
+          // Geist, and the swashes reach further out than the advance width.
+          className="text-foreground font-hand block text-[15vw] leading-none select-none sm:text-[120px]"
+          initial={reduced ? false : { clipPath: "inset(-40% 100% -40% -12%)" }}
+          animate={{ clipPath: "inset(-40% -12% -40% -12%)" }}
+          transition={{
+            duration: reduced ? 0 : DRAW_DURATION,
+            // Quick where the nib lands, easing as it lifts: the stroke moves
+            // fastest in the middle of the word, like a hand, not like a wipe.
+            ease: [0.55, 0, 0.25, 1],
+          }}
+        >
+          {word}
+        </m.span>
+        <Button
+          type="button"
+          variant="default"
+          size="icon-lg"
+          aria-label={t("welcome.continue")}
+          title={t("welcome.continue")}
+          data-testid="welcome-continue"
+          onClick={onDone}
+          className="size-12 rounded-full p-0"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            className="size-6"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="m9 5 7 7-7 7"
+              stroke="currentColor"
+              strokeWidth="2.25"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <span className="sr-only">{t("welcome.continue")}</span>
+        </Button>
+      </div>
     </m.div>
   );
 }

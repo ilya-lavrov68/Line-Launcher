@@ -48,6 +48,7 @@ export { DisketteIcon as HardDrive } from "@solar-icons/react/bold/diskette";
 export { HistoryIcon as History } from "@solar-icons/react/bold/history";
 export { InfoCircleIcon as Info } from "@solar-icons/react/bold/info-circle";
 export { WidgetIcon as LayoutGrid } from "@solar-icons/react/bold/widget";
+export { HomeIcon as Home } from "@solar-icons/react/bold/home";
 export { LayersIcon as Layers } from "@solar-icons/react/bold/layers";
 export { LayersMinimalisticIcon as Layers2 } from "@solar-icons/react/bold/layers-minimalistic";
 export { TranslationIcon as Languages } from "@solar-icons/react/bold/translation";

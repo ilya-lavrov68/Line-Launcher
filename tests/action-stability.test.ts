@@ -33,7 +33,7 @@ test("Minecraft operations retain state in background and reject repeat actions"
     /if \(locked \|\| operationActive\.current\) return/g,
   );
   assert.match(minecraft, /onBusyChange\?\.\(operationActive\.current\)/);
-  assert.match(shell, /navigationDisabled=\{!session\}/);
+  assert.match(shell, /navigationDisabled=\{!session \|\| !settings\}/);
   assert.match(shell, /<DownloadWidget/);
   assert.match(
     shell,

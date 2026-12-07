@@ -696,7 +696,9 @@ try {
 
   // The single sign-in gate: one account for the whole project, on a page of
   // its own — the provider's name is the heading, the card holds the form.
-  await page.getByRole("heading", { name: "Plus In Plus Demo", exact: true }).waitFor();
+  await page
+    .getByRole("heading", { name: "Plus In Plus Demo", exact: true })
+    .waitFor();
   await page.getByRole("button", { name: "Войти", exact: true }).waitFor();
   await shot("account");
 
@@ -905,6 +907,7 @@ try {
       waitFor: () =>
         page.getByRole("heading", { name: "Настройки", exact: true }).waitFor(),
     });
+    await page.getByRole("button", { name: "Закрыть" }).click();
     await glide(wardrobeNav);
     await click(wardrobeNav, {
       waitFor: () =>
@@ -1016,6 +1019,7 @@ try {
   await page.locator('[data-settings-category="privacy"]').click();
   await page.locator('[data-settings-panel="privacy"]').waitFor();
   await shot("privacy");
+  await page.getByRole("button", { name: "Закрыть" }).click();
 
   if (errors.length > 0) {
     console.error("page errors:", errors);

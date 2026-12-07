@@ -1,4 +1,5 @@
 import { m, useReducedMotion } from "framer-motion";
+import { useEffect, useState } from "react";
 import {
   SidebarIcon,
   type SidebarIconName,
@@ -24,6 +25,7 @@ export interface SideNavProps {
   onToggleCollapsed: () => void;
   onAbout: () => void;
   navigationDisabled?: boolean;
+  settingsOpen?: boolean;
 }
 
 interface NavItem {
@@ -52,9 +54,21 @@ export default function SideNav({
   onToggleCollapsed,
   onAbout,
   navigationDisabled = false,
+  settingsOpen = false,
 }: SideNavProps) {
   const reducedMotion = useReducedMotion();
   const t = useT();
+  const [largeCanvas, setLargeCanvas] = useState(false);
+
+  useEffect(() => {
+    const query = window.matchMedia(
+      "(min-width: 1536px) and (min-height: 864px)",
+    );
+    const update = () => setLargeCanvas(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
   const items: NavItem[] = [
     { id: "home", label: t("nav.home"), icon: "home" },
     { id: "servers", label: t("nav.servers"), icon: "servers" },
@@ -71,14 +85,16 @@ export default function SideNav({
     <m.nav
       aria-label={t("nav.primary")}
       initial={false}
-      animate={{ width: collapsed ? 48 : 184 }}
+      animate={{
+        width: collapsed ? (largeCanvas ? 76 : 64) : largeCanvas ? 232 : 184,
+      }}
       transition={
         reducedMotion ? { duration: 0 } : { duration: 0.18, ease: "easeOut" }
       }
       data-line-surface="sidebar"
       className="relative z-20 flex min-h-0 shrink-0 flex-col"
     >
-      <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-x-hidden overflow-y-auto p-1">
+      <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-x-hidden overflow-y-auto p-0.5">
         {items.map((item) => {
           const active = section === item.id;
           const button = (
@@ -97,11 +113,17 @@ export default function SideNav({
               title={collapsed && !item.hint ? item.label : undefined}
               onClick={() => onNavigate(item.id)}
               className={cn(
-                "items-center gap-2.5 rounded-full text-xs font-medium",
-                // Keep the original rail and target geometry; only the glyph grows.
+                "items-center gap-2.5 rounded-lg text-xs font-medium",
+                // Scale icon targets and glyphs together so they remain comfortable to hit.
                 collapsed
-                  ? "mx-auto h-10 w-10 justify-center px-0"
-                  : "h-11 w-full justify-start px-2.5",
+                  ? cn(
+                      "mx-auto h-[60px] w-[60px] justify-center px-0",
+                      largeCanvas && "h-[72px] w-[72px]",
+                    )
+                  : cn(
+                      "h-[66px] w-full justify-start px-2.5",
+                      largeCanvas && "h-[72px]",
+                    ),
                 // focusableWhenDisabled drops the native :disabled styling, so
                 // the muted look is restored explicitly. It stays hoverable so
                 // the tooltip explaining the reason can still be read.
@@ -115,7 +137,10 @@ export default function SideNav({
             >
               <SidebarIcon
                 name={item.icon}
-                className="h-7 w-7 shrink-0"
+                className={cn(
+                  "h-[42px] w-[42px] shrink-0",
+                  largeCanvas && "h-12 w-12",
+                )}
                 aria-hidden="true"
               />
               {!collapsed && <span className="truncate">{item.label}</span>}
@@ -133,27 +158,36 @@ export default function SideNav({
         })}
       </div>
 
-      <div className="flex shrink-0 flex-col gap-1 p-1">
+      <div className="flex shrink-0 flex-col gap-1 p-0.5">
         <Button
           variant="ghost"
           disabled={navigationDisabled}
-          aria-current={section === "settings" ? "page" : undefined}
+          aria-current={settingsOpen ? "page" : undefined}
           aria-label={t("nav.settings")}
           title={collapsed ? t("nav.settings") : undefined}
           onClick={() => onNavigate("settings")}
           className={cn(
-            "items-center gap-2.5 rounded-full text-xs",
+            "items-center gap-2.5 rounded-lg text-xs",
             collapsed
-              ? "mx-auto h-10 w-10 justify-center px-0"
-              : "h-11 w-full justify-start px-2.5",
-            section === "settings"
+              ? cn(
+                  "mx-auto h-[60px] w-[60px] justify-center px-0",
+                  largeCanvas && "h-[72px] w-[72px]",
+                )
+              : cn(
+                  "h-[66px] w-full justify-start px-2.5",
+                  largeCanvas && "h-[72px]",
+                ),
+            settingsOpen
               ? "bg-fill text-foreground hover:bg-fill-hover"
               : "text-muted-foreground hover:text-foreground",
           )}
         >
           <SidebarIcon
             name="settings"
-            className="h-7 w-7 shrink-0"
+            className={cn(
+              "h-[42px] w-[42px] shrink-0",
+              largeCanvas && "h-12 w-12",
+            )}
             aria-hidden="true"
           />
           {!collapsed && <span className="truncate">{t("nav.settings")}</span>}
@@ -166,13 +200,22 @@ export default function SideNav({
           className={cn(
             "text-muted-foreground hover:text-foreground cursor-pointer items-center gap-2.5 rounded-lg text-xs",
             collapsed
-              ? "mx-auto h-10 w-10 justify-center px-0"
-              : "h-11 w-full justify-start px-2.5",
+              ? cn(
+                  "mx-auto h-[60px] w-[60px] justify-center px-0",
+                  largeCanvas && "h-[72px] w-[72px]",
+                )
+              : cn(
+                  "h-[66px] w-full justify-start px-2.5",
+                  largeCanvas && "h-[72px]",
+                ),
           )}
         >
           <SidebarIcon
             name="about"
-            className="h-7 w-7 shrink-0"
+            className={cn(
+              "h-[42px] w-[42px] shrink-0",
+              largeCanvas && "h-12 w-12",
+            )}
             aria-hidden="true"
           />
           {!collapsed && <span className="truncate">{t("nav.about")}</span>}
@@ -193,14 +236,21 @@ export default function SideNav({
           className={cn(
             "text-muted-foreground hover:text-foreground cursor-pointer items-center gap-2.5 rounded-lg text-xs",
             collapsed
-              ? "mx-auto h-10 w-10 justify-center px-0"
-              : "h-11 w-full justify-start px-2.5",
+              ? cn(
+                  "mx-auto h-[60px] w-[60px] justify-center px-0",
+                  largeCanvas && "h-[72px] w-[72px]",
+                )
+              : cn(
+                  "h-[66px] w-full justify-start px-2.5",
+                  largeCanvas && "h-[72px]",
+                ),
           )}
         >
           <SidebarIcon
             name="collapse"
             className={cn(
-              "h-7 w-7 shrink-0 transition-transform",
+              "h-[42px] w-[42px] shrink-0 transition-transform",
+              largeCanvas && "h-12 w-12",
               collapsed && "rotate-180",
             )}
             aria-hidden="true"

@@ -874,7 +874,7 @@ try {
   }));
   check(
     surfaces.main === "rgb(10, 10, 10)" &&
-      surfaces.sidebar === "rgb(10, 10, 10)" &&
+      surfaces.sidebar === "rgb(0, 0, 0)" &&
       !surfaces.hasBackdrop,
     `launcher should use fixed neutral surfaces: ${JSON.stringify(surfaces)}`,
   );
@@ -892,11 +892,11 @@ try {
           };
         })
         // Hidden settings categories have zero layout width by design; only
-        // visible sections participate in this visual contract.
+        // the active settings section participates in this visual contract.
         .filter((icon) => icon.width > 0),
     );
   check(
-    sectionIcons.length >= 3 &&
+    sectionIcons.length >= 1 &&
       sectionIcons.every(
         (icon) =>
           icon.background === "rgba(0, 0, 0, 0)" &&
@@ -939,7 +939,7 @@ try {
   await page.locator('[data-settings-category="window"]').click();
   // Base UI prints the raw value unless SelectValue formats it: "keep"/"auto"
   // in the trigger would be a regression, not a label.
-  const settingsText = await page.locator("main").innerText();
+  const settingsText = await page.getByRole("dialog").innerText();
   for (const raw of ["keep", "auto"]) {
     check(
       !new RegExp(`^\\s*${raw}\\s*$`, "m").test(settingsText),
@@ -954,12 +954,18 @@ try {
     !(await page.getByLabel(/JVM|аргументы/i).count()),
     "settings must not expose arbitrary JVM arguments",
   );
+  // Close the modal before navigating; modal focus management intentionally
+  // hides the underlying sidebar from accessibility interaction.
+  await page.getByRole("button", { name: "Закрыть" }).click();
   // The wardrobe is local-first. Signing in is a full-window page now, so this
   // runs after it — but the property under test is unchanged: a local upload
   // must reach the library without a selected server, and the automatic
   // provider sync is a separate, signed-in-only step that the account page
   // drives on its own (see canSync in LineLauncher).
-  await page.getByRole("button", { name: "Гардероб" }).click();
+  await page
+    .locator('[data-line-surface="sidebar"]')
+    .getByRole("button", { name: "Гардероб" })
+    .click();
   await page.getByRole("heading", { name: "Гардероб" }).waitFor();
   check(
     await page
@@ -1186,6 +1192,7 @@ try {
         cmd === "save_settings" && args.settings.downloadLimitKib === 1024,
     ),
   );
+  await page.getByRole("button", { name: "Закрыть" }).click();
   await downloadWidget.getByRole("button", { name: "Открыть" }).click();
   await page.getByRole("region", { name: "Survival" }).waitFor();
   await page.getByRole("button", { name: "Все серверы", exact: true }).click();
@@ -1250,7 +1257,10 @@ try {
   await page.getByRole("button", { name: "Играть", exact: true }).waitFor();
 
   // Wardrobe after login: history persists and the active skin uploads itself.
-  await page.getByRole("button", { name: "Гардероб" }).click();
+  await page
+    .locator('[data-line-surface="sidebar"]')
+    .getByRole("button", { name: "Гардероб" })
+    .click();
   await page.getByRole("heading", { name: "Гардероб" }).waitFor();
   check(
     (await page.evaluate(() => window.__library.skins.length)) === 1,
@@ -1279,7 +1289,10 @@ try {
 
   // Re-opening the screen must not re-upload: the sync is idempotent.
   await page.getByRole("button", { name: "Серверы", exact: true }).click();
-  await page.getByRole("button", { name: "Гардероб" }).click();
+  await page
+    .locator('[data-line-surface="sidebar"]')
+    .getByRole("button", { name: "Гардероб" })
+    .click();
   await page.getByRole("heading", { name: "Гардероб" }).waitFor();
   // The controls stay disabled until the local index is read; interacting any
   // earlier is a race, not a product bug.

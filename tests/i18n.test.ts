@@ -153,13 +153,19 @@ test("settings are grouped into left-side categories", () => {
   assert.match(settings, /data-settings-category=\{id\}/);
   assert.match(settings, /setActiveGroup\(id\)/);
   assert.match(settings, /data-settings-categories/);
-  assert.match(settings, /md:grid-cols-\[224px_minmax\(0,1fr\)\]/);
-  assert.match(settings, /md:flex-col/);
   assert.match(
     settings,
-    /translateY\(calc\(\$\{activeGroupIndex \* 44\}px\)\)/,
+    /<Dialog open=\{open\} onOpenChange=\{onOpenChange\}>/,
   );
-  assert.match(settings, /motion-reduce:transition-none/);
+  assert.match(
+    settings,
+    /w-full shrink-0 flex-col border-b[^\"]*sm:w-\[240px\] sm:border-r/,
+  );
+  assert.match(settings, /sm:flex-row/);
+  assert.match(settings, /overflow-x-auto sm:flex-1 sm:flex-col/);
+  assert.match(settings, /role="tablist"/);
+  assert.match(settings, /role="tab"/);
+  assert.match(settings, /h-\[min\(720px,calc\(100dvh-32px\)\)\]/);
   assert.match(
     settings,
     /data-settings-panel="appearance"[\s\S]*?t\("settings\.lang"\)/,
@@ -173,12 +179,12 @@ test("settings are grouped into left-side categories", () => {
 test("settings use balanced spacing and a flat active category marker", () => {
   const settings = read("src/components/line/SettingsScreen.tsx");
   const launcher = read("src/components/line/LineLauncher.tsx");
-  assert.match(settings, /max-w-4xl flex-col gap-4/);
+  assert.match(settings, /flex h-\[min\(720px,calc\(100dvh-32px\)\)\]/);
   assert.match(
     settings,
-    /border-border\/30 flex min-w-0 flex-col gap-3 border-b pb-6 last:border-b-0 last:pb-0/,
+    /bg-card flex min-h-0 min-w-0 flex-1 flex-col border-t border-white\/10 sm:border-t-0 sm:border-l/,
   );
-  assert.match(settings, /flex flex-col gap-6/);
+  assert.match(settings, /flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto/);
   const categoryNav = settings.match(
     /<nav[\s\S]*?data-settings-categories[\s\S]*?<\/nav>/,
   )?.[0];
@@ -189,7 +195,10 @@ test("settings use balanced spacing and a flat active category marker", () => {
     /border-primary\/20|border transition-transform/,
   );
   assert.match(settings, /SelectTrigger[\s\S]*?setting-language/);
-  assert.doesNotMatch(settings, /BackdropPicker|settings\.workspace|backdropMotion/);
+  assert.doesNotMatch(
+    settings,
+    /BackdropPicker|settings\.workspace|backdropMotion/,
+  );
   assert.match(
     launcher,
     /rounded-\[var\(--radius-item\)\] border p-4 sm:p-5 lg:p-6/,

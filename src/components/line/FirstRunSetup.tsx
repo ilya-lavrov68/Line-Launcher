@@ -44,7 +44,7 @@ export default function FirstRunSetup({
       data-line-first-run-setup
       className="relative z-40 flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-5 py-8"
     >
-      <section className="bg-popover/95 border-border w-full max-w-xl rounded-[var(--radius-panel)] border p-6 shadow-2xl sm:p-8">
+      <section className="bg-card border-border w-full max-w-xl rounded-[var(--radius-panel)] border p-6 shadow-2xl sm:p-8">
         <header className="mb-7 flex flex-col gap-2">
           <p className="text-muted-foreground text-xs font-medium tracking-[0.12em] uppercase">
             {t("onboarding.step")}
@@ -85,7 +85,6 @@ export default function FirstRunSetup({
               ))}
             </div>
           </fieldset>
-
         </div>
 
         {error && (

@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { brand } from "@/brand/generated";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { errorMessage, lineApi } from "@/lib/line/api";
 import { isNewerGameStatus } from "@/types/line";
 import type {
@@ -76,7 +77,14 @@ import {
  */
 const SettingsScreen = lazyScreen(
   () => import("./SettingsScreen"),
-  <SkeletonSettings />,
+  <Dialog open>
+    <DialogContent
+      showCloseButton={false}
+      className="h-[min(720px,calc(100dvh-32px))] w-[min(940px,calc(100vw-32px))] max-w-none border border-white/10 !bg-black p-5 sm:max-w-none"
+    >
+      <SkeletonSettings />
+    </DialogContent>
+  </Dialog>,
 );
 const WardrobeScreen = lazyScreen(
   () => import("./WardrobeScreen"),
@@ -140,6 +148,7 @@ export default function LineLauncher() {
     mode === "auto" ? "home" : "servers",
   );
   const [settings, setSettings] = useState<SettingsSnapshot | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [snapshot, setSnapshot] = useState<ConfigSnapshot | null>(null);
@@ -193,7 +202,6 @@ export default function LineLauncher() {
    * during the toggle and the name appeared somewhere it had not been.
    */
   const railCollapsed = settings?.settings.sidebarCollapsed ?? true;
-
 
   const loadConfig = useCallback(async (url: string, force = false) => {
     const generation = ++requestGeneration.current;
@@ -850,6 +858,10 @@ export default function LineLauncher() {
               : (snapshot?.config.provider.name ?? t("window.connecting"));
 
   function navigate(next: LineSection) {
+    if (next === "settings") {
+      setSettingsOpen(true);
+      return;
+    }
     if ((minecraftBusy || installing) && next !== "servers")
       setBackgrounded(true);
     if (next === "servers" && screen === "detail") setBackgrounded(false);
@@ -1058,10 +1070,11 @@ export default function LineLauncher() {
                 <SideNav
                   section={section}
                   collapsed={railCollapsed}
-                  navigationDisabled={!session}
+                  navigationDisabled={!session || !settings}
                   onNavigate={navigate}
                   onToggleCollapsed={() => void toggleSidebar()}
                   onAbout={() => setAboutOpen(true)}
+                  settingsOpen={settingsOpen}
                 />
                 <div
                   data-testid="main-pane"
@@ -1141,29 +1154,6 @@ export default function LineLauncher() {
                           )}
                           {section === "home" && !snapshot && loading && (
                             <SkeletonServerGrid />
-                          )}
-                          {section === "settings" && !settings && (
-                            <SkeletonSettings />
-                          )}
-                          {section === "settings" && settings && (
-                            <SettingsScreen
-                              snapshot={settings}
-                              onChange={setSettings}
-                              disabled={actionsBusy}
-                              providerEmail={
-                                snapshot?.config.provider.support_email
-                              }
-                              telemetryAvailable={Boolean(
-                                snapshot?.config.provider.telemetry_url &&
-                                snapshot.config.provider.privacy_url,
-                              )}
-                              telemetryPrivacyUrl={
-                                snapshot?.config.provider.telemetry_url &&
-                                snapshot.config.provider.privacy_url
-                                  ? snapshot.config.provider.privacy_url
-                                  : undefined
-                              }
-                            />
                           )}
                           {section === "account" && session && (
                             <ProfileScreen
@@ -1404,6 +1394,26 @@ export default function LineLauncher() {
                     )}
                 </div>
               </div>
+              {settingsOpen && settings && (
+                <SettingsScreen
+                  open={settingsOpen}
+                  onOpenChange={setSettingsOpen}
+                  snapshot={settings}
+                  onChange={setSettings}
+                  disabled={actionsBusy}
+                  providerEmail={snapshot?.config.provider.support_email}
+                  telemetryAvailable={Boolean(
+                    snapshot?.config.provider.telemetry_url &&
+                    snapshot.config.provider.privacy_url,
+                  )}
+                  telemetryPrivacyUrl={
+                    snapshot?.config.provider.telemetry_url &&
+                    snapshot.config.provider.privacy_url
+                      ? snapshot.config.provider.privacy_url
+                      : undefined
+                  }
+                />
+              )}
               <AboutDialog
                 version={LAUNCHER_VERSION}
                 open={aboutOpen}

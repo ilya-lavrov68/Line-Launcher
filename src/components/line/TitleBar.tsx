@@ -1,4 +1,4 @@
-import { BookOpen, Copy, CropSquare, Minus, X } from "@/components/ui/icons";
+import { BookOpen } from "@/components/ui/icons";
 import BrandMark from "@/components/line/BrandMark";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,60 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+
+function WindowMinimizeGlyph() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" aria-hidden="true">
+      <path
+        d="M3 8h10"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function WindowMaximizeGlyph() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" aria-hidden="true">
+      <rect
+        x="3"
+        y="3"
+        width="10"
+        height="10"
+        stroke="currentColor"
+        strokeWidth="1.25"
+      />
+    </svg>
+  );
+}
+
+function WindowRestoreGlyph() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" aria-hidden="true">
+      <path
+        d="M5 3h8v8M11 5H3v8h8V5Z"
+        stroke="currentColor"
+        strokeWidth="1.25"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function WindowCloseGlyph() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" aria-hidden="true">
+      <path
+        d="m4 4 8 8m0-8-8 8"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
 
 export interface TitleBarProps {
   /** Breadcrumb shown after the fixed brand mark. */
@@ -43,6 +97,17 @@ export default function TitleBar({
 }: TitleBarProps) {
   const t = useT();
   const [maximized, setMaximized] = useState(false);
+  const [largeCanvas, setLargeCanvas] = useState(false);
+
+  useEffect(() => {
+    const query = window.matchMedia(
+      "(min-width: 1536px) and (min-height: 864px)",
+    );
+    const update = () => setLargeCanvas(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
 
   useEffect(() => {
     if (!hasCustomFrame) return;
@@ -70,7 +135,7 @@ export default function TitleBar({
       // 6px inset as the panels, over the page's colour. A full-width bar with a
       // border was the third strip in a row and cut the window in two.
       className={cn(
-        "flex h-11 w-full shrink-0 items-center",
+        "flex h-11 w-full shrink-0 items-center bg-black",
         "justify-between gap-3 pr-1 select-none",
       )}
     >
@@ -82,7 +147,10 @@ export default function TitleBar({
             its expanded width. Keep the product name off this compact chrome. */}
         <div
           data-tauri-drag-region
-          className="flex w-12 shrink-0 items-center justify-center"
+          className={cn(
+            "flex shrink-0 items-center justify-center",
+            largeCanvas ? "w-[76px]" : "w-16",
+          )}
         >
           <BrandMark className="h-5 w-5 shrink-0" />
         </div>
@@ -145,7 +213,7 @@ export default function TitleBar({
                 aria-label={t("window.minimize")}
                 className="text-muted-foreground hover:text-foreground h-9 w-11 cursor-pointer rounded-none"
               >
-                <Minus className="h-4 w-4" aria-hidden="true" />
+                <WindowMinimizeGlyph />
               </Button>
               <Button
                 variant="ghost"
@@ -156,11 +224,7 @@ export default function TitleBar({
                 }
                 className="text-muted-foreground hover:text-foreground h-9 w-11 cursor-pointer rounded-none"
               >
-                {maximized ? (
-                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                ) : (
-                  <CropSquare className="h-3.5 w-3.5" aria-hidden="true" />
-                )}
+                {maximized ? <WindowRestoreGlyph /> : <WindowMaximizeGlyph />}
               </Button>
               {/* Keep the close control quiet at rest like its neighbors; reveal
                   the destructive red surface on hover and keyboard focus. */}
@@ -171,7 +235,7 @@ export default function TitleBar({
                 aria-label={t("window.close")}
                 className="text-muted-foreground hover:!bg-destructive-strong hover:text-destructive-foreground focus-visible:!bg-destructive-strong focus-visible:text-destructive-foreground h-9 w-11 cursor-pointer rounded-none"
               >
-                <X className="h-4 w-4" aria-hidden="true" />
+                <WindowCloseGlyph />
               </Button>
             </div>
           )}

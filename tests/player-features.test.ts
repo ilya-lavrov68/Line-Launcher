@@ -986,9 +986,9 @@ test("the close button is neutral at rest and reveals red on hover or focus", ()
   assert.match(button, /focus-visible:text-destructive-foreground/);
 
   const css = read("src/index.css");
-  assert.match(css, /--destructive-strong:\s*#D93636/);
+  assert.match(css, /--destructive-strong:\s*#d93636/i);
   assert.match(css, /--destructive-foreground:\s*#fff/);
-  assert.match(css, /--line-error:\s*#FF4D4D/);
+  assert.match(css, /--line-error:\s*#ff4d4d/i);
 });
 
 test("a missing Java runtime list does not blank the settings screen", () => {
@@ -1034,14 +1034,59 @@ test("auto RAM persists in place and has a no-reload regression guard", () => {
   assert.match(smoke, /turning automatic heap on reloaded the page/);
 });
 
+test("settings open in a modal and the sidebar scales with a full-size canvas", () => {
+  const launcher = read("src/components/line/LineLauncher.tsx");
+  const settings = read("src/components/line/SettingsScreen.tsx");
+  const nav = read("src/components/line/SideNav.tsx");
+  assert.match(
+    launcher,
+    /if \(next === "settings"\) \{\s*setSettingsOpen\(true\)/,
+  );
+  assert.match(
+    launcher,
+    /open=\{settingsOpen\}[\s\S]*?onOpenChange=\{setSettingsOpen\}/,
+  );
+  assert.match(
+    settings,
+    /<Dialog open=\{open\} onOpenChange=\{onOpenChange\}>/,
+  );
+  assert.match(settings, /role="tablist"[\s\S]*?data-settings-categories/);
+  assert.match(nav, /min-width: 1536px/);
+  assert.match(
+    nav,
+    /width: collapsed \? \(largeCanvas \? 76 : 64\) : largeCanvas \? 232 : 184/,
+  );
+});
+
+test("the application frame and setup surfaces share Liner's black and charcoal tokens", () => {
+  const css = read("src/index.css");
+  const titleBar = read("src/components/line/TitleBar.tsx");
+  const nav = read("src/components/line/SideNav.tsx");
+  const setup = read("src/components/line/FirstRunSetup.tsx");
+  assert.match(titleBar, /bg-black/);
+  assert.match(css, /--background: #000000/);
+  assert.match(css, /--sidebar: #000000/);
+  assert.match(css, /--card: #0a0a0a/i);
+  assert.match(css, /--panel-surface-gate: #0a0a0a/i);
+  assert.match(css, /\[data-line-surface="main"\]\s*\{\s*background: #0a0a0a/i);
+  assert.match(css, /\[data-line-surface="gate"\]\s*\{\s*background: #0a0a0a/i);
+  assert.match(nav, /data-line-surface="sidebar"/);
+  assert.match(setup, /bg-card border-border/);
+});
+
 test("the title-bar brand mark stays pinned in the compact rail corner", () => {
   const titleBar = read("src/components/line/TitleBar.tsx");
   assert.match(titleBar, /"justify-between gap-3 pr-1 select-none"/);
-  assert.match(
-    titleBar,
-    /className="flex w-12 shrink-0 items-center justify-center"/,
-  );
+  assert.match(titleBar, /largeCanvas \? "w-\[76px\]" : "w-16"/);
   assert.match(titleBar, /<BrandMark className="h-5 w-5 shrink-0" \/>/);
+  assert.match(titleBar, /function WindowMinimizeGlyph/);
+  assert.match(titleBar, /function WindowMaximizeGlyph/);
+  assert.match(titleBar, /function WindowRestoreGlyph/);
+  assert.match(titleBar, /function WindowCloseGlyph/);
+  assert.doesNotMatch(
+    titleBar,
+    /import \{[^}]*\b(?:Copy|CropSquare|Minus|X)\b/,
+  );
   assert.doesNotMatch(titleBar, /brand\.name|railWidth|collapsed/);
 });
 
@@ -1093,7 +1138,10 @@ test("server details use a roomier responsive frame and handle motion and failed
 test("the active sidebar destination uses a neutral tonal indicator", () => {
   const nav = read("src/components/line/SideNav.tsx");
   assert.match(nav, /aria-current=\{active \? "page" : undefined\}/);
-  assert.match(nav, /active\s*\?\s*"bg-fill text-foreground hover:bg-fill-hover"/);
+  assert.match(
+    nav,
+    /active\s*\?\s*"bg-fill text-foreground hover:bg-fill-hover"/,
+  );
   assert.doesNotMatch(nav, /bg-primary\/10|text-primary/);
 });
 
@@ -1119,16 +1167,23 @@ test("collapsed sidebar buttons are direct centered flex items", () => {
 
 test("the sidebar preserves its rail width, enlarges glyphs and has custom icon slots", () => {
   const nav = read("src/components/line/SideNav.tsx");
-  assert.match(nav, /animate=\{\{ width: collapsed \? 48 : 184 \}\}/);
   assert.match(
     nav,
-    /<SidebarIcon[\s\S]{0,100}name=\{item\.icon\}[\s\S]{0,100}className="h-7 w-7 shrink-0"/,
+    /width: collapsed \? \(largeCanvas \? 76 : 64\) : largeCanvas \? 232 : 184/,
   );
-  assert.match(nav, /name="settings"[\s\S]{0,60}className="h-7 w-7 shrink-0"/);
-  assert.match(nav, /name="about"[\s\S]{0,60}className="h-7 w-7 shrink-0"/);
+  assert.match(nav, /min-width: 1536px\) and \(min-height: 864px/);
+  assert.match(nav, /largeCanvas && "h-\[72px\] w-\[72px\]"/);
+  assert.match(nav, /name="settings"/);
+  assert.match(nav, /name="about"/);
+  assert.equal((nav.match(/h-12 w-12/g) ?? []).length, 4);
   assert.match(nav, /name="collapse"/);
-  assert.match(nav, /collapsed\s*\?\s*"mx-auto h-10 w-10 justify-center px-0"/);
-  assert.match(nav, /"h-11 w-full justify-start px-2\.5"/);
+  assert.match(nav, /"mx-auto h-\[60px\] w-\[60px\] justify-center px-0"/);
+  assert.match(nav, /largeCanvas && "h-\[72px\] w-\[72px\]"/);
+  assert.match(nav, /"h-\[66px\] w-full justify-start px-2\.5"/);
+  assert.match(nav, /largeCanvas && "h-\[72px\]"/);
+  assert.equal((nav.match(/rounded-lg text-xs/g) ?? []).length >= 2, true);
+  assert.doesNotMatch(nav, /rounded-full/);
+  assert.match(nav, /h-\[42px\] w-\[42px\]/);
   const sidebarIcons = read("src/components/ui/sidebar-icons.tsx");
   for (const name of [
     "servers",

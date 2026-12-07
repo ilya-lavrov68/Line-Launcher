@@ -26,9 +26,9 @@
    * successive charcoal layers provide hierarchy without bright borders. */
   --background: #000000;
   --foreground: #f5f5f5;
-  --card: #0a0a0a;
+  --card: #131313;
   --card-foreground: #f5f5f5;
-  --popover: #141414;
+  --popover: #1b1b1b;
   --popover-foreground: #f5f5f5;
   /* Neutral foreground accent for primary actions; status colors stay semantic. */
   --primary: #e5e5e5;
@@ -62,7 +62,7 @@
   --md-sys-color-primary-container: color-mix(
     in srgb,
     var(--primary) 18%,
-    #090b09
+    #090909
   );
   --md-sys-color-on-primary-container: var(--primary);
   --md-sys-color-secondary: #d4d4d4;
@@ -77,10 +77,10 @@
   --md-sys-color-on-surface: #f5f5f5;
   --md-sys-color-on-surface-variant: #a3a3a3;
   --md-sys-color-surface-container-lowest: #000000;
-  --md-sys-color-surface-container-low: #0a0a0a;
-  --md-sys-color-surface-container: #141414;
-  --md-sys-color-surface-container-high: #1a1a1a;
-  --md-sys-color-surface-container-highest: #222222;
+  --md-sys-color-surface-container-low: #131313;
+  --md-sys-color-surface-container: #1b1b1b;
+  --md-sys-color-surface-container-high: #222222;
+  --md-sys-color-surface-container-highest: #292929;
   --md-sys-color-outline: #a3a3a3;
   --md-sys-color-outline-variant: #3a3a3a;
 
@@ -111,12 +111,12 @@
   /* Fixed near-black canvas; there is no decorative backdrop layer. */
   --line-canvas: #000000;
 
-  /* Layered charcoal surfaces keep the fixed dark canvas legible and calm. */
-  --panel-surface: #0a0a0a;
-  --panel-surface-strong: #141414;
-  /* Sign-in, onboarding and workspace all use the same raised canvas. */
-  --panel-surface-gate: #0a0a0a;
-  --panel-surface-shell: #0a0a0a;
+  /* Neutral charcoal panels are visibly gray, never brown or warm-toned. */
+  --panel-surface: #131313;
+  --panel-surface-strong: #1b1b1b;
+  /* Sign-in, onboarding and workspace share the same dark-gray surface. */
+  --panel-surface-gate: #131313;
+  --panel-surface-shell: #131313;
   /* Soft neutral ink on charcoal. */
   --panel-shell-ink: #f5f5f5;
   /* Body copy remains softer than headings without losing contrast. */
@@ -243,7 +243,7 @@
   }
 
   [data-line-surface="main"] {
-    background: #0a0a0a;
+    background: #131313;
     scrollbar-gutter: stable;
     --foreground: var(--panel-shell-ink);
     --card-foreground: var(--panel-shell-ink);
@@ -258,7 +258,7 @@
   /* The sign-in gate's own plate: the pane a whole screen is built on. It is a
    * dark veil, so the root ink already reads on it — no re-pointing here. */
   [data-line-surface="gate"] {
-    background: #0a0a0a;
+    background: #131313;
     scrollbar-gutter: stable;
   }
 

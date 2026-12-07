@@ -210,7 +210,6 @@ await page.addInitScript(
             settings: {
               heapMb: null,
               javaPath: null,
-              sidebarCollapsed: false,
               afterLaunch: "keep",
               windowWidth: 1100,
               windowHeight: 720,
@@ -780,9 +779,6 @@ try {
   // Custom title bar: the caption buttons must actually reach the window plugin.
   // The labels come from the catalogue now, so they are the short window verbs
   // rather than the old "…окно" phase.
-  // `exact` matters now that the window verb and the sidebar verb are both
-  // "Свернуть": the caption buttons are the short ones, the rail's are
-  // "Свернуть меню".
   for (const label of ["Свернуть", "Развернуть"]) {
     const button = page.getByRole("button", { name: label, exact: true });
     await button.waitFor();
@@ -799,47 +795,57 @@ try {
     `title bar did not drive the window: ${windowCalls.join(", ")}`,
   );
 
-  // Sidebar collapse persists through the settings command and keeps names.
-  await page.getByRole("button", { name: "Свернуть меню" }).click();
-  const collapsed = await page.evaluate(() =>
-    window.__calls.some(
-      (c) =>
-        c[0] === "save_settings" && c[1].settings.sidebarCollapsed === true,
-    ),
+  // The navigation rail stays icon-only, uses compact glyphs, and reveals
+  // branded, explanatory hover cards for each destination.
+  const navRail = page.locator('[data-line-surface="sidebar"]');
+  await page.getByRole("button", { name: "Серверы", exact: true }).waitFor();
+  check(
+    (await navRail.getByRole("button").count()) === 6,
+    "the permanent navigation destinations are missing",
   );
-  check(collapsed, "collapsing the sidebar was not persisted");
-  await page.getByRole("button", { name: "Серверы" }).waitFor();
-  await page.waitForFunction(() => {
-    const rail = document.querySelector('[data-line-surface="sidebar"]');
-    if (!rail) return false;
-    const railRect = rail.getBoundingClientRect();
-    const railCenter = railRect.left + railRect.width / 2;
-    const buttons = [...rail.querySelectorAll("button")];
-    return (
-      buttons.length > 0 &&
-      buttons.every((button) => {
-        const buttonRect = button.getBoundingClientRect();
-        return (
-          Math.abs(buttonRect.left + buttonRect.width / 2 - railCenter) < 1
-        );
-      })
-    );
+  check(
+    (await page
+      .getByRole("button", { name: /Свернуть меню|Развернуть меню/ })
+      .count()) === 0,
+    "the sidebar still exposes an expand/collapse control",
+  );
+  const railMetrics = await navRail.evaluate((rail) => {
+    const icons = [...rail.querySelectorAll("button svg")];
+    return {
+      width: rail.getBoundingClientRect().width,
+      labelsHidden: [...rail.querySelectorAll("button")].every(
+        (button) => !button.textContent?.trim(),
+      ),
+      accessibleLabels: [...rail.querySelectorAll("button")].map((button) =>
+        button.getAttribute("aria-label"),
+      ),
+      iconWidths: icons.map((icon) => icon.getBoundingClientRect().width),
+    };
   });
-  await page.waitForFunction(() => {
-    const mark = document.querySelector("header [data-line-brand-mark]");
-    const rail = document.querySelector('[data-line-surface="sidebar"]');
-    if (!mark || !rail) return false;
-    const markRect = mark.getBoundingClientRect();
-    const railRect = rail.getBoundingClientRect();
-    return (
-      Math.abs(
-        markRect.left +
-          markRect.width / 2 -
-          (railRect.left + railRect.width / 2),
-      ) < 1
-    );
-  });
-  await page.getByRole("button", { name: "Развернуть меню" }).click();
+  check(
+    railMetrics.width === 56,
+    "the icon-only navigation rail changed width",
+  );
+  check(
+    railMetrics.labelsHidden,
+    "sidebar buttons unexpectedly show text labels",
+  );
+  check(
+    railMetrics.accessibleLabels.length === 6 &&
+      railMetrics.accessibleLabels.every(Boolean),
+    "icon-only sidebar buttons lost their accessible names",
+  );
+  check(
+    railMetrics.iconWidths.length === 6 &&
+      railMetrics.iconWidths.every((width) => width >= 17 && width <= 19),
+    `navigation icons are not the new compact size: ${railMetrics.iconWidths.join(", ")}`,
+  );
+  await page.getByRole("button", { name: "Главная", exact: true }).hover();
+  await page
+    .locator("[data-sidebar-tooltip]")
+    .filter({ hasText: "Обзор и быстрый доступ к разделам" })
+    .waitFor();
+  await page.mouse.move(0, 0);
 
   // Settings screen renders the safe controls, with no free-form JVM field.
   await page.getByRole("button", { name: "Настройки" }).click();
@@ -892,7 +898,7 @@ try {
     hasBackdrop: Boolean(document.querySelector("[data-line-backdrop]")),
   }));
   check(
-    surfaces.main === "rgb(10, 10, 10)" &&
+    surfaces.main === "rgb(19, 19, 19)" &&
       surfaces.sidebar === "rgb(0, 0, 0)" &&
       !surfaces.hasBackdrop,
     `launcher should use fixed neutral surfaces: ${JSON.stringify(surfaces)}`,
@@ -956,6 +962,7 @@ try {
   );
   await shot("settings");
   await page.locator('[data-settings-category="window"]').click();
+  await page.getByText("Оставить как есть", { exact: true }).waitFor();
   // Base UI prints the raw value unless SelectValue formats it: "keep"/"auto"
   // in the trigger would be a regression, not a label.
   const settingsText = await page.getByRole("dialog").innerText();

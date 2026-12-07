@@ -304,14 +304,17 @@ test("the standalone logo is transparent and its tint mode is detected", () => {
   assert.match(mark, /url\("/, "the mask URL must stay quoted");
 });
 
-test("navigation keeps every target reachable when collapsed", () => {
+test("navigation remains icon-only with accessible labels and tooltips", () => {
   const nav = read("src/components/line/SideNav.tsx");
-  // Icon-only mode still needs accessible names and the license credit.
   assert.match(nav, /aria-label=\{item\.label\}/);
   assert.match(nav, /aria-current/);
-  assert.match(nav, /aria-expanded/);
+  assert.match(nav, /data-sidebar-tooltip/);
+  assert.match(nav, /TooltipContent/);
   assert.match(nav, /Attribution/);
-  assert.match(nav, /useReducedMotion/);
+  assert.doesNotMatch(
+    nav,
+    /collapsed|onToggleCollapsed|nav\.expand|nav\.collapse/,
+  );
 });
 
 // --- Layout stability and chrome ------------------------------------------
@@ -876,6 +879,11 @@ test("profile logout requires an explicit confirmation", () => {
   assert.match(profile, /profile\.logoutConfirmTitle/);
   assert.match(profile, /common\.cancel/);
   assert.match(profile, /onLogout\(\)/);
+  assert.match(
+    profile,
+    /<ChevronLeft className="size-4" aria-hidden="true" \/>/,
+  );
+  assert.doesNotMatch(profile, /<LogOut\b/);
 });
 
 test("the account page shows the active skin in 3D and falls back flat", () => {
@@ -1034,7 +1042,7 @@ test("auto RAM persists in place and has a no-reload regression guard", () => {
   assert.match(smoke, /turning automatic heap on reloaded the page/);
 });
 
-test("settings open in a modal and the sidebar scales with a full-size canvas", () => {
+test("settings open in a modal beside a fixed-width icon-only sidebar", () => {
   const launcher = read("src/components/line/LineLauncher.tsx");
   const settings = read("src/components/line/SettingsScreen.tsx");
   const nav = read("src/components/line/SideNav.tsx");
@@ -1051,8 +1059,8 @@ test("settings open in a modal and the sidebar scales with a full-size canvas", 
     /<Dialog open=\{open\} onOpenChange=\{onOpenChange\}>/,
   );
   assert.match(settings, /role="tablist"[\s\S]*?data-settings-categories/);
-  assert.match(nav, /min-width: 1536px/);
-  assert.match(nav, /width: collapsed \? 56 : largeCanvas \? 232 : 184/);
+  assert.match(nav, /w-14/);
+  assert.match(nav, /data-sidebar-mode="icon-only"/);
 });
 
 test("the application frame and setup surfaces share Liner's black and charcoal tokens", () => {
@@ -1063,10 +1071,15 @@ test("the application frame and setup surfaces share Liner's black and charcoal 
   assert.match(titleBar, /bg-black/);
   assert.match(css, /--background: #000000/);
   assert.match(css, /--sidebar: #000000/);
-  assert.match(css, /--card: #0a0a0a/i);
-  assert.match(css, /--panel-surface-gate: #0a0a0a/i);
-  assert.match(css, /\[data-line-surface="main"\]\s*\{\s*background: #0a0a0a/i);
-  assert.match(css, /\[data-line-surface="gate"\]\s*\{\s*background: #0a0a0a/i);
+  assert.match(css, /--card: #131313/i);
+  assert.match(css, /--panel-surface: #131313/i);
+  assert.match(css, /--panel-surface-gate: #131313/i);
+  assert.match(css, /\[data-line-surface="main"\]\s*\{\s*background: #131313/i);
+  assert.match(css, /\[data-line-surface="gate"\]\s*\{\s*background: #131313/i);
+  assert.doesNotMatch(
+    css,
+    /--panel-surface:\s*#[0-9a-f]{2}(?:0a|0b)[0-9a-f]{2}/i,
+  );
   assert.match(nav, /data-line-surface="sidebar"/);
   assert.match(setup, /bg-card border-border/);
 });
@@ -1154,36 +1167,24 @@ test("large directory tiles stand off the solid main panel without redundant out
   assert.doesNotMatch(card, /border-border\/50 bg-fill/);
 });
 
-test("collapsed sidebar buttons are direct centered flex items", () => {
+test("the fixed icon-only sidebar has compact glyphs, explanatory tooltips and no resize control", () => {
   const nav = read("src/components/line/SideNav.tsx");
-  assert.match(nav, /<Button\s+key=\{item\.id\}/);
-  assert.match(nav, /if \(!item\.hint\) return button;/);
-  assert.doesNotMatch(nav, /<div key=\{item\.id\}>\{button\}<\/div>/);
-
-  const smoke = read("scripts/ui-smoke.mjs");
-  assert.match(smoke, /buttons\.every\(\(button\) =>/);
-  assert.match(smoke, /buttonRect\.left \+\s*buttonRect\.width \/ 2/);
-});
-
-test("the sidebar preserves its rail width, enlarges glyphs and has custom icon slots", () => {
-  const nav = read("src/components/line/SideNav.tsx");
-  assert.match(nav, /width: collapsed \? 56 : largeCanvas \? 232 : 184/);
-  assert.match(nav, /min-width: 1536px\) and \(min-height: 864px/);
-  assert.match(nav, /"mx-auto h-9 w-11 justify-center p-0"/);
+  assert.match(nav, /w-14/);
+  assert.match(nav, /data-sidebar-mode="icon-only"/);
+  assert.match(nav, /h-9 w-11 justify-center/);
+  assert.match(nav, /size-\[18px\]/);
+  assert.match(nav, /data-sidebar-tooltip/);
+  assert.match(nav, /TooltipTrigger/);
+  assert.match(nav, /TooltipContent/);
+  assert.match(nav, /hint: t\("nav\.home\.hint"\)/);
+  assert.match(nav, /hint: t\("nav\.servers\.hint"\)/);
   assert.match(nav, /name="settings"/);
   assert.match(nav, /name="about"/);
-  assert.equal((nav.match(/size-\[26px\]/g) ?? []).length, 4);
-  assert.match(nav, /name="collapse"/);
-  assert.match(nav, /largeCanvas && "size-7"/);
-  assert.match(
+  assert.doesNotMatch(
     nav,
-    /"h-auto min-h-10 w-fit max-w-full justify-start px-3 py-2"/,
+    /collapsed|onToggleCollapsed|nav\.expand|nav\.collapse/,
   );
-  assert.match(nav, /largeCanvas && "min-h-12"/);
-  assert.equal((nav.match(/rounded-\[9px\] text-xs/g) ?? []).length >= 2, true);
-  assert.doesNotMatch(nav, /rounded-full/);
-  assert.match(nav, /size-6/);
-  assert.match(nav, /"mx-auto h-9 w-11 justify-center p-0"/);
+
   const sidebarIcons = read("src/components/ui/sidebar-icons.tsx");
   for (const name of [
     "home",
@@ -1192,7 +1193,6 @@ test("the sidebar preserves its rail width, enlarges glyphs and has custom icon 
     "account",
     "settings",
     "about",
-    "collapse",
   ]) {
     assert.match(sidebarIcons, new RegExp(`\\b${name}:`));
   }

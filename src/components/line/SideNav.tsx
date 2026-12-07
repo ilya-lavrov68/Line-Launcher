@@ -1,5 +1,3 @@
-import { m, useReducedMotion } from "framer-motion";
-import { useEffect, useState } from "react";
 import {
   SidebarIcon,
   type SidebarIconName,
@@ -20,9 +18,7 @@ export type LineSection =
 
 export interface SideNavProps {
   section: LineSection;
-  collapsed: boolean;
   onNavigate: (section: LineSection) => void;
-  onToggleCollapsed: () => void;
   onAbout: () => void;
   navigationDisabled?: boolean;
   settingsOpen?: boolean;
@@ -31,70 +27,79 @@ export interface SideNavProps {
 interface NavItem {
   id: LineSection;
   label: string;
+  hint: string;
   icon: SidebarIconName;
   disabled?: boolean;
-  hint?: string;
 }
 
-/**
- * Collapsible left navigation.
- *
- * Colours come from the shared semantic tokens (`bg-card/50`, `bg-fill`,
- * `text-muted-foreground`, `border-border/50`) rather than a bespoke palette, so
- * it needs no colour of its own. Geometry reuses Obsy's
- * radii and the shared Button primitive keeps keyboard/focus semantics.
- *
- * Collapsed mode keeps the same targets as icon buttons with accessible names
- * and native tooltips, so nothing becomes unreachable.
- */
+/** An icon-only, fixed rail with compact explanatory hover cards. */
 export default function SideNav({
   section,
-  collapsed,
   onNavigate,
-  onToggleCollapsed,
   onAbout,
   navigationDisabled = false,
   settingsOpen = false,
 }: SideNavProps) {
-  const reducedMotion = useReducedMotion();
   const t = useT();
-  const [largeCanvas, setLargeCanvas] = useState(false);
-
-  useEffect(() => {
-    const query = window.matchMedia(
-      "(min-width: 1536px) and (min-height: 864px)",
-    );
-    const update = () => setLargeCanvas(query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
   const items: NavItem[] = [
-    { id: "home", label: t("nav.home"), icon: "home" },
-    { id: "servers", label: t("nav.servers"), icon: "servers" },
-    // Not gated by feature flags: the section is a normal destination once the
-    // player is signed in (the sign-in page covers the whole window until then).
-    { id: "wardrobe", label: t("nav.wardrobe"), icon: "wardrobe" },
-    // The account is a page now, not only a name in the footer: it is where the
-    // player sees what they look like in game, and the only place the session
-    // state is explained.
-    { id: "account", label: t("nav.account"), icon: "account" },
+    {
+      id: "home",
+      label: t("nav.home"),
+      hint: t("nav.home.hint"),
+      icon: "home",
+    },
+    {
+      id: "servers",
+      label: t("nav.servers"),
+      hint: t("nav.servers.hint"),
+      icon: "servers",
+    },
+    {
+      id: "wardrobe",
+      label: t("nav.wardrobe"),
+      hint: t("nav.wardrobe.hint"),
+      icon: "wardrobe",
+    },
+    {
+      id: "account",
+      label: t("nav.account"),
+      hint: t("nav.account.hint"),
+      icon: "account",
+    },
   ];
 
-  return (
-    <m.nav
-      aria-label={t("nav.primary")}
-      initial={false}
-      animate={{
-        width: collapsed ? 56 : largeCanvas ? 232 : 184,
-      }}
-      transition={
-        reducedMotion ? { duration: 0 } : { duration: 0.18, ease: "easeOut" }
-      }
-      data-line-surface="sidebar"
-      className="relative z-20 flex min-h-0 shrink-0 flex-col"
+  const tooltip = (icon: SidebarIconName, label: string, hint: string) => (
+    <div
+      data-sidebar-tooltip
+      className="bg-card flex min-w-52 items-center gap-3 rounded-xl border border-white/10 p-3 shadow-xl"
     >
-      <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-x-hidden overflow-y-auto p-0.5">
+      <span className="text-foreground flex size-9 shrink-0 items-center justify-center rounded-lg bg-white/[0.08]">
+        <SidebarIcon name={icon} className="size-[18px]" aria-hidden="true" />
+      </span>
+      <span className="min-w-0">
+        <span className="text-foreground block text-sm leading-tight font-semibold">
+          {label}
+        </span>
+        <span className="text-muted-foreground mt-1 block text-[11px] leading-snug">
+          {hint}
+        </span>
+      </span>
+    </div>
+  );
+
+  const iconSize = "size-[18px]";
+  const compactButton =
+    "mx-auto h-9 w-11 justify-center rounded-[9px] p-0 text-xs";
+  const tooltipContentClass = "!border-0 !bg-transparent !p-0 !shadow-none";
+
+  return (
+    <nav
+      aria-label={t("nav.primary")}
+      data-line-surface="sidebar"
+      data-sidebar-mode="icon-only"
+      className="relative z-20 flex min-h-0 w-14 shrink-0 flex-col"
+    >
+      <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-x-hidden overflow-y-auto p-1">
         {items.map((item) => {
           const active = section === item.id;
           const button = (
@@ -102,28 +107,14 @@ export default function SideNav({
               key={item.id}
               variant="ghost"
               disabled={item.disabled || navigationDisabled}
-              // Keep it focusable and hoverable so the reason is reachable by
-              // keyboard and pointer; the shared Button otherwise applies
-              // pointer-events-none and the hint can never be read.
               focusableWhenDisabled={
                 item.disabled && !navigationDisabled ? true : undefined
               }
               aria-current={active ? "page" : undefined}
               aria-label={item.label}
-              title={collapsed && !item.hint ? item.label : undefined}
               onClick={() => onNavigate(item.id)}
               className={cn(
-                "items-center gap-2.5 rounded-[9px] text-xs font-medium",
-                // Keep the button footprint close to its icon and label.
-                collapsed
-                  ? cn("mx-auto h-9 w-11 justify-center p-0")
-                  : cn(
-                      "h-auto min-h-10 w-fit max-w-full justify-start px-3 py-2",
-                      largeCanvas && "min-h-12",
-                    ),
-                // focusableWhenDisabled drops the native :disabled styling, so
-                // the muted look is restored explicitly. It stays hoverable so
-                // the tooltip explaining the reason can still be read.
+                compactButton,
                 item.disabled || navigationDisabled
                   ? "cursor-not-allowed opacity-50 hover:bg-transparent"
                   : "cursor-pointer",
@@ -134,122 +125,96 @@ export default function SideNav({
             >
               <SidebarIcon
                 name={item.icon}
-                className={cn(
-                  collapsed ? "size-[26px]" : "size-6",
-                  !collapsed && largeCanvas && "size-7",
-                  "shrink-0",
-                )}
+                className={cn(iconSize, "shrink-0")}
                 aria-hidden="true"
               />
-              {!collapsed && <span className="truncate">{item.label}</span>}
             </Button>
           );
-          if (!item.hint) return button;
+
           return (
             <Tooltip key={item.id}>
               <TooltipTrigger render={button} />
-              <TooltipContent side="right" className="max-w-56">
-                {item.hint}
+              <TooltipContent
+                side="right"
+                sideOffset={12}
+                className={tooltipContentClass}
+              >
+                {tooltip(item.icon, item.label, item.hint)}
               </TooltipContent>
             </Tooltip>
           );
         })}
       </div>
 
-      <div className="flex shrink-0 flex-col gap-1 p-0.5">
-        <Button
-          variant="ghost"
-          disabled={navigationDisabled}
-          aria-current={settingsOpen ? "page" : undefined}
-          aria-label={t("nav.settings")}
-          title={collapsed ? t("nav.settings") : undefined}
-          onClick={() => onNavigate("settings")}
-          className={cn(
-            "items-center gap-2.5 rounded-[9px] text-xs",
-            collapsed
-              ? cn("mx-auto h-9 w-11 justify-center p-0")
-              : cn(
-                  "h-auto min-h-10 w-fit max-w-full justify-start px-3 py-2",
-                  largeCanvas && "min-h-12",
-                ),
-            settingsOpen
-              ? "bg-fill text-foreground hover:bg-fill-hover"
-              : "text-muted-foreground hover:text-foreground",
-          )}
-        >
-          <SidebarIcon
-            name="settings"
-            className={cn(
-              collapsed ? "size-[26px]" : "size-6",
-              !collapsed && largeCanvas && "size-7",
-              "shrink-0",
-            )}
-            aria-hidden="true"
+      <div className="flex shrink-0 flex-col gap-1 p-1">
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="ghost"
+                disabled={navigationDisabled}
+                aria-current={settingsOpen ? "page" : undefined}
+                aria-label={t("nav.settings")}
+                onClick={() => onNavigate("settings")}
+                className={cn(
+                  compactButton,
+                  settingsOpen
+                    ? "bg-fill text-foreground hover:bg-fill-hover"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                <SidebarIcon
+                  name="settings"
+                  className={cn(iconSize, "shrink-0")}
+                  aria-hidden="true"
+                />
+              </Button>
+            }
           />
-          {!collapsed && <span className="truncate">{t("nav.settings")}</span>}
-        </Button>
-        <Button
-          variant="ghost"
-          aria-label={t("nav.about")}
-          title={collapsed ? t("nav.about") : undefined}
-          onClick={onAbout}
-          className={cn(
-            "text-muted-foreground hover:text-foreground cursor-pointer items-center gap-2.5 rounded-[9px] text-xs",
-            collapsed
-              ? cn("mx-auto h-9 w-11 justify-center p-0")
-              : cn(
-                  "h-auto min-h-10 w-fit max-w-full justify-start px-3 py-2",
-                  largeCanvas && "min-h-12",
-                ),
-          )}
-        >
-          <SidebarIcon
-            name="about"
-            className={cn(
-              collapsed ? "size-[26px]" : "size-6",
-              !collapsed && largeCanvas && "size-7",
-              "shrink-0",
-            )}
-            aria-hidden="true"
+          <TooltipContent
+            side="right"
+            sideOffset={12}
+            className={tooltipContentClass}
+          >
+            {tooltip("settings", t("nav.settings"), t("nav.settings.hint"))}
+          </TooltipContent>
+        </Tooltip>
+
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="ghost"
+                aria-label={t("nav.about")}
+                onClick={onAbout}
+                className={cn(
+                  compactButton,
+                  "text-muted-foreground hover:text-foreground cursor-pointer",
+                )}
+              >
+                <SidebarIcon
+                  name="about"
+                  className={cn(iconSize, "shrink-0")}
+                  aria-hidden="true"
+                />
+              </Button>
+            }
           />
-          {!collapsed && <span className="truncate">{t("nav.about")}</span>}
-        </Button>
-        {/* The credit is a license condition: it stays visible when collapsed. */}
-        {!collapsed && brand.attribution.placement === "header" && (
-          <div className="text-muted-foreground/70 px-2.5 pt-1 pb-0.5 text-[12px]">
+          <TooltipContent
+            side="right"
+            sideOffset={12}
+            className={tooltipContentClass}
+          >
+            {tooltip("about", t("nav.about"), t("nav.about.hint"))}
+          </TooltipContent>
+        </Tooltip>
+
+        {brand.attribution.placement === "header" && (
+          <div className="text-muted-foreground/70 px-1 pt-1 pb-0.5 text-[12px]">
             <Attribution />
           </div>
         )}
-        <Button
-          variant="ghost"
-          onClick={onToggleCollapsed}
-          disabled={navigationDisabled}
-          aria-expanded={!collapsed}
-          aria-label={collapsed ? t("nav.expand") : t("nav.collapse")}
-          title={collapsed ? t("nav.expand") : t("nav.collapse")}
-          className={cn(
-            "text-muted-foreground hover:text-foreground cursor-pointer items-center gap-2.5 rounded-[9px] text-xs",
-            collapsed
-              ? cn("mx-auto h-9 w-11 justify-center p-0")
-              : cn(
-                  "h-auto min-h-10 w-fit max-w-full justify-start px-3 py-2",
-                  largeCanvas && "min-h-12",
-                ),
-          )}
-        >
-          <SidebarIcon
-            name="collapse"
-            className={cn(
-              collapsed ? "size-[26px]" : "size-6",
-              !collapsed && largeCanvas && "size-7",
-              "shrink-0 transition-transform",
-              collapsed && "rotate-180",
-            )}
-            aria-hidden="true"
-          />
-          {!collapsed && <span className="truncate">{t("nav.collapse")}</span>}
-        </Button>
       </div>
-    </m.nav>
+    </nav>
   );
 }

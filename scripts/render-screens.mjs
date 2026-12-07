@@ -172,7 +172,10 @@ export function loadTokens() {
   const canvasInkSoft = parseColor(resolveRoot("--muted-foreground")) ?? [
     255, 255, 255, 1,
   ];
-  for (const rule of ["[data-line-surface] {", '[data-line-surface="raised"] {']) {
+  for (const rule of [
+    "[data-line-surface] {",
+    '[data-line-surface="raised"] {',
+  ]) {
     for (const [name, value] of readRule(rule)) raw.set(name, value);
   }
   const resolve = (name, depth = 0) => {
@@ -395,6 +398,7 @@ function measure(ctx, value, size, weight = 400, mono = false) {
 
 /** Lucide-shaped stroke icons (24x24 grid), enough for the documented screens. */
 const ICONS = {
+  home: "M3 10l9-7 9 7M5 9v11h5v-6h4v6h5V9",
   server: "M4 4h16v6H4zM4 14h16v6H4zM7 7h.01M7 17h.01",
   shirt:
     "M20.4 6.3 16 4a4 4 0 0 1-8 0L3.6 6.3a2 2 0 0 0-.9 2.7l1.5 3.1 2.3-1.1V20h11v-9l2.3 1.1 1.5-3.1a2 2 0 0 0-.9-2.7Z",
@@ -677,107 +681,42 @@ function titleBar(ctx, context, trailing) {
 }
 
 const NAV = [
-  { icon: "server", label: "Серверы", id: "servers" },
-  { icon: "shirt", label: "Гардероб", id: "wardrobe" },
-  { icon: "user", label: "Аккаунт", id: "account" },
-  { icon: "settings", label: "Настройки", id: "settings" },
+  { icon: "home", id: "home" },
+  { icon: "server", id: "servers" },
+  { icon: "shirt", id: "wardrobe" },
+  { icon: "user", id: "account" },
 ];
 
-function sideNav(ctx, top, height, active, { providerName, username } = {}) {
-  const w = 208;
+function sideNav(ctx, top, height, active) {
+  const w = NAV_WIDTH;
   ctx.save();
-  // No panel fill: in the app the rail *is* a `[data-line-surface]` element
-  // (`SideNav`), so its background is the frost painted by `shellPanel` and the
-  // ink is the panel palette. `--sidebar` is a near-black canvas value that
-  // nothing in `src/` reads; painting it here put dark ink on a black strip.
-  ctx.strokeStyle = rgba(T.border, 0.6);
-  ctx.beginPath();
-  ctx.moveTo(w - 0.5, top);
-  ctx.lineTo(w - 0.5, top + height);
-  ctx.stroke();
-
-  if (providerName) {
-    text(ctx, providerName, 12, top + 30, {
-      size: 10,
-      color: rgba(T.mutedForeground, 0.85),
-    });
-  }
+  ctx.fillStyle = rgba(T.sidebar);
+  ctx.fillRect(0, top, w, height);
 
   NAV.forEach((item, index) => {
-    const y = top + 52 + index * 36;
+    const y = top + 8 + index * 40;
     const isActive = active === item.id;
-    // The rail is inside `[data-line-surface="sidebar"]`, which re-points
-    // `--foreground` to `--panel-shell-ink` in the app; read the same token.
-    // The active pill is a *lift* of the fill ladder, not a shadow: on a dark
-    // wash a black 7% pill is invisible, which is what the old value drew.
-    if (isActive) fillRound(ctx, 8, y, w - 16, 32, 8, "rgba(255,255,255,0.08)");
+    if (isActive) fillRound(ctx, 8, y, w - 16, 36, 9, "rgba(255,255,255,0.08)");
     icon(
       ctx,
       item.icon,
+      w / 2 - 9,
+      y + 9,
       18,
-      y + 8,
-      16,
       isActive ? rgba(T.shellInk) : rgba(T.shellInkSoft),
     );
-    text(ctx, item.label, 42, y + 21, {
-      size: 12,
-      weight: 500,
-      color: isActive ? rgba(T.shellInk) : rgba(T.shellInkSoft),
-    });
   });
 
-  // Footer block, pinned to the bottom exactly as SideNav lays it out: account
-  // row, three ghost buttons, the required credit, then the collapse control.
-  const base = top + height;
-  const pad = 10;
-  const collapseTop = base - pad - 32;
-  const creditTop = collapseTop - 8 - 26;
-  const aboutTop = creditTop - 8 - 36;
-  const reconnectTop = aboutTop - 36;
-  const footLine = reconnectTop - 8;
-  const accountTop = footLine - 8 - 32;
-
-  ctx.strokeStyle = rgba(T.border, 0.5);
-  ctx.beginPath();
-  ctx.moveTo(0, footLine);
-  ctx.lineTo(w, footLine);
-  ctx.stroke();
-
-  if (username) {
-    icon(ctx, "user", 16, accountTop + 8, 16, rgba(T.mutedForeground));
-    text(ctx, username, 40, accountTop + 20, { size: 11, weight: 500 });
-    icon(
-      ctx,
-      "logout",
-      w - 30,
-      accountTop + 9,
-      13,
-      rgba(T.mutedForeground, 0.8),
-      1.6,
-    );
-  }
-  [
-    ["refresh", "Переподключиться", reconnectTop],
-    ["info", "О программе", aboutTop],
-  ].forEach(([name, label, rowTop]) => {
-    icon(ctx, name, 17, rowTop + 10, 15, rgba(T.mutedForeground));
-    text(ctx, label, 42, rowTop + 22, {
-      size: 11,
-      color: rgba(T.mutedForeground),
-    });
-  });
-  // The credit is a licence condition and wraps to two lines at this width, so
-  // it is drawn with a max width rather than clipped to one line.
-  text(ctx, "Powered by Line Launcher | Plus In Plus", 12, creditTop + 9, {
-    size: 9,
-    color: rgba(T.mutedForeground, 0.7),
-    maxWidth: w - 24,
-    lineHeight: 13,
-  });
-  icon(ctx, "chevron", 17, collapseTop + 10, 15, rgba(T.mutedForeground), 1.8);
-  text(ctx, "Свернуть", 42, collapseTop + 22, {
-    size: 11,
-    color: rgba(T.mutedForeground),
+  const footerTop = top + height;
+  const utilityItems = [
+    { icon: "settings", id: "settings" },
+    { icon: "info", id: "about" },
+  ];
+  utilityItems.forEach((item, index) => {
+    const y = footerTop - (utilityItems.length - index) * 40;
+    if (active === item.id)
+      fillRound(ctx, 8, y, w - 16, 36, 9, "rgba(255,255,255,0.08)");
+    icon(ctx, item.icon, w / 2 - 9, y + 9, 18, rgba(T.shellInkSoft));
   });
   ctx.restore();
   return w;
@@ -918,7 +857,7 @@ function progressBar(ctx, x, y, w, percent) {
 const STATUS_OK = "Сборка не изменилась · готов к запуску";
 
 /** Width of the left rail; the content column is centred in what remains. */
-const NAV_WIDTH = 208;
+const NAV_WIDTH = 56;
 const FOOTER_H = 28;
 
 /**
@@ -934,15 +873,12 @@ function captionButtons(ctx) {
   });
 }
 
-function shell(ctx, context, { active = "servers", signedIn = false } = {}) {
+function shell(ctx, context, { active = "servers" } = {}) {
   background(ctx);
   const top = titleBar(ctx, context);
   // The sheets go under the rail, not over it.
   shellPanel(ctx, top, FOOTER_H, NAV_WIDTH);
-  const nav = sideNav(ctx, top, SHOT_HEIGHT - top - FOOTER_H, active, {
-    providerName: signedIn ? "Plus In Plus Demo" : undefined,
-    username: signedIn ? "Player_1" : undefined,
-  });
+  const nav = sideNav(ctx, top, SHOT_HEIGHT - top - FOOTER_H, active);
   appFooter(ctx, SHOT_HEIGHT - FOOTER_H, FOOTER_H);
   return {
     top,
@@ -1357,13 +1293,10 @@ function catalogRail(ctx, x, y, w) {
 function screenServers(ctx) {
   background(ctx);
   const top = titleBar(ctx, "Plus In Plus Demo", undefined);
-  const nav = 208;
+  const nav = NAV_WIDTH;
   const footerH = 28;
   shellPanel(ctx, top, footerH, nav);
-  sideNav(ctx, top, SHOT_HEIGHT - top - footerH, "servers", {
-    providerName: "Plus In Plus Demo",
-    username: "Player_1",
-  });
+  sideNav(ctx, top, SHOT_HEIGHT - top - footerH, "servers");
   appFooter(ctx, SHOT_HEIGHT - footerH, footerH);
 
   const contentX = nav + 32;
@@ -1422,13 +1355,10 @@ function screenServers(ctx) {
 function screenServer(ctx) {
   background(ctx);
   const top = titleBar(ctx, "Plus In Plus Demo / Survival", undefined);
-  const nav = 208;
+  const nav = NAV_WIDTH;
   const footerH = 28;
   shellPanel(ctx, top, footerH, nav);
-  sideNav(ctx, top, SHOT_HEIGHT - top - footerH, "servers", {
-    providerName: "Plus In Plus Demo",
-    username: "Player_1",
-  });
+  sideNav(ctx, top, SHOT_HEIGHT - top - footerH, "servers");
   appFooter(ctx, SHOT_HEIGHT - footerH, footerH);
 
   const contentW = 560;
@@ -1564,13 +1494,10 @@ function screenServer(ctx) {
 function screenMinecraft(ctx) {
   background(ctx);
   const top = titleBar(ctx, "SkyBlock", undefined);
-  const nav = 208;
+  const nav = NAV_WIDTH;
   const footerH = 28;
   shellPanel(ctx, top, footerH, nav);
-  sideNav(ctx, top, SHOT_HEIGHT - top - footerH, "servers", {
-    providerName: "Plus In Plus Demo",
-    username: "Player_1",
-  });
+  sideNav(ctx, top, SHOT_HEIGHT - top - footerH, "servers");
   appFooter(ctx, SHOT_HEIGHT - footerH, footerH);
 
   const contentW = 672;
@@ -1728,7 +1655,6 @@ function screenMinecraft(ctx) {
 function screenWardrobe(ctx) {
   const { top, centerX } = shell(ctx, "Plus In Plus Demo / Гардероб", {
     active: "wardrobe",
-    signedIn: true,
   });
   const w = 768; // the component's max-w-3xl
   const x = centerX - w / 2;
@@ -1946,13 +1872,10 @@ function drawSkin(ctx, x, y, scale, model) {
 function screenSettings(ctx) {
   background(ctx);
   const top = titleBar(ctx, "Plus In Plus Demo / Настройки", undefined);
-  const nav = 208;
+  const nav = NAV_WIDTH;
   const footerH = 28;
   shellPanel(ctx, top, footerH, nav);
-  sideNav(ctx, top, SHOT_HEIGHT - top - footerH, "settings", {
-    providerName: "Plus In Plus Demo",
-    username: "Player_1",
-  });
+  sideNav(ctx, top, SHOT_HEIGHT - top - footerH, "settings");
   appFooter(ctx, SHOT_HEIGHT - footerH, footerH);
 
   const x = nav + 32;
@@ -2132,7 +2055,6 @@ function screenSettings(ctx) {
 function screenProfile(ctx) {
   const { top, centerX } = shell(ctx, "Plus In Plus Demo / Аккаунт", {
     active: "account",
-    signedIn: true,
   });
   const w = 768; // ProfileScreen's max-w-3xl
   const x = centerX - w / 2;

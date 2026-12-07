@@ -289,7 +289,7 @@ test("the login screen is one panel, not nested cards", () => {
   // moved or closed.
   assert.doesNotMatch(account, /className="bg-background[^"]*h-dvh/);
   // The logo is fixed in the same compact corner on the gate and launcher;
-  // its position must not depend on the expanded/collapsed rail state.
+  // its position must stay aligned with the fixed icon rail.
   assert.match(account, /<TitleBar \/>/);
   assert.match(account, /data-line-signin/);
 });
@@ -630,13 +630,45 @@ test("the rail does not repeat the provider name", () => {
     /title=\{providerName\}/,
     "the rail must not render the provider name as a tooltip either",
   );
-  // The label sat between the logo and the first nav item; assert the rail now
-  // starts with the list by checking no element is rendered before `items.map`.
-  const body = nav.slice(nav.indexOf("overflow-y-auto p-2"));
-  const firstChild = body.slice(0, body.indexOf("items.map"));
-  assert.doesNotMatch(
-    firstChild,
-    /<p |<span /,
-    "nothing may be rendered above the nav items — that slot held the label",
+});
+
+test("the split Play action keeps both halves on one tonal color", () => {
+  const panel = read("src/components/line/ServerActionPanel.tsx");
+  const dock = read("src/components/line/ServerDock.tsx");
+  const summary = panel.slice(
+    panel.indexOf("<summary"),
+    panel.indexOf("</summary>"),
   );
+  assert.match(
+    summary,
+    /bg-primary text-primary-foreground hover:bg-primary\/85/,
+  );
+  assert.match(
+    summary,
+    /active\s*\?\s*"bg-fill-strong text-foreground hover:bg-fill-strong\/80"\s*:\s*"bg-primary text-primary-foreground hover:bg-primary\/85"/,
+  );
+  assert.match(
+    dock,
+    /active\s*\?\s*"bg-fill-strong text-foreground hover:bg-fill-strong\/80"\s*:\s*"bg-primary text-primary-foreground hover:bg-primary\/85"/,
+  );
+  assert.match(panel, /active \? "bg-fill-strong" : "bg-primary"/);
+});
+
+test("settings category changes animate like a short, reduced-motion-safe page transition", () => {
+  const settings = read("src/components/line/SettingsScreen.tsx");
+  assert.match(
+    settings,
+    /import \{ AnimatePresence, m, useReducedMotion \} from "framer-motion"/,
+  );
+  assert.match(settings, /<AnimatePresence mode="wait" initial=\{false\}>/);
+  assert.match(settings, /<m\.div\s+key=\{activeGroup\}/);
+  assert.match(
+    settings,
+    /initial=\{reducedMotion \? false : \{\s*opacity: 0,\s*x: 12\s*\}\}/,
+  );
+  assert.match(
+    settings,
+    /exit=\{reducedMotion \? undefined : \{\s*opacity: 0,\s*x: -12\s*\}\}/,
+  );
+  assert.match(settings, /duration: reducedMotion \? 0 : 0\.2/);
 });

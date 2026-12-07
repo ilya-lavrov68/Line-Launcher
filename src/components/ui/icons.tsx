@@ -54,8 +54,6 @@ export { LayersMinimalisticIcon as Layers2 } from "@solar-icons/react/bold/layer
 export { TranslationIcon as Languages } from "@solar-icons/react/bold/translation";
 export { LinkIcon as Link2 } from "@solar-icons/react/bold/link";
 export { RefreshCircleIcon as Loader2 } from "@solar-icons/react/bold/refresh-circle";
-export { LoginIcon as LogIn } from "@solar-icons/react/bold/login";
-export { LogoutIcon as LogOut } from "@solar-icons/react/bold/logout";
 export { LetterIcon as Mail } from "@solar-icons/react/bold/letter";
 export { CpuIcon as MemoryStick } from "@solar-icons/react/bold/cpu";
 export { ChatRoundIcon as MessageSquare } from "@solar-icons/react/bold/chat-round";

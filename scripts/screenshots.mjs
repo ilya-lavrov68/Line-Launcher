@@ -337,9 +337,6 @@ await page.addInitScript(
             settings: {
               heapMb: 4096,
               javaPath: null,
-              // Keep the navigation expanded so the gallery shows the named
-              // destinations, not only their icon rail.
-              sidebarCollapsed: false,
               afterLaunch: "minimize",
               onboardingCompleted: false,
               telemetryConsent: false,

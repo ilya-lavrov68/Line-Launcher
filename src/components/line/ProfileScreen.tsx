@@ -1,7 +1,7 @@
 import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog";
 import {
   ChevronDown,
-  LogOut,
+  ChevronLeft,
   MoreHorizontal,
   RefreshCw,
   Shirt,
@@ -314,7 +314,7 @@ export default function ProfileScreen({
                   }}
                   className="text-muted-foreground hover:text-foreground w-full justify-start text-xs"
                 >
-                  <LogOut className="size-4" aria-hidden="true" />
+                  <ChevronLeft className="size-4" aria-hidden="true" />
                   {t("profile.logout")}
                 </Button>
               </PopoverContent>

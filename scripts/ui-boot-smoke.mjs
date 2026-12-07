@@ -118,7 +118,6 @@ async function boot(cached, delay) {
               settings: {
                 heapMb: 4096,
                 javaPath: null,
-                sidebarCollapsed: false,
                 afterLaunch: "keep",
                 windowWidth: 1100,
                 windowHeight: 720,

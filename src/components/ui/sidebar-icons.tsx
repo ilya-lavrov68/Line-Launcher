@@ -1,6 +1,5 @@
 import type { CSSProperties } from "react";
 import {
-  ChevronLeft,
   Home,
   Info,
   Server,
@@ -13,13 +12,7 @@ import { cn } from "@/lib/utils";
 
 /** The replaceable icon slots used by the primary navigation rail. */
 export type SidebarIconName =
-  | "home"
-  | "servers"
-  | "wardrobe"
-  | "account"
-  | "settings"
-  | "about"
-  | "collapse";
+  "home" | "servers" | "wardrobe" | "account" | "settings" | "about";
 
 interface SidebarIconEntry {
   /** Set this only after the matching SVG is checked into public/icons/navigation/. */
@@ -39,7 +32,6 @@ const sidebarIconRegistry: Record<SidebarIconName, SidebarIconEntry> = {
   account: { solarIcon: UserRound },
   settings: { solarIcon: Settings },
   about: { solarIcon: Info },
-  collapse: { solarIcon: ChevronLeft },
 };
 
 export interface SidebarIconProps {

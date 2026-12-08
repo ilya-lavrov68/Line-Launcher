@@ -654,6 +654,17 @@ test("the split Play action keeps both halves on one tonal color", () => {
   assert.match(panel, /active \? "bg-fill-strong" : "bg-primary"/);
 });
 
+test("surfaces use flat tonal fills without outlines, rings or elevation shadows", () => {
+  assert.match(indexCss, /border-color:\s*transparent !important/);
+  assert.match(indexCss, /outline-color:\s*transparent !important/);
+  assert.match(indexCss, /box-shadow:\s*none !important/);
+  assert.match(indexCss, /background-color:\s*var\(--fill-subtle\) !important/);
+  assert.match(indexCss, /filter:\s*brightness\(1\.18\)/);
+  const button = read("src/components/ui/button.tsx");
+  assert.match(button, /outline:\s*"bg-fill-subtle hover:bg-fill-hover/);
+  assert.doesNotMatch(button, /outline:\s*"border-/);
+});
+
 test("settings category changes animate like a short, reduced-motion-safe page transition", () => {
   const settings = read("src/components/line/SettingsScreen.tsx");
   assert.match(

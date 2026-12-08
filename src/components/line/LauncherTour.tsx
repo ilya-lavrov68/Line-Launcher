@@ -1,11 +1,5 @@
 import { useEffect, useState, type KeyboardEvent } from "react";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Pause,
-  Play,
-  X,
-} from "@/components/ui/icons";
+import { ChevronLeft, ChevronRight, Pause, Play } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -125,7 +119,7 @@ export default function LauncherTour({ onFinish }: LauncherTourProps) {
             title={t("tour.skip")}
             className="absolute top-0 right-0"
           >
-            <X className="size-4" aria-hidden="true" />
+            <ChevronRight className="size-4" aria-hidden="true" />
           </Button>
         </DialogHeader>
 
@@ -226,7 +220,7 @@ export default function LauncherTour({ onFinish }: LauncherTourProps) {
                 tabIndex={page === index ? 0 : -1}
                 onClick={() => goToPage(index)}
                 onKeyDown={(event) => handleTabKeyDown(event, index)}
-                className={`focus-visible:ring-ring min-h-10 shrink-0 rounded-lg px-3 text-left text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none sm:flex-1 sm:text-[13px] ${
+                className={`focus-visible:ring-ring min-h-10 shrink-0 rounded-[var(--radius-control)] px-3 text-left text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none sm:flex-1 sm:text-[13px] ${
                   page === index
                     ? "text-foreground bg-white/10 font-semibold"
                     : "text-muted-foreground hover:text-foreground hover:bg-white/[0.06]"

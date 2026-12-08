@@ -67,9 +67,9 @@ function ScreenLoading() {
       aria-busy="true"
       className="flex w-full flex-col gap-3 py-2"
     >
-      <span className="line-skeleton h-6 w-40 rounded-[5px]" />
-      <span className="line-skeleton h-3 w-3/4 rounded-[5px]" />
-      <span className="line-skeleton h-3 w-1/2 rounded-[5px]" />
+      <span className="line-skeleton h-6 w-40 rounded-[var(--radius-micro)]" />
+      <span className="line-skeleton h-3 w-3/4 rounded-[var(--radius-micro)]" />
+      <span className="line-skeleton h-3 w-1/2 rounded-[var(--radius-micro)]" />
       <span className="sr-only">Загрузка…</span>
     </div>
   );

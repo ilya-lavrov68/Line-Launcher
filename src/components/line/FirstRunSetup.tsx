@@ -44,7 +44,7 @@ export default function FirstRunSetup({
       data-line-first-run-setup
       className="relative z-40 flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-5 py-8"
     >
-      <section className="bg-card border-border w-full max-w-xl rounded-[var(--radius-panel)] border p-6 shadow-2xl sm:p-8">
+      <section className="bg-card w-full max-w-xl rounded-[var(--radius-panel)] p-6 shadow-2xl sm:p-8">
         <header className="mb-7 flex flex-col gap-2">
           <p className="text-muted-foreground text-xs font-medium tracking-[0.12em] uppercase">
             {t("onboarding.step")}
@@ -78,7 +78,7 @@ export default function FirstRunSetup({
                     setSelectedLanguage(option);
                     setLanguage(option);
                   }}
-                  className={`focus-visible:ring-ring min-h-10 rounded-[var(--radius-control)] border px-3 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none ${language === option ? "border-foreground/50 bg-fill text-foreground" : "border-border bg-fill-subtle text-muted-foreground hover:bg-fill"}`}
+                  className={`focus-visible:ring-ring min-h-10 rounded-[var(--radius-control)] px-3 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none ${language === option ? "bg-fill-strong text-foreground" : "bg-fill-subtle text-muted-foreground hover:bg-fill"}`}
                 >
                   {LANGUAGE_NAMES[option]}
                 </button>

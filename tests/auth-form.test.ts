@@ -30,18 +30,7 @@ function block(locale: string): string {
   return dict.slice(start, end);
 }
 
-/**
- * The submit button used to lay the icon and the label out as siblings, and the
- * label carried an invisible copy of the longest string ("Create account") so
- * the button would not resize between tabs. The reserve was in the wrong place:
- * the label box was as wide as "Create account" even when it read "Sign in", so
- * the centred text sat 48px away from an icon pinned to the left edge — a hole
- * wide enough to read as a clipped glyph in the screenshot.
- *
- * The fix reserves the *whole group* (icon + widest label) as a stacked grid
- * cell and centres the live group inside it. These tests pin that shape: a
- * reserve, one group, one gap, and a reserve for every state.
- */
+/** Find the primary auth action without assuming its markup shape. */
 const submitButton = () => {
   const formAt = form.indexOf("      </form>");
   const end = form.lastIndexOf("</Button>", formAt);
@@ -49,71 +38,36 @@ const submitButton = () => {
   return form.slice(start, end);
 };
 
-test("submit button reserves every state as a stacked grid cell", () => {
+test("auth submit keeps its width stable and uses text labels only", () => {
   const body = submitButton();
   assert.match(body, /<span className="grid place-items-center">/);
+  assert.match(body, /auth\.submitRegister/, "reserve the widest action label");
+  assert.match(body, /auth\.submitting/, "reserve the loading label");
+  assert.match(body, /auth\.submitLogin/);
+  assert.doesNotMatch(
+    body,
+    /<(?:ChevronRight|ArrowUpRight|UserPlus|RefreshCw)\b/,
+  );
 
-  // Every direct child of the grid must be pinned to the same cell, or the
-  // reserves would stack as rows and make the button taller.
-  const cells = body.match(
-    /className="(?:invisible )?col-start-1 row-start-1 inline-flex items-center gap-2"/g,
+  const textCells = body.match(
+    /className="[^"]*col-start-1 row-start-1[^"]*"/g,
   );
   assert.equal(
-    cells?.length,
+    textCells?.length,
     3,
-    "login/register reserve, loading reserve, live group",
-  );
-
-  // The reserves carry the widest strings; the live group does not.
-  const reserves = body.slice(
-    0,
-    body.indexOf('className="col-start-1 row-start-1 inline-flex'),
-  );
-  assert.match(reserves, /auth\.submitRegister/, "register reserve");
-  assert.match(reserves, /auth\.submitting/, "loading reserve");
-  assert.doesNotMatch(
-    reserves,
-    /auth\.submitLogin/,
-    "login does not need a reserve",
+    "register, loading and live text share one cell",
   );
 });
 
-test("the icon and its label keep one 8px gap in every state", () => {
-  const body = submitButton();
-  const liveStart = body.indexOf(
-    'className="col-start-1 row-start-1 inline-flex items-center gap-2"',
-  );
-  const live = body.slice(liveStart);
-
-  // One spacing token, on the group that holds the icon and the label. Any
-  // gap on the children themselves would add to it.
-  const groupTags = body.match(/inline-flex items-center gap-2/g) ?? [];
-  assert.equal(groupTags.length, 3, "all three groups share the spacing");
-  assert.doesNotMatch(
-    body,
-    /\b(?:ml|mr|pl|pr)-\d/,
-    "no side margins/padding faking a second gap",
-  );
-
-  assert.doesNotMatch(live, /<LogIn\b/);
-  for (const icon of ["RefreshCw", "ChevronRight", "UserPlus"]) {
-    const at = live.indexOf(`<${icon}`);
-    assert.ok(at > -1, `${icon} is in the live group`);
-    assert.match(
-      live.slice(at, live.indexOf("/>", at)),
-      /shrink-0/,
-      `${icon} cannot be squeezed by the flex row`,
-    );
-  }
-
-  // The label wrapper must follow the icon and must not carry a spacer.
-  const labelAt = live.indexOf("relative grid place-items-center");
-  assert.ok(labelAt > live.indexOf("<ChevronRight"), "label follows the icon");
-  assert.doesNotMatch(
-    live.slice(labelAt),
-    /invisible col-start-1 row-start-1 whitespace-nowrap/,
-    "no width spacer inside the label: that was the bug",
-  );
+test("logout and whole-card navigation buttons do not repeat their labels with arrows", () => {
+  const profile = read("src/components/line/ProfileScreen.tsx");
+  const home = read("src/components/line/HomeScreen.tsx");
+  const servers = read("src/components/line/ServerList.tsx");
+  assert.doesNotMatch(profile, /ChevronLeft/);
+  assert.doesNotMatch(servers, /ArrowUpRight/);
+  // Keep the external-link cue on the announcement action; the clickable
+  // server cards themselves no longer need a trailing direction glyph.
+  assert.equal((home.match(/<ArrowUpRight/g) ?? []).length, 1);
 });
 
 test("confirmation field exists only in register mode", () => {

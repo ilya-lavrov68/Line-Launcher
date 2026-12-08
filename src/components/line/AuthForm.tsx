@@ -1,11 +1,5 @@
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
-import {
-  ChevronRight,
-  Eye,
-  EyeOff,
-  RefreshCw,
-  UserPlus,
-} from "@/components/ui/icons";
+import { Eye, EyeOff } from "@/components/ui/icons";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import FieldMessage from "./FieldMessage";
@@ -357,66 +351,40 @@ export default function AuthForm({
         <Button
           type="submit"
           disabled={loading}
-          className="h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[var(--radius-item)] text-sm font-semibold"
+          className="h-11 w-full cursor-pointer items-center justify-center rounded-[var(--radius-item)] text-sm font-semibold"
         >
-          {/* The icon and the label are one group, and one invisible copy of
-              every state is laid out beneath it in the same grid cell. That
-              reserve — not a spacer inside the label — is what keeps the
-              contents still: the cell is already as wide as the widest state,
-              so switching tabs or submitting cannot resize it. The visible
-              group is centred inside that cell, which is the part that was
-              broken: the old code reserved "Create account" *inside* the
-              label, so in login mode the icon sat one gap from a box that was
-              far wider than "Sign in", leaving a 48px hole that read as a
-              clipped glyph. Reserving the whole group holds the gap at 8px in
-              every state while still never moving anything. */}
+          {/* Reserve the widest label in the same cell so mode and loading
+              changes never resize the button. The action stays text-only. */}
           <span className="grid place-items-center">
             <span
               aria-hidden="true"
-              className="invisible col-start-1 row-start-1 inline-flex items-center gap-2"
+              className="invisible col-start-1 row-start-1 whitespace-nowrap"
             >
-              <UserPlus className="h-5 w-5 shrink-0" />
-              <span className="whitespace-nowrap">
-                {t("auth.submitRegister")}
-              </span>
+              {t("auth.submitRegister")}
             </span>
             <span
               aria-hidden="true"
-              className="invisible col-start-1 row-start-1 inline-flex items-center gap-2"
+              className="invisible col-start-1 row-start-1 whitespace-nowrap"
             >
-              <RefreshCw className="h-5 w-5 shrink-0" />
-              <span className="whitespace-nowrap">{t("auth.submitting")}</span>
+              {t("auth.submitting")}
             </span>
-            <span className="col-start-1 row-start-1 inline-flex items-center gap-2">
-              {loading ? (
-                <RefreshCw className="h-5 w-5 shrink-0 animate-spin" />
-              ) : mode === "login" ? (
-                <ChevronRight className="h-5 w-5 shrink-0" />
-              ) : (
-                <UserPlus className="h-5 w-5 shrink-0" />
-              )}
-              {/* One swapped word, faded rather than replaced: `mode` is the
-                  only thing that changes here, so a 140ms cross-fade is all the
-                  motion this needs. The two labels share a grid cell, so the
-                  outgoing word cannot push the icon while it fades. */}
-              <span className="relative grid place-items-center">
-                <AnimatePresence initial={false} mode="popLayout">
-                  <m.span
-                    key={loading ? "loading" : mode}
-                    initial={reducedMotion ? false : { opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={reducedMotion ? undefined : { opacity: 0 }}
-                    transition={{ duration: 0.14, ease: "easeOut" }}
-                    className="col-start-1 row-start-1 whitespace-nowrap"
-                  >
-                    {loading
-                      ? t("auth.submitting")
-                      : mode === "login"
-                        ? t("auth.submitLogin")
-                        : t("auth.submitRegister")}
-                  </m.span>
-                </AnimatePresence>
-              </span>
+            <span className="col-start-1 row-start-1">
+              <AnimatePresence initial={false} mode="popLayout">
+                <m.span
+                  key={loading ? "loading" : mode}
+                  initial={reducedMotion ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={reducedMotion ? undefined : { opacity: 0 }}
+                  transition={{ duration: 0.14, ease: "easeOut" }}
+                  className="whitespace-nowrap"
+                >
+                  {loading
+                    ? t("auth.submitting")
+                    : mode === "login"
+                      ? t("auth.submitLogin")
+                      : t("auth.submitRegister")}
+                </m.span>
+              </AnimatePresence>
             </span>
           </span>
         </Button>

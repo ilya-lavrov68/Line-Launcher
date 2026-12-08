@@ -377,7 +377,7 @@ export default function WardrobeScreen({
 
       <div className="grid min-w-0 gap-4 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <div className="bg-fill-subtle flex min-w-0 flex-col gap-4 rounded-[var(--radius-item)] p-4">
-          <div className="border-border/40 flex flex-col items-center gap-2 rounded-none border p-4">
+          <div className="bg-fill-subtle flex flex-col items-center gap-2 rounded-none p-4">
             <p className="text-muted-foreground self-start text-xs">
               {t("wardrobe.activePreview")}
             </p>
@@ -431,13 +431,13 @@ export default function WardrobeScreen({
                 <label
                   htmlFor="skin-file"
                   className={cn(
-                    "border-input flex h-9 w-full cursor-pointer items-center gap-2 rounded-lg border bg-transparent px-1.5 text-xs",
-                    "hover:bg-fill-subtle hover:border-foreground/25 transition-colors",
-                    "peer-focus-visible:border-ring peer-focus-visible:ring-ring/40 peer-focus-visible:ring-3",
+                    "bg-fill-subtle flex h-9 w-full cursor-pointer items-center gap-2 rounded-[var(--radius-control)] px-1.5 text-xs",
+                    "hover:bg-fill transition-colors",
+                    "peer-focus-visible:ring-ring/40 peer-focus-visible:ring-3",
                     controlsDisabled && "pointer-events-none opacity-50",
                   )}
                 >
-                  <span className="bg-fill text-foreground flex h-[26px] shrink-0 items-center rounded-[6px] px-3 font-medium">
+                  <span className="bg-fill text-foreground flex h-[26px] shrink-0 items-center rounded-[var(--radius-micro)] px-3 font-medium">
                     {t("wardrobe.chooseFile")}
                   </span>
                   <span className="text-muted-foreground min-w-0 flex-1 truncate">
@@ -551,8 +551,8 @@ export default function WardrobeScreen({
             aria-label={t("wardrobe.pickDefault")}
             className={
               !activeId
-                ? "bg-fill flex cursor-pointer items-center gap-3 rounded-lg p-2 text-left disabled:cursor-default"
-                : "hover:bg-fill/60 flex cursor-pointer items-center gap-3 rounded-lg p-2 text-left disabled:cursor-not-allowed disabled:opacity-50"
+                ? "bg-fill flex cursor-pointer items-center gap-3 rounded-[var(--radius-control)] p-2 text-left disabled:cursor-default"
+                : "hover:bg-fill/60 flex cursor-pointer items-center gap-3 rounded-[var(--radius-control)] p-2 text-left disabled:cursor-not-allowed disabled:opacity-50"
             }
           >
             <UserRound

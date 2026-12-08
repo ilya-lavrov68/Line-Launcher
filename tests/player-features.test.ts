@@ -879,10 +879,7 @@ test("profile logout requires an explicit confirmation", () => {
   assert.match(profile, /profile\.logoutConfirmTitle/);
   assert.match(profile, /common\.cancel/);
   assert.match(profile, /onLogout\(\)/);
-  assert.match(
-    profile,
-    /<ChevronLeft className="size-4" aria-hidden="true" \/>/,
-  );
+  assert.doesNotMatch(profile, /ChevronLeft/);
   assert.doesNotMatch(profile, /<LogOut\b/);
 });
 
@@ -921,13 +918,13 @@ test("account and wardrobe pages use their canvas width without blank card stret
   const wardrobe = read("src/components/line/WardrobeScreen.tsx");
   assert.match(
     profile,
-    /overflow-hidden rounded-\[var\(--radius-panel\)\] border/,
+    /bg-fill-subtle overflow-hidden rounded-\[var\(--radius-panel\)\]/,
   );
   assert.match(profile, /skin-hero-viewer rounded-none/);
   assert.match(profile, /height=\{420\}/);
   assert.match(profile, /className="flex w-full flex-col gap-4"/);
   assert.doesNotMatch(profile, /max-w-4xl/);
-  assert.match(profile, /border-t p-4 sm:flex-row/);
+  assert.match(profile, /bg-fill\/50 flex flex-col gap-4 p-4 sm:flex-row/);
   assert.doesNotMatch(profile, /md:grid-cols-\[minmax\(0,1fr\)_280px\]/);
   assert.match(read("src/components/line/Skeleton.tsx"), /h-\[420px\]/);
   assert.match(wardrobe, /mx-auto flex w-full max-w-3xl flex-col gap-4/);
@@ -1081,7 +1078,10 @@ test("the application frame and setup surfaces share Liner's black and charcoal 
     /--panel-surface:\s*#[0-9a-f]{2}(?:0a|0b)[0-9a-f]{2}/i,
   );
   assert.match(nav, /data-line-surface="sidebar"/);
-  assert.match(setup, /bg-card border-border/);
+  assert.match(
+    setup,
+    /bg-card w-full max-w-xl rounded-\[var\(--radius-panel\)\]/,
+  );
 });
 
 test("the title-bar brand mark stays pinned in the compact rail corner", () => {
@@ -1118,9 +1118,15 @@ test("server catalog search and install filters drive the unified directory", ()
 test("catalogue buttons and filters use the shared navbar corner radius", () => {
   const list = read("src/components/line/ServerList.tsx");
   assert.doesNotMatch(list, /data-catalog-header-actions/);
-  assert.match(list, /rounded-lg border p-0\.5/);
-  assert.match(list, /rounded-lg px-2\.5 text-\[11px\] font-medium/);
-  assert.match(list, /h-9 rounded-lg pl-9/);
+  assert.match(
+    list,
+    /bg-fill-subtle flex items-center gap-0\.5 rounded-\[var\(--radius-control\)\] p-0\.5/,
+  );
+  assert.match(
+    list,
+    /rounded-\[var\(--radius-control\)\] px-2\.5 text-\[11px\] font-medium/,
+  );
+  assert.match(list, /h-9 rounded-\[var\(--radius-control\)\] pl-9/);
   assert.doesNotMatch(
     list,
     /rounded-\[calc\(var\(--radius-control\)-2px\)\]|rounded-\[6px\]/,
@@ -1132,11 +1138,14 @@ test("shared buttons, tabs and switches use the navbar corner radius", () => {
   const tabs = read("src/components/ui/tabs.tsx");
   const select = read("src/components/ui/select.tsx");
   const toggle = read("src/components/ui/switch.tsx");
-  assert.match(button, /rounded-lg border border-transparent/);
+  assert.match(button, /rounded-\[var\(--radius-control\)\] bg-clip-padding/);
   assert.doesNotMatch(button, /rounded-\[min\(var\(--radius-md\)/);
-  assert.match(tabs, /gap-1\.5 rounded-lg border/);
-  assert.match(select, /data-\[size=sm\]:rounded-lg/);
-  assert.match(toggle, /items-center rounded-lg border/);
+  assert.match(tabs, /gap-1\.5 rounded-\[var\(--radius-control\)\]/);
+  assert.match(select, /data-\[size=sm\]:rounded-\[var\(--radius-control\)\]/);
+  assert.match(
+    toggle,
+    /items-center rounded-\[var\(--radius-control\)\] transition-all/,
+  );
 });
 
 test("server details use a roomier responsive frame and handle motion and failed art", () => {

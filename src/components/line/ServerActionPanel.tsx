@@ -211,7 +211,7 @@ export default function ServerActionPanel({
           "flex items-stretch",
           onCheckBuild || onPrepareAhead || onOfflineLaunch
             ? cn(
-                "gap-0 rounded-[var(--radius-item)] p-px",
+                "gap-0 rounded-[var(--radius-item)]",
                 active ? "bg-fill-strong" : "bg-primary",
               )
             : "gap-1.5",
@@ -249,7 +249,7 @@ export default function ServerActionPanel({
               aria-haspopup="menu"
               title={t("detail.moreActions")}
               className={cn(
-                "flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-s-none rounded-e-[calc(var(--radius-item)-1px)] transition-colors",
+                "flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-s-none rounded-e-[var(--radius-item)] transition-colors",
                 active
                   ? "bg-fill-strong text-foreground hover:bg-fill-strong/80"
                   : "bg-primary text-primary-foreground hover:bg-primary/85",
@@ -265,7 +265,7 @@ export default function ServerActionPanel({
             </summary>
             <div
               role="menu"
-              className="bg-popover text-popover-foreground border-border absolute end-0 top-[calc(100%+8px)] z-30 flex min-w-52 flex-col gap-1 rounded-[var(--radius-item)] border p-1.5 shadow-lg"
+              className="bg-popover text-popover-foreground absolute end-0 top-[calc(100%+8px)] z-30 flex min-w-52 flex-col gap-1 rounded-[var(--radius-item)] p-1.5 shadow-lg"
             >
               {onCheckBuild && (
                 <button
@@ -278,7 +278,7 @@ export default function ServerActionPanel({
                       ?.removeAttribute("open");
                     onCheckBuild();
                   }}
-                  className="hover:bg-fill-hover focus-visible:bg-fill-hover flex min-h-9 items-center rounded-[calc(var(--radius-item)-7px)] px-3 text-start text-xs disabled:opacity-50"
+                  className="hover:bg-fill-hover focus-visible:bg-fill-hover flex min-h-9 items-center rounded-[var(--radius-micro)] px-3 text-start text-xs disabled:opacity-50"
                 >
                   {t("detail.checkBuild")}
                 </button>
@@ -294,7 +294,7 @@ export default function ServerActionPanel({
                       ?.removeAttribute("open");
                     onPrepareAhead();
                   }}
-                  className="hover:bg-fill-hover focus-visible:bg-fill-hover flex min-h-9 items-center rounded-[calc(var(--radius-item)-7px)] px-3 text-start text-xs disabled:opacity-50"
+                  className="hover:bg-fill-hover focus-visible:bg-fill-hover flex min-h-9 items-center rounded-[var(--radius-micro)] px-3 text-start text-xs disabled:opacity-50"
                 >
                   {t("detail.prepareAhead")}
                 </button>
@@ -310,7 +310,7 @@ export default function ServerActionPanel({
                       ?.removeAttribute("open");
                     onOfflineLaunch();
                   }}
-                  className="hover:bg-fill-hover focus-visible:bg-fill-hover flex min-h-9 items-center rounded-[calc(var(--radius-item)-7px)] px-3 text-start text-xs disabled:opacity-50"
+                  className="hover:bg-fill-hover focus-visible:bg-fill-hover flex min-h-9 items-center rounded-[var(--radius-micro)] px-3 text-start text-xs disabled:opacity-50"
                 >
                   {t("detail.offlineLaunch")}
                 </button>

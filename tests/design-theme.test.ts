@@ -1,11 +1,27 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 
 const read = (file: string) =>
   readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
 
 const indexCss = read("src/index.css");
+
+function componentFiles(
+  directory: URL = new URL("../src/components/", import.meta.url),
+): URL[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = new URL(
+      `${entry.name}${entry.isDirectory() ? "/" : ""}`,
+      directory,
+    );
+    return entry.isDirectory()
+      ? componentFiles(path)
+      : entry.name.endsWith(".tsx")
+        ? [path]
+        : [];
+  });
+}
 
 test("there is one design and no way to ask for another", () => {
   // A previous version shipped two looks: a legacy sheet plus an override sheet,
@@ -95,14 +111,95 @@ test("the palette keeps the slots the components already use", () => {
     "--line-online",
     "--line-offline",
     "--line-update",
+    "--radius-micro",
     "--radius-control",
     "--radius-item",
     "--radius-panel",
+    "--radius-pill",
     "--ease-line",
     "--line-canvas",
   ]) {
     assert.match(indexCss, new RegExp(`\\n\\s{2}${token}:`), token);
   }
+});
+
+test("all component radii use the four semantic roles or the pill role", () => {
+  for (const [token, value] of [
+    ["micro", "4px"],
+    ["control", "8px"],
+    ["item", "12px"],
+    ["panel", "20px"],
+    ["pill", "9999px"],
+  ]) {
+    assert.match(
+      indexCss,
+      new RegExp(`--radius-${token}: ${value.replace("px", "px")}`),
+    );
+  }
+
+  const unsupported =
+    /rounded-(?:sm|md|lg|xl|2xl|3xl|4xl)\b|rounded-\[(?:calc\(|\d+(?:\.\d+)?px\])|\brounded-full\b/;
+  for (const file of componentFiles()) {
+    const source = readFileSync(file, "utf8");
+    assert.doesNotMatch(
+      source,
+      unsupported,
+      `${file.pathname} uses a radius outside the role scale`,
+    );
+  }
+});
+
+test("skip and welcome navigation use the shared chevron", () => {
+  const tour = read("src/components/line/LauncherTour.tsx");
+  const skipButton = tour.slice(tour.indexOf('aria-label={t("tour.skip")}'));
+  assert.match(
+    skipButton,
+    /<ChevronRight className="size-4" aria-hidden="true" \/>/,
+  );
+  assert.doesNotMatch(
+    skipButton.slice(0, skipButton.indexOf("</Button>")),
+    /<X\b/,
+  );
+  assert.match(
+    read("src/components/line/WelcomeScreen.tsx"),
+    /<ChevronRight className="size-7"/,
+  );
+  const icons = read("src/components/ui/icons.tsx");
+  assert.match(icons, /<path d="m9 18 6-6-6-6" \/>/);
+  assert.match(icons, /<path d="m15 18-6-6 6-6" \/>/);
+});
+
+test("surfaces use flat fills while keyboard focus and invalid states stay visible", () => {
+  assert.match(indexCss, /border-color:\s*transparent !important/);
+  assert.match(indexCss, /box-shadow:\s*none !important/);
+  assert.match(
+    indexCss,
+    /:focus-visible\s*\{\s*outline: 2px solid var\(--ring\) !important/,
+  );
+  assert.match(
+    indexCss,
+    /\[aria-invalid="true"\]\):not\(:focus-visible\)\s*\{\s*outline: 2px solid var\(--destructive\)/,
+  );
+  assert.match(indexCss, /background-color:\s*var\(--fill-subtle\) !important/);
+});
+
+test("settings use an inset page surface and Liner-style grouped control surfaces", () => {
+  const settings = read("src/components/line/SettingsScreen.tsx");
+  assert.match(settings, /data-settings-dialog/);
+  assert.match(
+    settings,
+    /bg-card m-2[\s\S]{0,160}rounded-\[var\(--radius-item\)\]/,
+  );
+  assert.match(settings, /data-settings-section-body/);
+  assert.match(
+    settings,
+    /bg-fill-subtle[\s\S]{0,120}rounded-\[var\(--radius-item\)\]/,
+  );
+  assert.doesNotMatch(settings, /border-(?:b|t|l|r)\b/);
+  assert.equal(
+    (settings.match(/\{t\("settings\.subtitle"\)\}/g) ?? []).length,
+    1,
+  );
 });
 
 test("ServerActionPanel is the dock: one status, one progress, one button", () => {
@@ -303,8 +400,11 @@ test("the greeting draws itself and ends without waiting for the network", () =>
   assert.match(welcome, /const word = "Welcome"/);
   assert.match(welcome, /data-testid="welcome-continue"/);
   assert.match(welcome, /aria-label=\{t\("welcome\.continue"\)\}/);
-  assert.match(welcome, /size-12 rounded-full p-0/);
-  assert.match(welcome, /d="m9 5 7 7-7 7"/);
+  assert.match(welcome, /size-12 rounded-\[var\(--radius-pill\)\] p-0/);
+  assert.match(
+    welcome,
+    /<ChevronRight className="size-7" aria-hidden="true" \/>/,
+  );
   assert.match(welcome, /flex flex-col items-center gap-8/);
   assert.match(welcome, /DRAW_DURATION/);
   // A fixed-length prologue: the timer is not tied to a fetch or a session.
@@ -654,12 +754,14 @@ test("the split Play action keeps both halves on one tonal color", () => {
   assert.match(panel, /active \? "bg-fill-strong" : "bg-primary"/);
 });
 
-test("surfaces use flat tonal fills without outlines, rings or elevation shadows", () => {
+test("the application uses flat tonal fills without decorative elevation", () => {
   assert.match(indexCss, /border-color:\s*transparent !important/);
-  assert.match(indexCss, /outline-color:\s*transparent !important/);
   assert.match(indexCss, /box-shadow:\s*none !important/);
   assert.match(indexCss, /background-color:\s*var\(--fill-subtle\) !important/);
-  assert.match(indexCss, /filter:\s*brightness\(1\.18\)/);
+  assert.match(
+    indexCss,
+    /:focus-visible\s*\{\s*outline: 2px solid var\(--ring\) !important/,
+  );
   const button = read("src/components/ui/button.tsx");
   assert.match(button, /outline:\s*"bg-fill-subtle hover:bg-fill-hover/);
   assert.doesNotMatch(button, /outline:\s*"border-/);

@@ -1,5 +1,6 @@
 import { m, useReducedMotion } from "framer-motion";
 import { useEffect } from "react";
+import { ChevronRight } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/line/i18n";
 
@@ -131,22 +132,9 @@ export default function WelcomeScreen({
           title={t("welcome.continue")}
           data-testid="welcome-continue"
           onClick={onDone}
-          className="size-12 rounded-full p-0"
+          className="size-12 rounded-[var(--radius-pill)] p-0"
         >
-          <svg
-            viewBox="0 0 24 24"
-            className="size-6"
-            fill="none"
-            aria-hidden="true"
-          >
-            <path
-              d="m9 5 7 7-7 7"
-              stroke="currentColor"
-              strokeWidth="2.25"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <ChevronRight className="size-7" aria-hidden="true" />
           <span className="sr-only">{t("welcome.continue")}</span>
         </Button>
       </div>

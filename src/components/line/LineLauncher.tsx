@@ -80,7 +80,7 @@ const SettingsScreen = lazyScreen(
   <Dialog open>
     <DialogContent
       showCloseButton={false}
-      className="!bg-card h-[min(720px,calc(100dvh-32px))] w-[min(940px,calc(100vw-32px))] max-w-none border border-white/10 p-5 sm:max-w-none"
+      className="!bg-card h-[min(720px,calc(100dvh-32px))] w-[min(940px,calc(100vw-32px))] max-w-none p-5 sm:max-w-none"
     >
       <SkeletonSettings />
     </DialogContent>
@@ -1062,7 +1062,7 @@ export default function LineLauncher() {
                         ? "true"
                         : undefined
                     }
-                    className="border-border/50 relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto rounded-[var(--radius-item)] border p-4 sm:p-5 lg:p-6"
+                    className="bg-fill-subtle relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto rounded-[var(--radius-item)] p-4 sm:p-5 lg:p-6"
                   >
                     {/* A stretched column all the way down. Pages that pin a
                       control to the bottom edge (the server dock) need the

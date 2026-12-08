@@ -1,11 +1,53 @@
-// Shared Solar Icons facade. Import only the filled Bold glyphs used by the launcher
-// so the full icon catalogue never enters the production bundle.
+import { forwardRef, type ComponentProps } from "react";
+
+// Shared icon facade. Import only the filled Bold Solar glyphs used by the launcher
+// and keep navigation chevrons as plain strokes; the full catalogue stays out of the bundle.
 import type {
   Icon as LineIcon,
   IconProps as LineIconProps,
 } from "@solar-icons/react/lib/types";
 
 export type { LineIcon, LineIconProps };
+
+const ChevronLeft = forwardRef<SVGSVGElement, ComponentProps<"svg">>(
+  function ChevronLeft(props, ref) {
+    return (
+      <svg
+        ref={ref}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.25"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        {...props}
+      >
+        <path d="m15 18-6-6 6-6" />
+      </svg>
+    );
+  },
+);
+
+const ChevronRight = forwardRef<SVGSVGElement, ComponentProps<"svg">>(
+  function ChevronRight(props, ref) {
+    return (
+      <svg
+        ref={ref}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.25"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        {...props}
+      >
+        <path d="m9 18 6-6-6-6" />
+      </svg>
+    );
+  },
+);
+
+export { ChevronLeft, ChevronRight };
 
 export { DangerCircleIcon as AlertCircle } from "@solar-icons/react/bold/danger-circle";
 export { DangerTriangleIcon as AlertTriangle } from "@solar-icons/react/bold/danger-triangle";
@@ -21,8 +63,6 @@ export {
   AltArrowDownIcon as ChevronDown,
   AltArrowDownIcon as ChevronDownIcon,
 } from "@solar-icons/react/bold/alt-arrow-down";
-export { AltArrowLeftIcon as ChevronLeft } from "@solar-icons/react/bold/alt-arrow-left";
-export { AltArrowRightIcon as ChevronRight } from "@solar-icons/react/bold/alt-arrow-right";
 export {
   AltArrowUpIcon as ChevronUp,
   AltArrowUpIcon as ChevronUpIcon,

@@ -1,9 +1,4 @@
-import {
-  ArrowUpRight,
-  Check,
-  CloudDownload,
-  Server,
-} from "@/components/ui/icons";
+import { Check, CloudDownload, Server } from "@/components/ui/icons";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -83,18 +78,18 @@ export default function ServerCard({
           <div className="bg-fill relative flex size-full items-center justify-center overflow-hidden">
             <div
               aria-hidden="true"
-              className="border-white/10 absolute size-36 rotate-45 rounded-3xl border"
+              className="absolute size-36 rotate-45 rounded-[var(--radius-panel)] bg-white/[0.04]"
             />
             <div
               aria-hidden="true"
-              className="bg-white/5 absolute inset-y-0 right-0 w-1/3"
+              className="absolute inset-y-0 right-0 w-1/3 bg-white/5"
             />
           </div>
         )}
         <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/65 to-transparent" />
         <div
           data-line-icon
-          className="border-background/60 bg-fill-strong absolute bottom-3 left-3 flex size-12 items-center justify-center overflow-hidden rounded-[var(--radius-control)] border shadow-lg"
+          className="bg-fill-strong absolute bottom-3 left-3 flex size-12 items-center justify-center overflow-hidden rounded-[var(--radius-control)] shadow-lg"
         >
           {iconUrl && !imageFailed ? (
             <img
@@ -115,7 +110,7 @@ export default function ServerCard({
           )}
         </div>
         {state && (
-          <span className="absolute right-3 bottom-3 inline-flex max-w-[65%] items-center gap-1.5 truncate rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-sm">
+          <span className="absolute right-3 bottom-3 inline-flex max-w-[65%] items-center gap-1.5 truncate rounded-[var(--radius-pill)] bg-black/65 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-sm">
             {state.tone === "busy" ? (
               <CloudDownload className="size-3.5 shrink-0" aria-hidden="true" />
             ) : (
@@ -127,19 +122,15 @@ export default function ServerCard({
       </div>
 
       <div className="flex min-h-0 w-full flex-1 flex-col gap-2 p-4">
-        <div className="flex min-w-0 items-start justify-between gap-2">
+        <div className="flex min-w-0 items-start">
           <span className="text-foreground line-clamp-1 text-base font-semibold tracking-[-0.02em]">
             {name}
           </span>
-          <ArrowUpRight
-            className="text-muted-foreground mt-0.5 size-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-            aria-hidden="true"
-          />
         </div>
         <p className="text-muted-foreground line-clamp-3 min-h-[3.75rem] w-full text-xs leading-relaxed">
           {description}
         </p>
-        <div className="text-muted-foreground border-border/50 mt-auto flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 border-t pt-2.5 text-[10px] font-medium tabular-nums">
+        <div className="text-muted-foreground mt-auto flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 pt-2.5 text-[10px] font-medium tabular-nums">
           {minecraftVersion && (
             <span className="truncate">Minecraft {minecraftVersion}</span>
           )}

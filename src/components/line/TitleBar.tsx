@@ -177,7 +177,7 @@ export default function TitleBar({
                         aria-label={t("guidebook.replay")}
                         data-testid="guidebook-replay"
                         onClick={onReplayGuidebook}
-                        className="text-muted-foreground hover:text-foreground h-9 w-9 cursor-pointer rounded-lg"
+                        className="text-muted-foreground hover:text-foreground h-9 w-9 cursor-pointer rounded-[var(--radius-control)]"
                       >
                         <BookOpen className="h-4 w-4" aria-hidden="true" />
                       </Button>

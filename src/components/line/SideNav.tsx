@@ -71,9 +71,9 @@ export default function SideNav({
   const tooltip = (icon: SidebarIconName, label: string, hint: string) => (
     <div
       data-sidebar-tooltip
-      className="bg-card flex min-w-52 items-center gap-3 rounded-xl border border-white/10 p-3 shadow-xl"
+      className="bg-card flex min-w-52 items-center gap-3 rounded-[var(--radius-item)] p-3 shadow-xl"
     >
-      <span className="text-foreground flex size-9 shrink-0 items-center justify-center rounded-lg bg-white/[0.08]">
+      <span className="text-foreground flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-white/[0.08]">
         <SidebarIcon name={icon} className="size-[18px]" aria-hidden="true" />
       </span>
       <span className="min-w-0">
@@ -89,7 +89,7 @@ export default function SideNav({
 
   const iconSize = "size-[18px]";
   const compactButton =
-    "mx-auto h-9 w-11 justify-center rounded-[9px] p-0 text-xs";
+    "mx-auto h-9 w-11 justify-center rounded-[var(--radius-control)] p-0 text-xs";
   const tooltipContentClass = "!border-0 !bg-transparent !p-0 !shadow-none";
 
   return (

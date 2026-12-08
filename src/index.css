@@ -9,11 +9,11 @@
  * One palette, one set of surfaces, no variants. The tokens below keep the
  * names the components already use (`--background`, `--card`, `--border`,
  * `--primary`, …) and add the ones this design introduced (`--surface-panel`,
- * the `--fill-*` ladder, the radius scale). Nothing here is conditional: there
- * is no second look to switch to, so a rule is just a rule.
+ * the `--fill-*` ladder, and role-based radii). Nothing here is conditional:
+ * there is no second look to switch to, so a rule is just a rule.
  *
  * Tokens ported from tryliner (`src/app/globals.css`): the `--fill-*` ladder,
- * `--surface-panel`, `--radius-control|item|panel`, `--text-caption|body|…`,
+ * `--surface-panel`, the 4/8/12/20px radius roles, `--text-caption|body|…`,
  * easing `[0.22, 1, 0.36, 1]`. Adapted, not copied: tryliner redraws the page
  * from cover art (an album's colour is the screen); a launcher has no artwork to
  * sample and must stay legible over a long session, so the interface stays monochrome; semantic status colours are reserved for status.
@@ -21,7 +21,12 @@
 /* ─────────────────────────── theme palette ─────────────────────────── */
 
 :root {
-  --radius: 14px;
+  --radius-micro: 4px;
+  --radius-control: 8px;
+  --radius-item: 12px;
+  --radius-panel: 20px;
+  --radius-pill: 9999px;
+  --radius: var(--radius-control);
   /* Material 3-style dark tonal surfaces: near-black stays the canvas, while
    * successive charcoal layers provide hierarchy without bright borders. */
   --background: #000000;
@@ -98,10 +103,8 @@
   --line-update: #ffde9e;
   --line-error: #ff4d4d;
 
-  /* Shape scale: control → item → panel (tryliner's three steps). */
-  --radius-control: 12px;
-  --radius-item: 16px;
-  --radius-panel: 24px;
+  /* Semantic shape roles: micro → control → item → panel; pill is reserved
+   * for avatars, progress tracks, and fully rounded chips. */
 
   /* Motion: one curve for enter/exit, springs for things that land. */
   --ease-line: cubic-bezier(0.22, 1, 0.36, 1);
@@ -146,15 +149,18 @@
  * `inline` keeps them pointing at the live variables, so a branding preset that
  * rewrites a palette value restyles utilities already baked into the build. */
 @theme inline {
-  /* Radius scale: `rounded-lg` follows the design's 12px, the `2xl`–`4xl` steps
-   * are multiples of it so nested surfaces grow consistently. */
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  /* Legacy Tailwind size names resolve to the semantic roles, so old utility
+   * classes cannot reintroduce an untracked pixel value. */
+  --radius-micro: var(--radius-micro);
+  --radius-pill: var(--radius-pill);
+  --radius-xs: var(--radius-micro);
+  --radius-sm: var(--radius-micro);
+  --radius-md: var(--radius-control);
+  --radius-lg: var(--radius-control);
+  --radius-xl: var(--radius-item);
+  --radius-2xl: var(--radius-panel);
+  --radius-3xl: var(--radius-panel);
+  --radius-4xl: var(--radius-panel);
 
   /* Semantic colours. `inline` keeps them pointing at the live variables, so a
    * branding preset that rewrites a slot restyles utilities already compiled
@@ -322,28 +328,24 @@
 
   /* File picker: the button is `::file-selector-button`, restyle it into a
    * normal small Button (same fill, radius and text size as `size="sm"`), and
-   * make the surrounding track look like an input rather than a grey box. */
+   * give the surrounding track a subtle tonal fill instead of a native frame. */
   input[type="file"] {
-    border: 1px solid var(--input);
+    border: 0;
     border-radius: var(--radius-control);
-    background: transparent;
+    background: var(--fill-subtle);
     padding: 5px;
     color: var(--muted-foreground);
     font-size: 12px;
     line-height: 1;
-    transition:
-      border-color var(--dur-fast) var(--ease-line),
-      background-color var(--dur-fast) var(--ease-line);
+    transition: background-color var(--dur-fast) var(--ease-line);
   }
 
   input[type="file"]:hover {
-    border-color: color-mix(in oklch, var(--foreground) 26%, transparent);
-    background: var(--fill-subtle);
+    background: var(--fill);
   }
 
   input[type="file"]:focus-visible {
     outline: none;
-    border-color: var(--ring);
     box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 40%, transparent);
   }
 
@@ -357,7 +359,7 @@
     padding: 0 12px;
     height: 26px;
     border: 0;
-    border-radius: calc(var(--radius-control) - 2px);
+    border-radius: var(--radius-micro);
     background: var(--fill);
     color: var(--foreground);
     font: inherit;
@@ -419,16 +421,15 @@
     margin: 0 !important;
   }
 
-  /* Drop-downs that are genuinely native (`<select>`), as opposed to the Radix
-   * listbox the app usually uses: same height and border as an input, with the
-   * chevron drawn by us so Windows' bevelled arrow does not come along. */
+  /* Native `<select>` controls use the same flat tonal surface as the rest of
+   * the inputs; the chevron is drawn here to avoid Windows' bevelled arrow. */
   select:not([data-line-select]) {
     appearance: none;
     height: 36px;
     padding: 0 32px 0 12px;
-    border: 1px solid var(--input);
+    border: 0;
     border-radius: var(--radius-control);
-    background-color: transparent;
+    background-color: var(--fill-subtle);
     background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239a9da6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 10px center;
@@ -438,12 +439,11 @@
   }
 
   select:not([data-line-select]):hover {
-    border-color: color-mix(in oklch, var(--foreground) 26%, transparent);
+    background-color: var(--fill);
   }
 
   select:not([data-line-select]):focus-visible {
     outline: none;
-    border-color: var(--ring);
     box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 40%, transparent);
   }
 
@@ -707,6 +707,13 @@ input[id*="hidden-input"],
   box-sizing: border-box !important;
 }
 
+/* Settings owns a two-pane layout and places its content surface inside the
+ * dialog shell, so the generic dialog inset must not add a second layer of gap. */
+[data-slot="dialog-content"][data-settings-dialog] {
+  padding: 0 !important;
+  gap: 0 !important;
+}
+
 /* The design system: one palette, one set of surfaces.
  *
  * This was two files for a while — a legacy sheet with the previous look and an
@@ -792,13 +799,29 @@ main[data-server-detail-layout="true"] {
 }
 
 /* Flat-surface pass: component boundaries come from tonal fills, never strokes.
- * Keep border geometry where it affects layout, but remove every visible edge,
- * focus ring and elevation shadow. Keyboard focus is indicated with a subtle
- * surface lift instead of an outline. */
+ * Keep border geometry only where layout depends on it; hide decorative edges.
+ * Focus rings and validation feedback remain visible for keyboard and form users. */
 :where(*, *::before, *::after) {
   border-color: transparent !important;
-  outline-color: transparent !important;
   box-shadow: none !important;
+}
+
+:where(
+  button,
+  a,
+  input,
+  textarea,
+  select,
+  [role="button"],
+  [tabindex]:not([tabindex="-1"])
+):focus-visible {
+  outline: 2px solid var(--ring) !important;
+  outline-offset: 2px;
+}
+
+:where([aria-invalid="true"]):not(:focus-visible) {
+  outline: 2px solid var(--destructive) !important;
+  outline-offset: 2px;
 }
 
 :where(
@@ -811,20 +834,6 @@ main[data-server-detail-layout="true"] {
   [data-slot="input-group"]
 ) {
   background-color: var(--fill-subtle) !important;
-}
-
-:where(
-  button,
-  a,
-  input,
-  textarea,
-  select,
-  [role="button"],
-  [tabindex]:not([tabindex="-1"])
-):focus-visible {
-  outline: none !important;
-  box-shadow: none !important;
-  filter: brightness(1.18);
 }
 
 :where(input:disabled, textarea:disabled, select:disabled) {

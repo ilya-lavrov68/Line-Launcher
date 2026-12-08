@@ -124,10 +124,11 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    // Settings stay in one calm column; a hairline and generous rhythm separate
-    // groups without stacking another set of outlined cards inside the panel.
-    <section className="border-border/30 flex min-w-0 flex-col gap-3 border-b pb-6 last:border-b-0 last:pb-0">
-      <div className="flex items-start gap-3">
+    // Match Liner's settings rhythm: a quiet label sits above one tonal group,
+    // and related controls live together in its surface instead of being split
+    // by hairlines or floating in a large empty column.
+    <section data-settings-section className="flex min-w-0 flex-col gap-2">
+      <div className="flex items-start gap-3 px-1">
         <SectionIcon icon={Icon} />
         <div className="flex min-w-0 flex-col gap-0.5">
           <h3 className="text-foreground text-[15px] font-semibold">{title}</h3>
@@ -138,7 +139,12 @@ function Section({
           )}
         </div>
       </div>
-      {children}
+      <div
+        data-settings-section-body
+        className="bg-fill-subtle flex flex-col gap-3 rounded-[var(--radius-item)] p-3 sm:p-4"
+      >
+        {children}
+      </div>
     </section>
   );
 }
@@ -321,14 +327,15 @@ export default function SettingsScreen({
       <DialogContent
         showCloseButton={false}
         data-line-surface="raised"
+        data-settings-dialog
         overlayClassName="bg-black/70 supports-backdrop-filter:backdrop-blur-none"
-        className="!bg-card flex h-[min(720px,calc(100dvh-32px))] w-[min(940px,calc(100vw-32px))] max-w-none flex-row gap-0 overflow-hidden rounded-2xl border border-white/10 p-0 shadow-2xl sm:max-w-none"
+        className="!bg-background flex h-[min(720px,calc(100dvh-32px))] w-[min(940px,calc(100vw-32px))] max-w-none flex-row gap-0 overflow-hidden rounded-[var(--radius-panel)] p-0 shadow-none sm:max-w-none"
       >
         <section
           data-line-settings
           className="flex h-full min-h-0 w-full flex-col overflow-hidden sm:flex-row"
         >
-          <aside className="bg-card flex w-full shrink-0 flex-col border-b border-white/10 p-3 sm:w-[240px] sm:border-r sm:border-b-0 sm:p-4">
+          <aside className="flex w-full shrink-0 flex-col bg-transparent p-3 sm:w-[240px] sm:p-4">
             <div className="mb-5 flex flex-col gap-1 px-2">
               <DialogTitle className="text-foreground text-base font-semibold tracking-tight">
                 {t("settings.title")}
@@ -354,7 +361,7 @@ export default function SettingsScreen({
                     aria-selected={selected}
                     onClick={() => setActiveGroup(id)}
                     className={cn(
-                      "flex h-9 w-auto shrink-0 cursor-pointer items-center gap-2.5 rounded-lg border-0 px-2.5 text-left text-xs font-medium transition-colors sm:w-full",
+                      "flex h-9 w-auto shrink-0 cursor-pointer items-center gap-2.5 rounded-[var(--radius-control)] border-0 px-2.5 text-left text-xs font-medium transition-colors sm:w-full",
                       selected
                         ? "text-foreground bg-white/10"
                         : "text-muted-foreground hover:text-foreground bg-transparent hover:bg-white/[0.06]",
@@ -368,16 +375,11 @@ export default function SettingsScreen({
             </nav>
           </aside>
 
-          <div className="bg-card flex min-h-0 min-w-0 flex-1 flex-col border-t border-white/10 sm:border-t-0 sm:border-l">
-            <header className="flex shrink-0 items-start justify-between gap-4 px-5 pt-5 pb-4">
-              <div className="min-w-0">
-                <h2 className="text-foreground truncate text-base font-semibold tracking-tight">
-                  {activeGroupLabel}
-                </h2>
-                <p className="text-muted-foreground mt-1 text-xs leading-relaxed">
-                  {t("settings.subtitle")}
-                </p>
-              </div>
+          <div className="bg-card m-2 flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-[var(--radius-item)]">
+            <header className="flex shrink-0 items-center justify-between gap-4 px-5 pt-5 pb-3">
+              <h2 className="text-foreground truncate text-base font-semibold tracking-tight">
+                {activeGroupLabel}
+              </h2>
               <DialogClose
                 render={
                   <Button
@@ -410,7 +412,7 @@ export default function SettingsScreen({
               </p>
             )}
 
-            <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-5 pb-5">
+            <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-5 pb-5">
               <AnimatePresence mode="wait" initial={false}>
                 <m.div
                   key={activeGroup}
@@ -421,14 +423,14 @@ export default function SettingsScreen({
                     duration: reducedMotion ? 0 : 0.2,
                     ease: [0.22, 1, 0.36, 1],
                   }}
-                  className="flex flex-col gap-6"
+                  className="flex flex-col gap-4"
                 >
                   <div
                     data-settings-panel="performance"
                     hidden={activeGroup !== "performance"}
                     className={
                       activeGroup === "performance"
-                        ? "flex flex-col gap-6"
+                        ? "flex flex-col gap-4"
                         : "hidden"
                     }
                   >
@@ -570,7 +572,7 @@ export default function SettingsScreen({
                     hidden={activeGroup !== "appearance"}
                     className={
                       activeGroup === "appearance"
-                        ? "flex flex-col gap-6"
+                        ? "flex flex-col gap-4"
                         : "hidden"
                     }
                   >
@@ -621,7 +623,7 @@ export default function SettingsScreen({
                     data-settings-panel="java"
                     hidden={activeGroup !== "java"}
                     className={
-                      activeGroup === "java" ? "flex flex-col gap-6" : "hidden"
+                      activeGroup === "java" ? "flex flex-col gap-4" : "hidden"
                     }
                   >
                     <Section
@@ -710,7 +712,7 @@ export default function SettingsScreen({
                             active={t("settings.javaChecking")}
                           />
                         </Button>
-                        <div className="border-border/40 flex flex-col gap-2 border-t pt-3">
+                        <div className="bg-fill/60 flex flex-col gap-2 rounded-[var(--radius-control)] p-3">
                           <Label
                             htmlFor="java-path"
                             className="text-muted-foreground text-xs"
@@ -762,7 +764,7 @@ export default function SettingsScreen({
                     hidden={activeGroup !== "window"}
                     className={
                       activeGroup === "window"
-                        ? "flex flex-col gap-6"
+                        ? "flex flex-col gap-4"
                         : "hidden"
                     }
                   >
@@ -861,8 +863,8 @@ export default function SettingsScreen({
                                     });
                                   }}
                                   className={cn(
-                                    "border-input focus-visible:border-ring bg-transparent",
-                                    "focus-visible:ring-ring/50 h-9 w-28 rounded-lg border py-0 pr-8 pl-3",
+                                    "focus-visible:ring-ring/50 bg-fill-subtle",
+                                    "h-9 w-28 rounded-[var(--radius-control)] py-0 pr-8 pl-3",
                                     "font-mono text-xs outline-none focus-visible:ring-3",
                                   )}
                                 />
@@ -905,7 +907,7 @@ export default function SettingsScreen({
                                             [key]: parsed,
                                           });
                                       }}
-                                      className="text-muted-foreground hover:bg-fill-hover hover:text-foreground flex flex-1 items-center justify-center rounded-[4px] px-1 transition-colors disabled:opacity-40"
+                                      className="text-muted-foreground hover:bg-fill-hover hover:text-foreground flex flex-1 items-center justify-center rounded-[var(--radius-micro)] px-1 transition-colors disabled:opacity-40"
                                     >
                                       <Icon
                                         className="h-3 w-3"
@@ -940,7 +942,7 @@ export default function SettingsScreen({
                     hidden={activeGroup !== "storage"}
                     className={
                       activeGroup === "storage"
-                        ? "flex flex-col gap-6"
+                        ? "flex flex-col gap-4"
                         : "hidden"
                     }
                   >
@@ -987,7 +989,7 @@ export default function SettingsScreen({
                       hidden={activeGroup !== "privacy"}
                       className={
                         activeGroup === "privacy"
-                          ? "flex flex-col gap-6"
+                          ? "flex flex-col gap-4"
                           : "hidden"
                       }
                     >

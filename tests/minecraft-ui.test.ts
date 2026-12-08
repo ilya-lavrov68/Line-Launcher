@@ -130,11 +130,8 @@ test("the advanced-actions trigger is a separate animated segment beside Play", 
   assert.match(panel, /<ServerDockPrimary\s+joined=\{!running\}/);
   assert.match(panel, /<details[\s\S]*?<summary[\s\S]*?aria-haspopup="menu"/);
   assert.match(panel, /group-open:rotate-180/);
-  assert.match(
-    panel,
-    /rounded-s-none rounded-e-\[calc\(var\(--radius-item\)-1px\)\]/,
-  );
-  assert.match(panel, /bg-primary gap-0 rounded-\[var\(--radius-item\)\] p-px/);
+  assert.match(panel, /rounded-s-none rounded-e-\[var\(--radius-item\)\]/);
+  assert.match(panel, /bg-primary gap-0 rounded-\[var\(--radius-item\)\]/);
   assert.match(
     panel,
     /bg-primary text-primary-foreground hover:bg-primary\/85/,
@@ -143,7 +140,7 @@ test("the advanced-actions trigger is a separate animated segment beside Play", 
   assert.match(dock, /h-11 w-full/);
   assert.match(
     dock,
-    /joined &&\s+"rounded-s-\[calc\(var\(--radius-item\)-1px\)\] rounded-e-none border-0"/,
+    /joined &&\s+"rounded-s-\[var\(--radius-item\)\] rounded-e-none border-0"/,
   );
   assert.doesNotMatch(panel, /bg-border gap-px/);
   assert.doesNotMatch(

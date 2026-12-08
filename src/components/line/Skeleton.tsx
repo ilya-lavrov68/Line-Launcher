@@ -33,9 +33,9 @@ export function SkeletonBlock({
       aria-hidden="true"
       className={cn(
         "line-skeleton block",
-        rounded === "full" && "rounded-full",
-        rounded === "md" && "rounded-[8px]",
-        rounded === "sm" && "rounded-[5px]",
+        rounded === "full" && "rounded-[var(--radius-pill)]",
+        rounded === "md" && "rounded-[var(--radius-control)]",
+        rounded === "sm" && "rounded-[var(--radius-micro)]",
         className,
       )}
     />
@@ -132,27 +132,27 @@ export function SkeletonProfile() {
       role="status"
       aria-live="polite"
       aria-busy="true"
-      className="border-border/40 bg-fill-subtle overflow-hidden rounded-[var(--radius-panel)] border"
+      className="bg-fill-subtle overflow-hidden rounded-[var(--radius-panel)]"
     >
       <div className="skin-stage relative flex h-[420px] items-center justify-center">
-        <SkeletonBlock className="h-64 w-28 rounded-lg" />
+        <SkeletonBlock className="h-64 w-28 rounded-[var(--radius-control)]" />
         <SkeletonBlock className="absolute bottom-4 left-4 h-3 w-24" />
       </div>
-      <div className="border-border/40 flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3">
-        <div className="bg-fill-subtle grid grid-cols-3 gap-0.5 rounded-lg p-1">
+      <div className="bg-fill/50 flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+        <div className="bg-fill-subtle grid grid-cols-3 gap-0.5 rounded-[var(--radius-control)] p-1">
           {[0, 1, 2].map((item) => (
             <SkeletonBlock
               key={item}
-              className="h-8 w-20 rounded-[calc(var(--radius-item)-4px)]"
+              className="h-8 w-20 rounded-[var(--radius-control)]"
             />
           ))}
         </div>
         <SkeletonBlock className="h-3 w-40" />
       </div>
-      <div className="border-border/40 flex flex-col gap-4 border-t p-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+      <div className="bg-fill/50 flex flex-col gap-4 p-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-6 gap-y-3">
           <div className="flex items-center gap-2.5">
-            <SkeletonBlock className="size-4 rounded-full" />
+            <SkeletonBlock className="size-4 rounded-[var(--radius-pill)]" />
             <div className="flex flex-col gap-1.5">
               <SkeletonBlock className="h-3.5 w-24" />
               <SkeletonBlock className="h-2.5 w-32" />
@@ -164,9 +164,9 @@ export function SkeletonProfile() {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <SkeletonBlock className="h-7 w-24 rounded-lg" />
-          <SkeletonBlock className="size-7 rounded-lg" />
-          <SkeletonBlock className="h-7 w-20 rounded-lg" />
+          <SkeletonBlock className="h-7 w-24 rounded-[var(--radius-control)]" />
+          <SkeletonBlock className="size-7 rounded-[var(--radius-control)]" />
+          <SkeletonBlock className="h-7 w-20 rounded-[var(--radius-control)]" />
         </div>
       </div>
     </div>
@@ -195,7 +195,7 @@ export function SkeletonWardrobe() {
         {[0, 1, 2].map((row) => (
           <div
             key={row}
-            className="border-border/40 flex items-center gap-3 rounded-[var(--radius-control)] border p-2"
+            className="bg-fill/60 flex items-center gap-3 rounded-[var(--radius-control)] p-2"
           >
             <SkeletonBlock className="size-10 shrink-0" rounded="md" />
             <div className="flex flex-1 flex-col gap-1.5">
@@ -259,7 +259,7 @@ export function SkeletonHistoryRows({ rows = 3 }: { rows?: number }) {
       {Array.from({ length: rows }, (_, index) => (
         <div
           key={index}
-          className="border-border/40 flex items-center gap-3 rounded-[var(--radius-control)] border p-3"
+          className="bg-fill/60 flex items-center gap-3 rounded-[var(--radius-control)] p-3"
         >
           <div className="flex flex-1 flex-col gap-1.5">
             <SkeletonBlock className="h-3 w-24" />

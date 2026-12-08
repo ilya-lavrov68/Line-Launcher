@@ -54,7 +54,7 @@ function HomeServerLink({
             onError={() => setBannerFailed(true)}
           />
         ) : null}
-        <div className="from-white/5 absolute inset-0 grid place-items-center bg-gradient-to-br to-transparent">
+        <div className="absolute inset-0 grid place-items-center bg-gradient-to-br from-white/5 to-transparent">
           {iconUrl && !logoFailed ? (
             <img
               src={iconUrl}
@@ -77,7 +77,7 @@ function HomeServerLink({
           {reasons.map((reason) => (
             <span
               key={reason}
-              className="text-muted-foreground bg-fill rounded-full px-2 py-0.5 text-[10px] leading-4 font-semibold"
+              className="text-muted-foreground bg-fill rounded-[var(--radius-pill)] px-2 py-0.5 text-[10px] leading-4 font-semibold"
             >
               {reason}
             </span>
@@ -96,10 +96,6 @@ function HomeServerLink({
           {server.version && <span>v{server.version}</span>}
         </span>
       </span>
-      <ArrowUpRight
-        className="text-muted-foreground size-4 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-        aria-hidden="true"
-      />
     </Button>
   );
 }
@@ -177,7 +173,10 @@ export default function HomeScreen({
               onError={() => setProviderLogoFailed(true)}
             />
           ) : (
-            <Server className="text-muted-foreground size-6" aria-hidden="true" />
+            <Server
+              className="text-muted-foreground size-6"
+              aria-hidden="true"
+            />
           )}
         </div>
         <div className="min-w-0">
@@ -193,7 +192,7 @@ export default function HomeScreen({
       {localizedAnnouncement && (
         <section
           aria-labelledby="home-announcement-title"
-          className="border-border/50 bg-fill-subtle flex flex-col gap-3 rounded-[var(--radius-item)] border p-4 sm:p-5"
+          className="bg-fill-subtle flex flex-col gap-3 rounded-[var(--radius-item)] p-4 sm:p-5"
         >
           <div>
             <p className="text-muted-foreground mb-1 text-[11px] font-semibold tracking-[0.06em] uppercase">
@@ -222,7 +221,7 @@ export default function HomeScreen({
                 href={localizedAnnouncement.action_url}
                 target="_blank"
                 rel="noreferrer"
-                className="text-foreground focus-visible:outline-ring inline-flex min-h-10 w-fit items-center gap-2 rounded-full px-3 text-sm font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="text-foreground focus-visible:outline-ring inline-flex min-h-10 w-fit items-center gap-2 rounded-[var(--radius-pill)] px-3 text-sm font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 {localizedAnnouncement.action_label}
                 <ArrowUpRight className="size-4" aria-hidden="true" />
@@ -234,7 +233,7 @@ export default function HomeScreen({
       {recentServerUnavailable && (
         <p
           role="status"
-          className="border-border/50 bg-fill-subtle text-muted-foreground rounded-[var(--radius-control)] border p-3 text-sm leading-relaxed"
+          className="bg-fill-subtle text-muted-foreground rounded-[var(--radius-control)] p-3 text-sm leading-relaxed"
         >
           {t("home.staleSelection")}
         </p>
@@ -242,14 +241,14 @@ export default function HomeScreen({
       {configuredFeaturedId && !featuredServer && (
         <p
           role="status"
-          className="border-border/50 bg-fill-subtle text-muted-foreground rounded-[var(--radius-control)] border p-3 text-sm leading-relaxed"
+          className="bg-fill-subtle text-muted-foreground rounded-[var(--radius-control)] p-3 text-sm leading-relaxed"
         >
           {t("home.featuredUnavailable")}
         </p>
       )}
 
       {servers.length === 0 ? (
-        <section className="border-border/50 bg-fill-subtle flex flex-col items-start gap-2 rounded-[var(--radius-item)] border p-5 sm:p-6">
+        <section className="bg-fill-subtle flex flex-col items-start gap-2 rounded-[var(--radius-item)] p-5 sm:p-6">
           <h2 className="text-foreground text-lg font-semibold">
             {t("home.noServersTitle")}
           </h2>
@@ -280,13 +279,13 @@ export default function HomeScreen({
               ))}
             </div>
           ) : (
-            <div className="border-border/50 bg-fill-subtle flex flex-col items-start gap-3 rounded-[var(--radius-item)] border p-5 sm:p-6">
+            <div className="bg-fill-subtle flex flex-col items-start gap-3 rounded-[var(--radius-item)] p-5 sm:p-6">
               <p className="text-muted-foreground text-sm leading-relaxed">
                 {t("home.noRecent")}
               </p>
               <Button
                 onClick={onBrowseServers}
-                className="min-h-10 rounded-full px-4"
+                className="min-h-10 rounded-[var(--radius-pill)] px-4"
               >
                 {t("home.browse")}
               </Button>
@@ -300,7 +299,7 @@ export default function HomeScreen({
           <Button
             variant="outline"
             onClick={onBrowseServers}
-            className="min-h-10 rounded-full px-4"
+            className="min-h-10 rounded-[var(--radius-pill)] px-4"
           >
             {t("home.browse")}
           </Button>

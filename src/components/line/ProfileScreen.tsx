@@ -1,7 +1,6 @@
 import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog";
 import {
   ChevronDown,
-  ChevronLeft,
   MoreHorizontal,
   RefreshCw,
   Shirt,
@@ -173,7 +172,7 @@ export default function ProfileScreen({
         </p>
       )}
 
-      <div className="border-border/40 bg-fill-subtle overflow-hidden rounded-[var(--radius-panel)] border">
+      <div className="bg-fill-subtle overflow-hidden rounded-[var(--radius-panel)]">
         <div className="relative">
           <SkinViewer3D
             src={skin?.textureUrl}
@@ -194,15 +193,15 @@ export default function ProfileScreen({
           </div>
         </div>
 
-        <div className="border-border/40 flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3">
+        <div className="bg-fill/50 flex flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div
-            className="bg-fill-subtle relative grid grid-cols-3 gap-0.5 rounded-lg p-1"
+            className="bg-fill-subtle relative grid grid-cols-3 gap-0.5 rounded-[var(--radius-control)] p-1"
             role="group"
             aria-label={t("profile.viewer.controls")}
           >
             <span
               aria-hidden="true"
-              className="bg-fill-strong pointer-events-none absolute top-1 bottom-1 left-1 w-[calc((100%-0.75rem)/3)] rounded-[calc(var(--radius-item)-4px)] transition-transform duration-300 ease-[var(--ease-line)] motion-reduce:transition-none"
+              className="bg-fill-strong pointer-events-none absolute top-1 bottom-1 left-1 w-[calc((100%-0.75rem)/3)] rounded-[var(--radius-control)] transition-transform duration-300 ease-[var(--ease-line)] motion-reduce:transition-none"
               style={{
                 transform: `translateX(calc(${["walk", "wave", "manual"].indexOf(viewerPose)} * (100% + 0.125rem)))`,
               }}
@@ -213,7 +212,7 @@ export default function ProfileScreen({
                 type="button"
                 aria-pressed={viewerPose === pose}
                 onClick={() => setViewerPose(pose)}
-                className={`relative z-10 min-h-8 cursor-pointer rounded-[calc(var(--radius-item)-4px)] px-2.5 text-[11px] font-medium transition-colors ${viewerPose === pose ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                className={`relative z-10 min-h-8 cursor-pointer rounded-[var(--radius-control)] px-2.5 text-[11px] font-medium transition-colors ${viewerPose === pose ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}
               >
                 {t(`profile.viewer.${pose}`)}
               </button>
@@ -228,7 +227,7 @@ export default function ProfileScreen({
           </p>
         </div>
 
-        <div className="border-border/40 flex flex-col gap-4 border-t p-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="bg-fill/50 flex flex-col gap-4 p-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-6 gap-y-3">
             <div className="flex min-w-0 items-center gap-2.5">
               <UserRound
@@ -314,7 +313,6 @@ export default function ProfileScreen({
                   }}
                   className="text-muted-foreground hover:text-foreground w-full justify-start text-xs"
                 >
-                  <ChevronLeft className="size-4" aria-hidden="true" />
                   {t("profile.logout")}
                 </Button>
               </PopoverContent>
@@ -323,7 +321,7 @@ export default function ProfileScreen({
         </div>
       </div>
 
-      <details className="group border-border/50 bg-fill-subtle rounded-[var(--radius-item)] border">
+      <details className="group bg-fill-subtle rounded-[var(--radius-item)]">
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
           <span className="text-foreground text-sm font-semibold">
             {t("profile.statistics")}
@@ -333,7 +331,7 @@ export default function ProfileScreen({
             className="text-muted-foreground size-4 shrink-0 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none"
           />
         </summary>
-        <div className="border-border/40 flex flex-col gap-4 border-t p-4">
+        <div className="bg-fill/50 flex flex-col gap-4 p-4">
           <div className="flex flex-col gap-2 sm:max-w-sm">
             <label
               className="text-muted-foreground text-xs"
@@ -370,14 +368,14 @@ export default function ProfileScreen({
             {["blocks", "mobs", "players", "deaths"].map((metric) => (
               <div
                 key={metric}
-                className="border-border/40 text-muted-foreground rounded-[var(--radius-control)] border px-3 py-2 text-xs"
+                className="bg-fill/60 text-muted-foreground rounded-[var(--radius-control)] px-3 py-2 text-xs"
               >
                 {t(`profile.statistics.${metric}`)}
               </div>
             ))}
           </div>
           <p
-            className="text-muted-foreground border-border/40 rounded-[var(--radius-control)] border p-3 text-xs leading-relaxed"
+            className="bg-fill/60 text-muted-foreground rounded-[var(--radius-control)] p-3 text-xs leading-relaxed"
             role="status"
           >
             {t("profile.statistics.empty")}
@@ -386,7 +384,7 @@ export default function ProfileScreen({
             {["minecraft", "mods"].map((group) => (
               <section
                 key={group}
-                className="border-border/40 flex flex-col gap-2 rounded-[var(--radius-control)] border p-3"
+                className="bg-fill/60 flex flex-col gap-2 rounded-[var(--radius-control)] p-3"
               >
                 <h4 className="text-foreground text-xs font-semibold">
                   {t(`profile.advancements.${group}`)}
@@ -404,12 +402,12 @@ export default function ProfileScreen({
           <AlertDialogPrimitive.Backdrop className="data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 fixed inset-0 z-50 bg-black/35 supports-backdrop-filter:backdrop-blur-xs" />
           <AlertDialogPrimitive.Popup
             data-line-surface="raised"
-            className="text-popover-foreground ring-foreground/10 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100vh-2rem)] w-full max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-5 overflow-hidden rounded-xl p-5 text-sm ring-1 duration-150 outline-none sm:max-w-sm"
+            className="text-popover-foreground data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100vh-2rem)] w-full max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-5 overflow-hidden rounded-[var(--radius-item)] p-5 text-sm duration-150 outline-none sm:max-w-sm"
           >
             <AlertDialogPrimitive.Title className="font-heading text-base leading-snug font-semibold">
               {t("profile.logoutConfirmTitle")}
             </AlertDialogPrimitive.Title>
-            <div className="border-border/50 flex flex-col-reverse gap-2 border-t pt-4 sm:flex-row sm:justify-end">
+            <div className="flex flex-col-reverse gap-2 pt-4 sm:flex-row sm:justify-end">
               <AlertDialogPrimitive.Close
                 render={<Button variant="outline" disabled={disabled} />}
               >

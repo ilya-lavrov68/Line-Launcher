@@ -401,7 +401,7 @@ export default function MinecraftPanel({
       <div
         className={cn(
           "flex items-stretch",
-          !running && "bg-primary gap-0 rounded-[var(--radius-item)] p-px",
+          !running && "bg-primary gap-0 rounded-[var(--radius-item)]",
         )}
       >
         <ServerDockPrimary
@@ -434,7 +434,7 @@ export default function MinecraftPanel({
               aria-haspopup="menu"
               title={t("detail.moreActions")}
               className={cn(
-                "bg-primary text-primary-foreground hover:bg-primary/85 flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-s-none rounded-e-[calc(var(--radius-item)-1px)] transition-colors",
+                "bg-primary text-primary-foreground hover:bg-primary/85 flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-s-none rounded-e-[var(--radius-item)] transition-colors",
                 "focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
                 locked && "pointer-events-none opacity-50",
               )}
@@ -446,7 +446,7 @@ export default function MinecraftPanel({
             </summary>
             <div
               role="menu"
-              className="bg-popover text-popover-foreground border-border absolute end-0 top-[calc(100%+8px)] z-30 flex min-w-52 flex-col gap-1 rounded-[var(--radius-item)] border p-1.5 shadow-lg"
+              className="bg-popover text-popover-foreground absolute end-0 top-[calc(100%+8px)] z-30 flex min-w-52 flex-col gap-1 rounded-[var(--radius-item)] p-1.5 shadow-lg"
             >
               <button
                 role="menuitem"
@@ -458,7 +458,7 @@ export default function MinecraftPanel({
                     ?.removeAttribute("open");
                   void checkBuild();
                 }}
-                className="hover:bg-fill-hover focus-visible:bg-fill-hover flex min-h-9 items-center rounded-[calc(var(--radius-item)-7px)] px-3 text-start text-xs disabled:opacity-50"
+                className="hover:bg-fill-hover focus-visible:bg-fill-hover flex min-h-9 items-center rounded-[var(--radius-micro)] px-3 text-start text-xs disabled:opacity-50"
               >
                 {t("detail.checkBuild")}
               </button>
@@ -472,7 +472,7 @@ export default function MinecraftPanel({
                     ?.removeAttribute("open");
                   void prepare();
                 }}
-                className="hover:bg-fill-hover focus-visible:bg-fill-hover flex min-h-9 items-center rounded-[calc(var(--radius-item)-7px)] px-3 text-start text-xs disabled:opacity-50"
+                className="hover:bg-fill-hover focus-visible:bg-fill-hover flex min-h-9 items-center rounded-[var(--radius-micro)] px-3 text-start text-xs disabled:opacity-50"
               >
                 {t("detail.prepareAhead")}
               </button>
@@ -487,7 +487,7 @@ export default function MinecraftPanel({
                       ?.removeAttribute("open");
                     void play(true);
                   }}
-                  className="hover:bg-fill-hover focus-visible:bg-fill-hover flex min-h-9 items-center rounded-[calc(var(--radius-item)-7px)] px-3 text-start text-xs disabled:opacity-50"
+                  className="hover:bg-fill-hover focus-visible:bg-fill-hover flex min-h-9 items-center rounded-[var(--radius-micro)] px-3 text-start text-xs disabled:opacity-50"
                 >
                   {t("detail.offlineLaunch")}
                 </button>

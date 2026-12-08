@@ -42,7 +42,7 @@ function TooltipContent({
           data-slot="tooltip-content"
           data-line-surface="raised"
           className={cn(
-            "border-border/80 text-popover-foreground z-50 w-fit max-w-64 origin-(--transform-origin) rounded-lg border px-2.5 py-1.5 text-xs leading-relaxed",
+            "bg-popover text-popover-foreground z-50 w-fit max-w-64 origin-(--transform-origin) rounded-[var(--radius-control)] px-2.5 py-1.5 text-xs leading-relaxed",
             className,
           )}
           {...props}

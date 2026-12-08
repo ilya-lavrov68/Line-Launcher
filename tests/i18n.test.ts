@@ -159,7 +159,7 @@ test("settings are grouped into left-side categories", () => {
   );
   assert.match(
     settings,
-    /w-full shrink-0 flex-col border-b[^\"]*sm:w-\[240px\] sm:border-r/,
+    /w-full shrink-0 flex-col bg-transparent[^\"]*sm:w-\[240px\]/,
   );
   assert.match(settings, /sm:flex-row/);
   assert.match(settings, /overflow-x-auto sm:flex-1 sm:flex-col/);
@@ -182,9 +182,9 @@ test("settings use balanced spacing and a flat active category marker", () => {
   assert.match(settings, /flex h-\[min\(720px,calc\(100dvh-32px\)\)\]/);
   assert.match(
     settings,
-    /bg-card flex min-h-0 min-w-0 flex-1 flex-col border-t border-white\/10 sm:border-t-0 sm:border-l/,
+    /bg-card m-2 flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-\[var\(--radius-item\)\]/,
   );
-  assert.match(settings, /flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto/);
+  assert.match(settings, /flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto/);
   const categoryNav = settings.match(
     /<nav[\s\S]*?data-settings-categories[\s\S]*?<\/nav>/,
   )?.[0];
@@ -201,7 +201,7 @@ test("settings use balanced spacing and a flat active category marker", () => {
   );
   assert.match(
     launcher,
-    /rounded-\[var\(--radius-item\)\] border p-4 sm:p-5 lg:p-6/,
+    /bg-fill-subtle relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto rounded-\[var\(--radius-item\)\] p-4 sm:p-5 lg:p-6/,
   );
 });
 

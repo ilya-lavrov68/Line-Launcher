@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  ArrowUpRight,
   Check,
   RefreshCw,
   Search,
@@ -59,7 +58,7 @@ function ServerListRow({
       data-line-server-row
       className="bg-fill-subtle hover:bg-fill flex min-h-[4.5rem] w-full items-center gap-3 rounded-[var(--radius-control)] p-2.5 text-left whitespace-normal"
     >
-      <span className="bg-background grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg">
+      <span className="bg-background grid size-10 shrink-0 place-items-center overflow-hidden rounded-[var(--radius-control)]">
         {iconUrl && !failed ? (
           <img
             src={iconUrl}
@@ -93,10 +92,6 @@ function ServerListRow({
           {statusLabel ?? t("servers.installed")}
         </span>
       ) : null}
-      <ArrowUpRight
-        className="text-muted-foreground size-3.5 shrink-0"
-        aria-hidden="true"
-      />
     </Button>
   );
 }
@@ -160,7 +155,7 @@ export default function ServerList({
             size="sm"
             onClick={onRefresh}
             disabled={refreshing || actionsDisabled}
-            className="flex h-9 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-xs"
+            className="flex h-9 cursor-pointer items-center gap-1.5 rounded-[var(--radius-control)] px-3 text-xs"
           >
             <RefreshCw
               className={refreshing ? "size-4 animate-spin" : "size-4"}
@@ -187,13 +182,13 @@ export default function ServerList({
             placeholder={t("catalog.search")}
             value={searchTerm}
             onChange={(event) => setSearchTerm(event.target.value)}
-            className="h-9 rounded-lg pl-9"
+            className="h-9 rounded-[var(--radius-control)] pl-9"
           />
         </div>
         <div
           role="group"
           aria-label={t("catalog.filter")}
-          className="border-border/50 bg-fill-subtle flex items-center gap-0.5 rounded-lg border p-0.5"
+          className="bg-fill-subtle flex items-center gap-0.5 rounded-[var(--radius-control)] p-0.5"
         >
           {(
             [
@@ -208,7 +203,7 @@ export default function ServerList({
               aria-pressed={catalogFilter === filter}
               onClick={() => setCatalogFilter(filter)}
               className={cn(
-                "h-8 cursor-pointer rounded-lg px-2.5 text-[11px] font-medium transition-colors",
+                "h-8 cursor-pointer rounded-[var(--radius-control)] px-2.5 text-[11px] font-medium transition-colors",
                 catalogFilter === filter
                   ? "bg-fill-strong text-foreground"
                   : "text-muted-foreground hover:text-foreground",
@@ -229,7 +224,7 @@ export default function ServerList({
       {stale && (
         <p
           role="status"
-          className="flex items-start gap-2 rounded-[var(--radius-control)] bg-line-update/10 p-3 text-xs leading-relaxed text-line-update"
+          className="bg-line-update/10 text-line-update flex items-start gap-2 rounded-[var(--radius-control)] p-3 text-xs leading-relaxed"
         >
           <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <span>{t("servers.staleBody")}</span>

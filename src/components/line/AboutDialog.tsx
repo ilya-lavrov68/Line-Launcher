@@ -109,7 +109,7 @@ export default function AboutDialog({
           </div>
           <Attribution
             placement="about"
-            className="border-border/40 w-full items-center! border-t pt-3"
+            className="bg-fill-subtle w-full items-center! pt-3"
           />
           <p className="text-muted-foreground text-[10px]">
             <a

@@ -95,7 +95,8 @@ test("the icon and its label keep one 8px gap in every state", () => {
     "no side margins/padding faking a second gap",
   );
 
-  for (const icon of ["RefreshCw", "LogIn", "UserPlus"]) {
+  assert.doesNotMatch(live, /<LogIn\b/);
+  for (const icon of ["RefreshCw", "ChevronRight", "UserPlus"]) {
     const at = live.indexOf(`<${icon}`);
     assert.ok(at > -1, `${icon} is in the live group`);
     assert.match(
@@ -107,7 +108,7 @@ test("the icon and its label keep one 8px gap in every state", () => {
 
   // The label wrapper must follow the icon and must not carry a spacer.
   const labelAt = live.indexOf("relative grid place-items-center");
-  assert.ok(labelAt > live.indexOf("<LogIn"), "label follows the icon");
+  assert.ok(labelAt > live.indexOf("<ChevronRight"), "label follows the icon");
   assert.doesNotMatch(
     live.slice(labelAt),
     /invisible col-start-1 row-start-1 whitespace-nowrap/,

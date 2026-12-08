@@ -92,10 +92,8 @@ function App() {
         <div className="flex min-h-screen gap-2 p-3">
           <SideNav
             section="servers"
-            collapsed
             navigationDisabled={busy}
             onNavigate={() => {}}
-            onToggleCollapsed={() => {}}
             onAbout={() => {}}
           />
           <main className="flex min-h-0 flex-1 flex-col overflow-y-auto p-6">

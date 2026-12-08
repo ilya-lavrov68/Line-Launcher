@@ -95,11 +95,6 @@ pub struct LauncherSettings {
     pub heap_mb: Option<u32>,
     /// Must match a runtime the launcher discovers; revalidated before launch.
     pub java_path: Option<String>,
-    /// Persisted so the navigation stays the way the player left it.
-    ///
-    /// Defaults to collapsed: the new design is a 60px icon rail, and a first
-    /// run that opens a 208px labelled sidebar immediately contradicts it.
-    pub sidebar_collapsed: bool,
     pub after_launch: AfterLaunch,
     /// Interface language (`ru`, `en`, `de`, `fr`). A plain string because the
     /// catalogue of languages lives in TypeScript, and
@@ -143,7 +138,6 @@ impl Default for LauncherSettings {
         Self {
             heap_mb: None,
             java_path: None,
-            sidebar_collapsed: true,
             after_launch: AfterLaunch::Keep,
             language: None,
             server_layout: None,
@@ -325,14 +319,17 @@ mod tests {
 
     #[test]
     fn legacy_catalog_view_settings_are_ignored_and_removed_on_save() {
-        // Older releases persisted `catalogView` as "grid" or "harmony".
-        // Serde's default unknown-field behavior keeps those settings loadable;
-        // the unified catalogue writes the retired preference out on next save.
-        let settings: LauncherSettings =
-            serde_json::from_str(r#"{"catalogView":"harmony","sidebarCollapsed":true}"#).unwrap();
+        // Older releases persisted catalogue and sidebar view preferences.
+        // Serde ignores unknown fields, so old profiles load without migration
+        // while saves naturally drop these retired UI-only settings.
+        let settings: LauncherSettings = serde_json::from_str(
+            r#"{"catalogView":"harmony","sidebarCollapsed":true}"#,
+        )
+        .unwrap();
         assert!(settings.validate(16 * 1024 * 1024 * 1024).is_ok());
         let serialized = serde_json::to_string(&settings).unwrap();
         assert!(!serialized.contains("catalogView"));
+        assert!(!serialized.contains("sidebarCollapsed"));
     }
 
     #[test]

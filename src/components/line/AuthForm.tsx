@@ -1,5 +1,11 @@
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
-import { Eye, EyeOff, LogIn, RefreshCw, UserPlus } from "@/components/ui/icons";
+import {
+  ChevronRight,
+  Eye,
+  EyeOff,
+  RefreshCw,
+  UserPlus,
+} from "@/components/ui/icons";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import FieldMessage from "./FieldMessage";
@@ -385,7 +391,7 @@ export default function AuthForm({
               {loading ? (
                 <RefreshCw className="h-5 w-5 shrink-0 animate-spin" />
               ) : mode === "login" ? (
-                <LogIn className="h-5 w-5 shrink-0" />
+                <ChevronRight className="h-5 w-5 shrink-0" />
               ) : (
                 <UserPlus className="h-5 w-5 shrink-0" />
               )}

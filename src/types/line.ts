@@ -278,7 +278,6 @@ export interface LauncherSettings {
   /** null = size the heap from physical memory automatically. */
   heapMb: number | null;
   javaPath: string | null;
-  sidebarCollapsed: boolean;
   afterLaunch: AfterLaunch;
   /**
    * Interface language code (`ru`, `en`, `de`, `fr`). Unknown or absent means

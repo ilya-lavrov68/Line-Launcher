@@ -210,7 +210,10 @@ export default function ServerActionPanel({
         className={cn(
           "flex items-stretch",
           onCheckBuild || onPrepareAhead || onOfflineLaunch
-            ? "bg-border gap-0 rounded-[var(--radius-item)] p-px"
+            ? cn(
+                "gap-0 rounded-[var(--radius-item)] p-px",
+                active ? "bg-fill-strong" : "bg-primary",
+              )
             : "gap-1.5",
         )}
       >
@@ -246,7 +249,10 @@ export default function ServerActionPanel({
               aria-haspopup="menu"
               title={t("detail.moreActions")}
               className={cn(
-                "bg-fill-strong text-foreground hover:bg-fill-hover flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-s-none rounded-e-[calc(var(--radius-item)-1px)] transition-colors",
+                "flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-s-none rounded-e-[calc(var(--radius-item)-1px)] transition-colors",
+                active
+                  ? "bg-fill-strong text-foreground hover:bg-fill-strong/80"
+                  : "bg-primary text-primary-foreground hover:bg-primary/85",
                 "focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
                 (disabled || installing || active) &&
                   "pointer-events-none opacity-50",

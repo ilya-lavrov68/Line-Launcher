@@ -134,7 +134,11 @@ test("the advanced-actions trigger is a separate animated segment beside Play", 
     panel,
     /rounded-s-none rounded-e-\[calc\(var\(--radius-item\)-1px\)\]/,
   );
-  assert.match(panel, /bg-border gap-0 rounded-\[var\(--radius-item\)\] p-px/);
+  assert.match(panel, /bg-primary gap-0 rounded-\[var\(--radius-item\)\] p-px/);
+  assert.match(
+    panel,
+    /bg-primary text-primary-foreground hover:bg-primary\/85/,
+  );
   assert.match(panel, /flex h-11 w-11/);
   assert.match(dock, /h-11 w-full/);
   assert.match(

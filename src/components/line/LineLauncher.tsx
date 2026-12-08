@@ -80,7 +80,7 @@ const SettingsScreen = lazyScreen(
   <Dialog open>
     <DialogContent
       showCloseButton={false}
-      className="h-[min(720px,calc(100dvh-32px))] w-[min(940px,calc(100vw-32px))] max-w-none border border-white/10 !bg-black p-5 sm:max-w-none"
+      className="!bg-card h-[min(720px,calc(100dvh-32px))] w-[min(940px,calc(100vw-32px))] max-w-none border border-white/10 p-5 sm:max-w-none"
     >
       <SkeletonSettings />
     </DialogContent>
@@ -193,15 +193,6 @@ export default function LineLauncher() {
     gameStatus?.phase === "starting" || gameStatus?.phase === "running";
   const actionsBusy =
     installing || authLoading || launching || gameActive || minecraftBusy;
-
-  /**
-   * The rail's width is a number two components need — the rail itself and the
-   * brand lockup above it — so it is computed once, here. Deriving it in both
-   * places is how the two got out of step before: the lockup kept a fixed
-   * indent while the rail animated, so the logo slid across the rail's edge
-   * during the toggle and the name appeared somewhere it had not been.
-   */
-  const railCollapsed = settings?.settings.sidebarCollapsed ?? true;
 
   const loadConfig = useCallback(async (url: string, force = false) => {
     const generation = ++requestGeneration.current;
@@ -869,21 +860,6 @@ export default function LineLauncher() {
     setError(undefined);
   }
 
-  async function toggleSidebar() {
-    if (!settings) return;
-    const next = {
-      ...settings.settings,
-      sidebarCollapsed: !settings.settings.sidebarCollapsed,
-    };
-    // Optimistic: collapsing must feel instant. A failed write reverts it.
-    setSettings({ ...settings, settings: next });
-    try {
-      setSettings(await lineApi.saveSettings(next));
-    } catch {
-      setSettings(settings);
-    }
-  }
-
   /**
    * Signing in is a page, not a panel.
    *
@@ -1069,10 +1045,8 @@ export default function LineLauncher() {
               <div className="flex min-h-0 w-full flex-1 gap-1.5 overflow-hidden">
                 <SideNav
                   section={section}
-                  collapsed={railCollapsed}
                   navigationDisabled={!session || !settings}
                   onNavigate={navigate}
-                  onToggleCollapsed={() => void toggleSidebar()}
                   onAbout={() => setAboutOpen(true)}
                   settingsOpen={settingsOpen}
                 />

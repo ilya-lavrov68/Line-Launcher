@@ -790,3 +790,43 @@ main[data-server-detail-layout="true"] {
     overscroll-behavior: contain;
   }
 }
+
+/* Flat-surface pass: component boundaries come from tonal fills, never strokes.
+ * Keep border geometry where it affects layout, but remove every visible edge,
+ * focus ring and elevation shadow. Keyboard focus is indicated with a subtle
+ * surface lift instead of an outline. */
+:where(*, *::before, *::after) {
+  border-color: transparent !important;
+  outline-color: transparent !important;
+  box-shadow: none !important;
+}
+
+:where(
+  input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not(
+      [type="range"]
+    ),
+  textarea,
+  select,
+  [data-slot="select-trigger"],
+  [data-slot="input-group"]
+) {
+  background-color: var(--fill-subtle) !important;
+}
+
+:where(
+  button,
+  a,
+  input,
+  textarea,
+  select,
+  [role="button"],
+  [tabindex]:not([tabindex="-1"])
+):focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  filter: brightness(1.18);
+}
+
+:where(input:disabled, textarea:disabled, select:disabled) {
+  background-color: var(--fill) !important;
+}

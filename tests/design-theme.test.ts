@@ -202,6 +202,35 @@ test("settings use an inset page surface and Liner-style grouped control surface
   );
 });
 
+test("single-select settings sections do not add a second card surface", () => {
+  const settings = read("src/components/line/SettingsScreen.tsx");
+  assert.match(settings, /surface === "grouped" &&[\s\S]*?bg-fill-subtle/);
+
+  for (const title of [
+    'title={t("settings.downloadLimit")}',
+    'title={t("settings.lang")}',
+  ]) {
+    const start = settings.indexOf(title);
+    assert.ok(start >= 0, `${title} section exists`);
+    const section = settings.slice(
+      start,
+      settings.indexOf("</Section>", start),
+    );
+    assert.match(section, /surface="none"/);
+    assert.match(section, /<Select[\s\S]*?<\/Select>/);
+    assert.doesNotMatch(
+      section,
+      /bg-fill-subtle|rounded-\[var\(--radius-item\)\]/,
+    );
+  }
+
+  const language = settings.slice(
+    settings.indexOf('title={t("settings.lang")}'),
+    settings.indexOf('data-settings-panel="java"'),
+  );
+  assert.doesNotMatch(language, /<div className="flex flex-col gap-2">/);
+});
+
 test("ServerActionPanel is the dock: one status, one progress, one button", () => {
   const panel = read("src/components/line/ServerActionPanel.tsx");
   // Requirements from the brief, asserted so a refactor cannot drop them.

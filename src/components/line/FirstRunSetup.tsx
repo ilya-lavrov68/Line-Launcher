@@ -46,9 +46,6 @@ export default function FirstRunSetup({
     >
       <section className="bg-card w-full max-w-xl rounded-[var(--radius-panel)] p-6 shadow-2xl sm:p-8">
         <header className="mb-7 flex flex-col gap-2">
-          <p className="text-muted-foreground text-xs font-medium tracking-[0.12em] uppercase">
-            {t("onboarding.step")}
-          </p>
           <h1 className="text-foreground text-2xl font-semibold tracking-tight text-balance">
             {t("onboarding.title")}
           </h1>

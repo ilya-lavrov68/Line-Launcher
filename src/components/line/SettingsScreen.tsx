@@ -115,12 +115,15 @@ function Section({
   icon: Icon,
   title,
   description,
+  surface = "grouped",
   children,
 }: {
   icon: typeof MemoryStick;
   title: string;
   /** Optional: a section whose label is enough does not get a sentence. */
   description?: string;
+  /** `none` is for a single control that already owns its own surface. */
+  surface?: "grouped" | "none";
   children: React.ReactNode;
 }) {
   return (
@@ -141,7 +144,12 @@ function Section({
       </div>
       <div
         data-settings-section-body
-        className="bg-fill-subtle flex flex-col gap-3 rounded-[var(--radius-item)] p-3 sm:p-4"
+        data-settings-section-surface={surface}
+        className={cn(
+          "flex flex-col gap-3",
+          surface === "grouped" &&
+            "bg-fill-subtle rounded-[var(--radius-item)] p-3 sm:p-4",
+        )}
       >
         {children}
       </div>
@@ -438,6 +446,7 @@ export default function SettingsScreen({
                       icon={Download}
                       title={t("settings.downloadLimit")}
                       description={t("settings.downloadLimitHint")}
+                      surface="none"
                     >
                       <Select
                         value={String(settings.downloadLimitKib ?? 0)}
@@ -580,43 +589,42 @@ export default function SettingsScreen({
                       icon={Languages}
                       title={t("settings.lang")}
                       description={t("settings.langHint")}
+                      surface="none"
                     >
-                      <div className="flex flex-col gap-2">
-                        <Select
-                          value={t.language}
-                          disabled={busy}
-                          onValueChange={(value) => {
-                            if (!isLanguage(value) || value === t.language)
-                              return;
-                            // The store notifies first, so every string on this page is
-                            // already in the new language before the write is sent; the
-                            // picker itself re-renders from the same store a moment later.
-                            setLanguage(value);
-                            void persist({ ...settings, language: value });
-                          }}
+                      <Select
+                        value={t.language}
+                        disabled={busy}
+                        onValueChange={(value) => {
+                          if (!isLanguage(value) || value === t.language)
+                            return;
+                          // The store notifies first, so every string on this page is
+                          // already in the new language before the write is sent; the
+                          // picker itself re-renders from the same store a moment later.
+                          setLanguage(value);
+                          void persist({ ...settings, language: value });
+                        }}
+                      >
+                        <SelectTrigger
+                          id="setting-language"
+                          className="w-full text-xs"
+                          aria-label={t("settings.lang")}
                         >
-                          <SelectTrigger
-                            id="setting-language"
-                            className="w-full text-xs"
-                            aria-label={t("settings.lang")}
-                          >
-                            <SelectValue>
-                              {(value: string | null) =>
-                                LANGUAGE_NAMES[
-                                  isLanguage(value) ? value : t.language
-                                ]
-                              }
-                            </SelectValue>
-                          </SelectTrigger>
-                          <SelectContent>
-                            {LANGUAGES.map((code) => (
-                              <SelectItem key={code} value={code}>
-                                {LANGUAGE_NAMES[code]}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
+                          <SelectValue>
+                            {(value: string | null) =>
+                              LANGUAGE_NAMES[
+                                isLanguage(value) ? value : t.language
+                              ]
+                            }
+                          </SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
+                          {LANGUAGES.map((code) => (
+                            <SelectItem key={code} value={code}>
+                              {LANGUAGE_NAMES[code]}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </Section>
                   </div>
                   <div

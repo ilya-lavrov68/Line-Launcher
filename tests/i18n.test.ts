@@ -139,6 +139,15 @@ test("the player's choice wins, then the system, then Russian", () => {
   assert.equal(isLanguage("it"), false);
 });
 
+test("first-run setup does not repeat its heading in a muted eyebrow", () => {
+  const setup = read("src/components/line/FirstRunSetup.tsx");
+  const dictionaries = read("src/lib/line/i18n-dictionaries.ts");
+  assert.match(setup, /t\("onboarding\.title"\)/);
+  assert.match(setup, /t\("onboarding\.description"\)/);
+  assert.doesNotMatch(setup, /onboarding\.step|tracking-\[0\.12em\] uppercase/);
+  assert.doesNotMatch(dictionaries, /"onboarding\.step"/);
+});
+
 test("settings are grouped into left-side categories", () => {
   const settings = read("src/components/line/SettingsScreen.tsx");
   for (const group of [

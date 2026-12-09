@@ -94,7 +94,6 @@ export const ru = {
   "tour.skip": "Позже — закрыть справочник",
   "tour.playAnimation": "Запустить анимацию",
   "tour.pauseAnimation": "Пауза",
-  "onboarding.step": "НАСТРОЙКА ПРОФИЛЯ",
   "onboarding.title": "Настройте лаунчер",
   "onboarding.description":
     "Выберите язык интерфейса. Настройка хранится в профиле этого компьютера.",
@@ -680,7 +679,6 @@ const en: Dictionary = {
   "tour.skip": "Close for now",
   "tour.playAnimation": "Play animation",
   "tour.pauseAnimation": "Pause",
-  "onboarding.step": "PROFILE SETUP",
   "onboarding.title": "Set up your launcher",
   "onboarding.description":
     "Choose a language and appearance. These settings are stored for this computer profile; continue with the selected defaults whenever you’re ready.",
@@ -1267,7 +1265,6 @@ const de: Dictionary = {
   "tour.skip": "Vorläufig schließen",
   "tour.playAnimation": "Animation abspielen",
   "tour.pauseAnimation": "Pause",
-  "onboarding.step": "PROFIL EINRICHTEN",
   "onboarding.title": "Launcher einrichten",
   "onboarding.description":
     "Wähle Sprache und Erscheinungsbild. Diese Einstellungen gelten für das Profil auf diesem Computer. Du kannst mit den vorausgewählten Werten fortfahren.",
@@ -1863,7 +1860,6 @@ const fr: Dictionary = {
   "tour.skip": "Fermer pour le moment",
   "tour.playAnimation": "Lire l’animation",
   "tour.pauseAnimation": "Pause",
-  "onboarding.step": "CONFIGURATION DU PROFIL",
   "onboarding.title": "Configurez le launcher",
   "onboarding.description":
     "Choisissez la langue et l’apparence. Ces réglages sont enregistrés pour le profil de cet ordinateur ; vous pouvez continuer avec les valeurs présélectionnées.",

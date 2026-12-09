@@ -33,6 +33,7 @@ Extract the practice, not the look: consistent foundations, task-shaped patterns
 ### Build hierarchy from meaning
 
 - One dominant heading describes the current task or destination. Supporting text is short, concrete, and adds information rather than paraphrasing the heading.
+- Do not place a muted eyebrow/overline above a heading when it repeats or merely paraphrases the same task or context. Keep a pretitle only when it contributes distinct information the heading does not; never add one as template chrome.
 - Make controls recognizable as controls; keep status and decoration visually subordinate.
 - Group related content with alignment and deliberate space. Add a divider or container only when it communicates a real relationship, boundary, or interaction.
 - Do not stack generic framing: progress eyebrow + title + framed inset + duplicate caption + dots + repeated next/back controls. Each element must answer a distinct user need.

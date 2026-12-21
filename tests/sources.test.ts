@@ -820,7 +820,7 @@ test("read-only Modrinth check verifies the selected archive and index", async (
   const index = {
     formatVersion: 1,
     game: "minecraft",
-    dependencies: { minecraft: "1.20.1", neoforge: "20.1.0" },
+    dependencies: { minecraft: "1.21.1", neoforge: "21.1.0" },
     files: [
       { path: "mods/example.jar", hashes: { sha512: "a".repeat(128) } },
       { path: "mods/server.jar", env: { client: "unsupported" } },
@@ -834,7 +834,7 @@ test("read-only Modrinth check verifies the selected archive and index", async (
   ]);
   const versions = [
     {
-      id: "TQIsQXtg",
+      id: "7jNlJArM",
       files: [
         {
           filename: "fixture.mrpack",
@@ -852,11 +852,11 @@ test("read-only Modrinth check verifies the selected archive and index", async (
         : new Uint8Array(zip),
     );
   const report = await inspectModrinth(
-    "rQiXwLhB",
-    "TQIsQXtg",
+    "wkmHCNyM",
+    "7jNlJArM",
     fetcher as typeof fetch,
   );
-  assert.equal(report.dependencies.neoforge, "20.1.0");
+  assert.equal(report.dependencies.neoforge, "21.1.0");
   assert.equal(report.files, 2);
   assert.equal(report.clientFiles, 1);
   assert.equal(report.missingSha512, 0);
@@ -871,11 +871,11 @@ test("read-only Modrinth check verifies the selected archive and index", async (
         : new Uint8Array(corrupt),
     );
   await assert.rejects(
-    inspectModrinth("rQiXwLhB", "TQIsQxTG", fetcher as typeof fetch),
+    inspectModrinth("wkmHCNyM", "INVALID_VERSION", fetcher as typeof fetch),
     /не найдена/,
   );
   await assert.rejects(
-    inspectModrinth("rQiXwLhB", "TQIsQXtg", badFetch as typeof fetch),
+    inspectModrinth("wkmHCNyM", "7jNlJArM", badFetch as typeof fetch),
     /SHA-512/,
   );
   assert.throws(() => readMrpackIndex(Buffer.from("not a zip")));

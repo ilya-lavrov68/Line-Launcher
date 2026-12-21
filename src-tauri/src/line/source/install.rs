@@ -1279,20 +1279,20 @@ mod tests {
     /// It downloads third-party data into an isolated temporary directory and
     /// validates the installed file index, but does not start Minecraft.
     #[tokio::test]
-    #[ignore = "online: downloads BattleArmory and its files into a temporary directory"]
-    async fn online_battlearmory_install_and_verify() {
+    #[ignore = "online: downloads All Of Create and its files into a temporary directory"]
+    async fn online_all_of_create_install_and_verify() {
         use std::sync::atomic::AtomicU64;
         use std::time::Duration;
 
         let temp = tempfile::Builder::new()
-            .prefix("line-battlearmory-check-")
+            .prefix("line-all_of_create-check-")
             .tempdir()
             .unwrap();
         let server: Server = serde_json::from_value(serde_json::json!({
-            "id": "battlearmory-test", "name": "BattleArmory test",
-            "description": "Isolated online installation check", "version": "1.3.1",
-            "minecraft_version": "1.20.1",
-            "source": {"kind": "modrinth", "project": "rQiXwLhB", "version": "TQIsQXtg"}
+            "id": "all-of-create-test", "name": "All Of Create test",
+            "description": "Isolated online installation check", "version": "2.1",
+            "minecraft_version": "1.21.1",
+            "source": {"kind": "modrinth", "project": "wkmHCNyM", "version": "7jNlJArM"}
         }))
         .unwrap();
         let client = reqwest::Client::builder()
@@ -1311,18 +1311,18 @@ mod tests {
             }
         });
         eprintln!(
-            "Проверка установки BattleArmory 1.3.1 во временный каталог; игра не запускается."
+            "Проверка установки All Of Create 2.1 во временный каталог; игра не запускается."
         );
         let receipt = install_source(
             &client,
             &server,
             temp.path(),
-            "online-battlearmory-test",
+            "online-all-of-create-test",
             Arc::new(AtomicBool::new(false)),
             &progress,
         )
         .await
-        .expect("Установка BattleArmory не завершилась");
+        .expect("Установка All Of Create не завершилась");
         let current = super::super::super::install::current_receipt(temp.path(), &server.id)
             .expect("Нет опубликованной записи установки");
         assert_eq!(receipt.sha256, current.sha256);
@@ -1373,7 +1373,7 @@ mod tests {
             .all(|p| p.received_bytes == 0 && !matches!(p.phase, InstallPhase::Extracting)));
         // Exercise the same live-game sync and mods verification as mc_play,
         // including provider-owned nested paths that previously blocked launch.
-        let detected = super::super::super::pack::inspect(&release, &index, Some("1.20.1"))
+        let detected = super::super::super::pack::inspect(&release, &index, Some("1.21.1"))
             .expect("Не удалось определить содержимое сборки");
         let instance = temp.path().join("test-instance");
         super::super::super::pack::sync_game_dir(&release, &detected, &instance, &receipt.sha256)
@@ -1396,7 +1396,7 @@ mod tests {
                 .expect("Не удалось проверить ресурс-паки");
         assert!(
             findings.is_clean(),
-            "Ресурс-паки BattleArmory: {}",
+            "Ресурс-паки All Of Create: {}",
             findings.summary(50)
         );
         let mut nested = 0;

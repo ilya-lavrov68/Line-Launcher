@@ -26,7 +26,7 @@ function state() {
     return data;
   } catch {
     fail(
-      "Не найден активный локальный демо-провайдер. Запустите в другом окне: npm run demo -- --battlearmory --provider-only",
+      "Не найден активный локальный демо-провайдер. Запустите в другом окне: npm run demo -- --all-of-create --provider-only",
     );
   }
 }

@@ -79,24 +79,25 @@ overrides, отмену и повторную установку, поврежд
 из этих шагов. Текущая кнопка проверки ресурс-паков и ручная диагностика не
 заменяют проверки запуска на целевой ОС.
 
-## Пример ссылки BattleArmory
+## Пример ссылки All Of Create
 
-Для переданной ссылки скачивания `cdn.modrinth.com/data/rQiXwLhB/versions/TQIsQXtg/...`
+Для сборки All Of Create 2.1 из проекта `wkmHCNyM`, версия `7jNlJArM`,
 укажите идентификаторы проекта и версии, а не прямой URL архива:
 
 ```json
 "source": {
   "kind": "modrinth",
-  "project": "rQiXwLhB",
-  "version": "TQIsQXtg"
+  "project": "wkmHCNyM",
+  "version": "7jNlJArM"
 }
 ```
 
 В корне конфигурации нужен `"required_features": ["modrinth-v1"]`;
-это фрагмент, не готовый конфиг. Версию Minecraft и загрузчик следует сверить
-с индексом самого пакета. Параметры ссылки указывают на Minecraft 1.20.1 и
-NeoForge. Ранее загрузка этой версии проверялась на Windows; полный успешный
-запуск и поведение текущего PR с реальным экземпляром ещё не подтверждены.
+это фрагмент, не готовый конфиг. Клиентская версия 2.1 на странице Modrinth
+указана для Minecraft 1.21.1 и NeoForge. В исходной ссылке одновременно присутствуют
+параметры `l=fabric` и `loader=neoforge`, поэтому для демо зафиксирована именно
+проверенная запись версии 2.1 с NeoForge, а не сделан вывод по одному параметру
+URL. Полный успешный запуск сборки в текущем PR ещё не подтверждён.
 Лаунчер получает URL архива и SHA-512 через API Modrinth, а не доверяет
 переданному URL напрямую. Проверку на чистой установке Windows всё ещё нужно
 провести до публикации.
@@ -127,7 +128,7 @@ NeoForge. Ранее загрузка этой версии проверялас
 Для сетевой диагностики с компьютера с доступом к Modrinth:
 
 ```powershell
-npm run source:check-modrinth -- rQiXwLhB TQIsQXtg
+npm run source:check-modrinth -- wkmHCNyM 7jNlJArM
 ```
 
 Команда ищет версию в API проекта, скачивает `.mrpack`, сверяет SHA-512 с API
@@ -143,7 +144,7 @@ npm run source:check-modrinth -- rQiXwLhB TQIsQXtg
 МиБ (не более 512); архив хранится в памяти:
 
 ```powershell
-npm run source:check-modrinth -- rQiXwLhB TQIsQXtg 256
+npm run source:check-modrinth -- wkmHCNyM 7jNlJArM 256
 ```
 
 Это увеличивает лимит только диагностической команды, не лаунчера. Команда
@@ -170,16 +171,16 @@ SHA-512, который проверяется до разбора ZIP. Override
 является резервированием: другое приложение может занять диск во время установки.
 Отмена и ошибки не должны переключать `current.json`; после сбоя оставшийся
 staging удаляется при следующей установке. Установка и запуск настоящей сборки
-BattleArmory на Windows ещё не подтверждены.
+All Of Create на Windows ещё не подтверждены.
 
-### Настоящая установка BattleArmory в изолированный каталог
+### Настоящая установка All Of Create в изолированный каталог
 
 После обычных Rust-проверок можно отдельно запустить сетевой тест настоящего
 установщика (он помечен `ignore` и не входит в обычный `cargo test`):
 
 ```powershell
 cd src-tauri
-cargo test online_battlearmory_install_and_verify -- --ignored --nocapture
+cargo test online_all_of_create_install_and_verify -- --ignored --nocapture
 cd ..
 ```
 

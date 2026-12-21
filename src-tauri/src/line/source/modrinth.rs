@@ -363,28 +363,28 @@ mod tests {
     use super::*;
 
     #[test]
-    fn pinned_battlearmory_ids_select_exact_version() {
+    fn pinned_all_of_create_ids_select_exact_version() {
         assert_eq!(
-            versions_url("rQiXwLhB").unwrap(),
-            "https://api.modrinth.com/v2/project/rQiXwLhB/version"
+            versions_url("wkmHCNyM").unwrap(),
+            "https://api.modrinth.com/v2/project/wkmHCNyM/version"
         );
         let versions: Vec<McVersion> = serde_json::from_str(
             r#"[
             {"id":"NEWER", "version_type":"release", "files":[]},
-            {"id":"TQIsQXtg", "version_number":"1.3.1", "version_type":"release", "files":[
-                {"filename":"BattleArmory 1.3.1.mrpack", "primary":true}
+            {"id":"7jNlJArM", "version_number":"2.1", "version_type":"release", "files":[
+                {"filename":"All Of Create 2.1.mrpack", "primary":true}
             ]}
         ]"#,
         )
         .unwrap();
-        let chosen = pick_version(&versions, Some("TQIsQXtg")).unwrap();
-        assert_eq!(chosen.id, "TQIsQXtg");
+        let chosen = pick_version(&versions, Some("7jNlJArM")).unwrap();
+        assert_eq!(chosen.id, "7jNlJArM");
         assert_eq!(
             chosen.pack_file().unwrap().filename,
-            "BattleArmory 1.3.1.mrpack"
+            "All Of Create 2.1.mrpack"
         );
         assert!(project_from_url(
-            "https://cdn.modrinth.com/data/rQiXwLhB/versions/TQIsQXtg/BattleArmory%201.3.1.mrpack"
+            "https://cdn.modrinth.com/data/wkmHCNyM/versions/7jNlJArM/All Of Create%202.1.mrpack"
         )
         .is_err());
     }
@@ -392,16 +392,16 @@ mod tests {
     #[test]
     fn modrinth_index_preserves_neoforge_dependency() {
         let index = parse_index(
-            br#"{"formatVersion":1,"game":"minecraft","dependencies":{"minecraft":"1.20.1","neoforge":"20.1.0"},"files":[]}"#,
+            br#"{"formatVersion":1,"game":"minecraft","dependencies":{"minecraft":"1.21.1","neoforge":"21.1.0"},"files":[]}"#,
         )
         .unwrap();
         let pack = assemble(&index).unwrap();
-        assert_eq!(pack.minecraft_version.as_deref(), Some("1.20.1"));
+        assert_eq!(pack.minecraft_version.as_deref(), Some("1.21.1"));
         let (loader, version) = pack.loader.unwrap();
         assert!(matches!(
             loader,
             super::super::super::minecraft_core::LoaderChoice::NeoForge
         ));
-        assert_eq!(version, "20.1.0");
+        assert_eq!(version, "21.1.0");
     }
 }

@@ -156,28 +156,35 @@ export default function LauncherTour({ onFinish }: LauncherTourProps) {
             </Button>
           </figure>
 
-          <article
-            id="launcher-tour-panel"
-            role="tabpanel"
-            data-testid="launcher-tour-copy"
-            className="min-h-0 min-w-0 overflow-y-auto [mask-image:linear-gradient(to_bottom,#000_calc(100%-2rem),transparent)] py-2"
-            aria-live="polite"
-            aria-labelledby="launcher-tour-page-title"
-          >
-            <h2
-              id="launcher-tour-page-title"
-              className="font-heading text-xl leading-tight font-semibold sm:text-2xl"
+          <div className="guidebook-copy-viewport relative min-h-0 min-w-0 self-stretch overflow-hidden">
+            <article
+              id="launcher-tour-panel"
+              role="tabpanel"
+              data-testid="launcher-tour-copy"
+              className="h-full min-h-0 overflow-y-auto overscroll-contain py-2"
+              aria-live="polite"
+              aria-labelledby="launcher-tour-page-title"
             >
-              {t(current.title)}
-            </h2>
-            <ol className="text-foreground/90 mt-5 list-decimal space-y-3 pl-5 text-sm leading-relaxed sm:text-[15px]">
-              {steps.map((step, index) => (
-                <li key={`${page}-${index}`} className="pl-1">
-                  {step}
-                </li>
-              ))}
-            </ol>
-          </article>
+              <h2
+                id="launcher-tour-page-title"
+                className="font-heading text-xl leading-tight font-semibold sm:text-2xl"
+              >
+                {t(current.title)}
+              </h2>
+              <ol className="text-foreground/90 mt-5 list-decimal space-y-3 pl-5 text-sm leading-relaxed sm:text-[15px]">
+                {steps.map((step, index) => (
+                  <li key={`${page}-${index}`} className="pl-1">
+                    {step}
+                  </li>
+                ))}
+              </ol>
+            </article>
+            <div
+              aria-hidden="true"
+              data-testid="launcher-tour-copy-fade"
+              className="via-background/60 to-background pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-b from-transparent backdrop-blur-[3px]"
+            />
+          </div>
         </div>
 
         <footer className="flex min-w-0 items-center gap-2 pt-5">

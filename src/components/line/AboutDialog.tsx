@@ -72,39 +72,52 @@ export default function AboutDialog({
               {brand.description}
             </p>
           </div>
-          <div className="bg-fill-subtle grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 self-stretch rounded-[var(--radius-control)] px-3 py-2.5">
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-muted-foreground text-[11px]">
-                {t("about.versionLabel")}
-              </span>
-              <span className="text-foreground font-mono text-[11px]">
-                v{displayVersion(version)}
-              </span>
-            </div>
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-muted-foreground text-[11px]">
-                {t("about.channelLabel")}
-              </span>
-              <span className="text-foreground text-right text-[11px]">
-                {preview ? t("about.channelPreview") : t("about.channelStable")}
-              </span>
-            </div>
-            {/* The explanation goes under the row, at the panel's own width,
-                rather than inside it: as a value it wrapped the label line and
-                threw the three-row grid out of alignment. */}
+          <div
+            data-testid="about-metadata"
+            className="bg-fill-subtle grid grid-cols-[max-content_minmax(0,1fr)] items-baseline gap-x-4 gap-y-2 self-stretch rounded-[var(--radius-control)] px-3 py-2.5"
+          >
+            <span
+              data-about-label
+              className="text-muted-foreground text-[11px]"
+            >
+              {t("about.versionLabel")}
+            </span>
+            <span
+              data-about-value
+              className="text-foreground text-right font-mono text-[11px]"
+            >
+              v{displayVersion(version)}
+            </span>
+            <span
+              data-about-label
+              className="text-muted-foreground text-[11px]"
+            >
+              {t("about.channelLabel")}
+            </span>
+            <span
+              data-about-value
+              className="text-foreground min-w-0 text-right text-[11px]"
+            >
+              {preview ? t("about.channelPreview") : t("about.channelStable")}
+            </span>
             {preview && (
               <p className="text-muted-foreground col-span-2 text-left text-[10px] leading-relaxed">
                 {t("about.channelPreviewHint")}
               </p>
             )}
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-muted-foreground text-[11px]">
-                {t("about.publisher")}
-              </span>
-              <span className="text-foreground text-right text-[11px]">
-                {brand.publisher}
-              </span>
-            </div>
+            <span
+              data-about-label
+              className="text-muted-foreground text-[11px]"
+            >
+              {t("about.publisher")}
+            </span>
+            <span
+              data-about-value
+              data-testid="about-publisher"
+              className="text-foreground text-right text-[11px] whitespace-nowrap"
+            >
+              {brand.publisher}
+            </span>
           </div>
           <Attribution
             placement="about"

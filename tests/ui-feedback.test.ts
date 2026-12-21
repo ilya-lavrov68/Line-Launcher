@@ -49,20 +49,31 @@ test("server detail sidebar excludes its selected server and keeps compact scrol
   );
 });
 
-test("guidebook copy scrolls within its viewport and fades before the footer", () => {
+test("guidebook copy has a bounded scroll viewport and a localized text blur fade", () => {
   const tour = read("src/components/line/LauncherTour.tsx");
-  assert.match(tour, /data-testid="launcher-tour-copy"[\s\S]*?overflow-y-auto/);
   assert.match(
     tour,
-    /mask-image:linear-gradient\(to_bottom,#000_calc\(100%-2rem\),transparent\)/,
+    /guidebook-copy-viewport[\s\S]*?self-stretch overflow-hidden/,
   );
+  assert.match(
+    tour,
+    /data-testid="launcher-tour-copy"[\s\S]*?h-full min-h-0 overflow-y-auto/,
+  );
+  assert.match(tour, /data-testid="launcher-tour-copy-fade"/);
+  assert.match(tour, /backdrop-blur-\[3px\]/);
+  assert.doesNotMatch(tour, /mask-image/);
   assert.match(tour, /grid-rows-\[auto_minmax\(0,1fr\)_auto\]/);
 });
 
 test("about metadata uses aligned label and value columns under centered branding", () => {
   const about = read("src/components/line/AboutDialog.tsx");
   assert.match(about, /items-center gap-3 px-6/);
-  assert.match(about, /grid-cols-\[minmax\(0,1fr\)_auto\]/);
+  assert.match(about, /grid-cols-\[max-content_minmax\(0,1fr\)\]/);
+  assert.match(about, /data-testid="about-metadata"/);
+  assert.match(about, /data-about-label/);
+  assert.match(about, /data-about-value/);
+  assert.match(about, /data-testid="about-publisher"/);
+  assert.match(about, /whitespace-nowrap/);
   assert.match(about, /text-right text-\[11px\]/);
   assert.match(about, /col-span-2 text-left/);
   assert.match(about, /Attribution/);

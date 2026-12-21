@@ -298,13 +298,15 @@ test("certificate inspection accepts a good PEM and rejects a dying one", () => 
   }
 });
 
-test("BattleArmory demo is opt-in and provides a test-only loopback placeholder", () => {
+test("All Of Create demo is opt-in and provides a test-only loopback placeholder", () => {
   const demo = read("scripts/demo.mjs");
-  assert.match(demo, /flags\.has\("--battlearmory"\)/);
-  assert.match(demo, /id: "battlearmory-test"/);
+  assert.match(demo, /flags\.has\("--all-of-create"\)/);
+  assert.match(demo, /id: "all-of-create-test"/);
   assert.match(demo, /server_address: "127\.0\.0\.1:25565"/);
   assert.match(demo, /test_mode_enabled: true/);
-  assert.match(demo, /project: "rQiXwLhB"/);
-  assert.match(demo, /version: "TQIsQXtg"/);
-  assert.match(read("docs/DEMO.md"), /npm run demo -- --battlearmory/);
+  assert.match(demo, /version: "2\.1"/);
+  assert.match(demo, /minecraft_version: "1\.21\.1"/);
+  assert.match(demo, /project: "wkmHCNyM"/);
+  assert.match(demo, /version: "7jNlJArM"/);
+  assert.match(read("docs/DEMO.md"), /npm run demo -- --all-of-create/);
 });

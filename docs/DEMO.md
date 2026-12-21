@@ -25,13 +25,13 @@ npm run demo:app                  # терминал 2: окно приложе�
 `demo:app` сам найдёт провайдера и подставит сертификат — вводить переменные
 окружения не нужно ни в Windows, ни в macOS, ни в Linux.
 
-## Проверка BattleArmory в одиночном мире
+## Проверка All Of Create в одиночном мире
 
 ```powershell
-npm run demo -- --battlearmory
+npm run demo -- --all-of-create
 ```
 
-Войдите как `Player_1` / `demo-password`, откройте **BattleArmory — тестовый
+Войдите как `Player_1` / `demo-password`, откройте **All Of Create — тестовый
 режим** и нажмите **«Запуск без сервера»**. Лаунчер скачает настоящую сборку и
 необходимые компоненты Minecraft, затем должен открыть меню игры; создайте
 одиночный мир вручную. Адрес `127.0.0.1:25565` в демонстрационном конфиге —
@@ -269,7 +269,7 @@ npm run demo:doctor
 В первом PowerShell, из корня проекта:
 
 ```powershell
-npm run demo -- --battlearmory --provider-only
+npm run demo -- --all-of-create --provider-only
 ```
 
 Оставьте окно открытым. Во втором PowerShell из того же каталога:

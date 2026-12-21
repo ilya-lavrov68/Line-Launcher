@@ -6,7 +6,7 @@
 //   npm run demo:app              # attach the desktop app to that provider
 //   npm run demo:doctor           # check the whole chain, change nothing
 //   npm run demo -- --no-java     # skip the demo JDK build
-//   npm run demo -- --battlearmory # add the real Modrinth pack for test mode
+//   npm run demo -- --all-of-create # add the real Modrinth pack for test mode
 //   npm run demo -- --port 8553   # another port when 8443 is busy
 //   npm run demo:update           # publish the second release (update/rollback)
 //   npm run demo:check            # verify the demo provider over real HTTPS
@@ -49,7 +49,7 @@ const providerOnly = flags.has("--provider-only");
 const appOnly = flags.has("--app-only");
 const noJava = flags.has("--no-java");
 const skipDoctor = flags.has("--skip-doctor");
-const battleArmory = flags.has("--battlearmory");
+const allOfCreate = flags.has("--all-of-create");
 const host = "127.0.0.1";
 const base = `https://${host}:${port}`;
 const configUrl = `${base}/config.json`;
@@ -248,26 +248,26 @@ if (run(process.execPath, packArgs, { env: packEnv }) !== 0) {
 
 // Explicit opt-in only: the loopback address is a placeholder, not a server.
 // The test-mode button opens the Minecraft menu and does not join it.
-if (battleArmory) {
+if (allOfCreate) {
   const configPath = path.join(dir, "config.json");
   const example = JSON.parse(readFileSync(configPath, "utf8"));
   if (!example.required_features.includes("modrinth-v1"))
     example.required_features.push("modrinth-v1");
   example.servers.push({
-    id: "battlearmory-test",
-    name: "BattleArmory — тестовый режим",
+    id: "all-of-create-test",
+    name: "All Of Create — тестовый режим",
     description:
-      "Настоящая сборка Modrinth. Сервер не настроен: используйте тестовый режим.",
-    version: "1.3.1",
-    minecraft_version: "1.20.1",
+      "Сборка Modrinth All Of Create. Сервер не настроен: используйте тестовый режим.",
+    version: "2.1",
+    minecraft_version: "1.21.1",
     launch_mode: "minecraft",
     server_address: "127.0.0.1:25565",
     test_mode_enabled: true,
-    source: { kind: "modrinth", project: "rQiXwLhB", version: "TQIsQXtg" },
+    source: { kind: "modrinth", project: "wkmHCNyM", version: "7jNlJArM" },
   });
   writeFileSync(configPath, `${JSON.stringify(example, null, 2)}\n`);
   console.log(
-    "BattleArmory включён для теста: сервер на 127.0.0.1 не предоставляется; выбирайте «Запуск без сервера».",
+    "All Of Create включён для теста: сервер на 127.0.0.1 не предоставляется; выбирайте «Запуск без сервера».",
   );
 }
 

@@ -954,7 +954,7 @@ mod tests {
         writer
             .start_file("modrinth.index.json", SimpleFileOptions::default())
             .unwrap();
-        writer.write_all(br#"{"formatVersion":1,"game":"minecraft","dependencies":{"minecraft":"1.20.1","neoforge":"20.1.0"},"files":[]}"#).unwrap();
+        writer.write_all(br#"{"formatVersion":1,"game":"minecraft","dependencies":{"minecraft":"1.21.1","neoforge":"21.1.0"},"files":[]}"#).unwrap();
         writer
             .start_file(
                 "client-overrides/config/example.txt",
@@ -964,24 +964,24 @@ mod tests {
         writer.write_all(b"client").unwrap();
         let bytes = writer.finish().unwrap().into_inner();
         let digest = format!("{:x}", Sha512::digest(&bytes));
-        let versions = serde_json::json!([{"id":"TQIsQXtg","version_type":"release","files":[{
-            "filename":"BattleArmory.mrpack","url":"https://example.org/pack.mrpack",
+        let versions = serde_json::json!([{"id":"7jNlJArM","version_type":"release","files":[{
+            "filename":"All Of Create.mrpack","url":"https://example.org/pack.mrpack",
             "hashes":{"sha512":digest},"primary":true
         }]}]);
         let mut fetch = FixtureFetch(std::collections::HashMap::from([
             (
-                "https://api.modrinth.com/v2/project/rQiXwLhB/version".into(),
+                "https://api.modrinth.com/v2/project/wkmHCNyM/version".into(),
                 serde_json::to_vec(&versions).unwrap(),
             ),
             ("https://example.org/pack.mrpack".into(), bytes),
         ]));
-        let resolved = resolve_modrinth(&fetch, "rQiXwLhB", Some("TQIsQXtg"))
+        let resolved = resolve_modrinth(&fetch, "wkmHCNyM", Some("7jNlJArM"))
             .await
             .unwrap();
-        assert_eq!(resolved.minecraft_version.as_deref(), Some("1.20.1"));
+        assert_eq!(resolved.minecraft_version.as_deref(), Some("1.21.1"));
         let kind = SourceKind::Modrinth {
-            project: "rQiXwLhB".into(),
-            version: Some("TQIsQXtg".into()),
+            project: "wkmHCNyM".into(),
+            version: Some("7jNlJArM".into()),
         };
         assert_eq!(
             source_identity(&fetch, &kind).await.unwrap(),
@@ -999,7 +999,7 @@ mod tests {
         let mut changed = versions.clone();
         changed[0]["files"][0]["hashes"]["sha512"] = serde_json::json!("b".repeat(128));
         fetch.0.insert(
-            "https://api.modrinth.com/v2/project/rQiXwLhB/version".into(),
+            "https://api.modrinth.com/v2/project/wkmHCNyM/version".into(),
             serde_json::to_vec(&changed).unwrap(),
         );
         assert_ne!(
@@ -1007,7 +1007,7 @@ mod tests {
             resolved.source_identity
         );
         fetch.0.insert(
-            "https://api.modrinth.com/v2/project/rQiXwLhB/version".into(),
+            "https://api.modrinth.com/v2/project/wkmHCNyM/version".into(),
             serde_json::to_vec(&versions).unwrap(),
         );
         assert!(matches!(
@@ -1034,7 +1034,7 @@ mod tests {
             .unwrap()
             .push(0);
         assert_eq!(
-            resolve_modrinth(&fetch, "rQiXwLhB", Some("TQIsQXtg"))
+            resolve_modrinth(&fetch, "wkmHCNyM", Some("7jNlJArM"))
                 .await
                 .unwrap_err()
                 .code,

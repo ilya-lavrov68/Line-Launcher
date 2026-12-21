@@ -1,3 +1,4 @@
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import {
   Check,
   CloudOff,
@@ -62,6 +63,7 @@ export default function WardrobeScreen({
   disabled = false,
 }: WardrobeScreenProps) {
   const t = useT();
+  const reducedMotion = useReducedMotion();
   const [snapshot, setSnapshot] = useState<SkinLibrarySnapshot | null>(null);
   const [remote, setRemote] = useState<SkinState | null>(null);
   const [loading, setLoading] = useState(true);
@@ -355,24 +357,51 @@ export default function WardrobeScreen({
         </p>
       </div>
 
-      <div className="min-h-5" aria-live="polite">
-        {error && (
-          <p
-            role="alert"
-            className="text-destructive bg-destructive/10 rounded-[var(--radius-control)] p-3 text-xs"
-          >
-            {error}
-          </p>
-        )}
-        {!error && notice && (
-          <p
-            role="status"
-            className="text-line-online bg-line-online/10 flex items-start gap-2 rounded-[var(--radius-control)] p-3 text-xs"
-          >
-            <Check className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{notice}</span>
-          </p>
-        )}
+      <div aria-live="polite">
+        <AnimatePresence initial={false} mode="wait">
+          {error ? (
+            <m.p
+              key="wardrobe-error"
+              role="alert"
+              initial={
+                reducedMotion
+                  ? false
+                  : { opacity: 0, y: -4, filter: "blur(3px)" }
+              }
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              exit={
+                reducedMotion
+                  ? undefined
+                  : { opacity: 0, y: -3, filter: "blur(2px)" }
+              }
+              transition={{ duration: reducedMotion ? 0 : 0.16 }}
+              className="text-destructive bg-destructive/10 rounded-[var(--radius-control)] p-3 text-xs"
+            >
+              {error}
+            </m.p>
+          ) : notice ? (
+            <m.p
+              key="wardrobe-notice"
+              role="status"
+              initial={
+                reducedMotion
+                  ? false
+                  : { opacity: 0, y: -4, filter: "blur(3px)" }
+              }
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              exit={
+                reducedMotion
+                  ? undefined
+                  : { opacity: 0, y: -3, filter: "blur(2px)" }
+              }
+              transition={{ duration: reducedMotion ? 0 : 0.16 }}
+              className="text-line-online bg-line-online/10 flex items-start gap-2 rounded-[var(--radius-control)] p-3 text-xs"
+            >
+              <Check className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{notice}</span>
+            </m.p>
+          ) : null}
+        </AnimatePresence>
       </div>
 
       <div className="grid min-w-0 gap-4 sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">

@@ -399,7 +399,7 @@ export default function ProfileScreen({
       </details>
       <AlertDialogPrimitive.Root open={logoutOpen} onOpenChange={setLogoutOpen}>
         <AlertDialogPrimitive.Portal>
-          <AlertDialogPrimitive.Backdrop className="data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 fixed inset-0 z-50 bg-black/35 supports-backdrop-filter:backdrop-blur-xs" />
+          <AlertDialogPrimitive.Backdrop className="data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 fixed inset-0 z-50 bg-black/35 transition-[opacity,backdrop-filter] duration-180 ease-out supports-backdrop-filter:backdrop-blur-xs motion-reduce:duration-0" />
           <AlertDialogPrimitive.Popup
             data-line-surface="raised"
             className="text-popover-foreground data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100vh-2rem)] w-full max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-5 overflow-hidden rounded-[var(--radius-item)] p-5 text-sm duration-150 outline-none sm:max-w-sm"

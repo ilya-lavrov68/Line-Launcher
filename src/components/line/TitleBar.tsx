@@ -183,7 +183,7 @@ export default function TitleBar({
                       </Button>
                     }
                   />
-                  <TooltipContent side="bottom">
+                  <TooltipContent side="top">
                     {t("guidebook.replay")}
                   </TooltipContent>
                 </Tooltip>

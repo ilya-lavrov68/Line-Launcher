@@ -789,6 +789,8 @@ main[data-server-detail-layout="true"] {
 
   main[data-server-detail-layout="true"] .server-detail-server-rows {
     flex: 1;
+    align-content: start;
+    gap: 0.5rem;
   }
 
   main[data-server-detail-layout="true"] .server-detail-pane:not([hidden]) {

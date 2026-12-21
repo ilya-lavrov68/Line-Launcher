@@ -100,7 +100,13 @@ export default function AuthForm({
 
   const message = validation ?? error;
   return (
-    <div className="flex flex-col gap-4">
+    <m.div
+      layout
+      transition={{
+        layout: { duration: reducedMotion ? 0 : 0.16, ease: "easeOut" },
+      }}
+      className="flex flex-col gap-4"
+    >
       {/* No heading and no explainer: the screen above already says which
           account this is and that one sign-in covers every server. The card
           starts with the switch, which is what a person came here to use. */}
@@ -125,9 +131,13 @@ export default function AuthForm({
         </Tabs>
       )}
 
-      <form
+      <m.form
+        layout
+        transition={{
+          layout: { duration: reducedMotion ? 0 : 0.16, ease: "easeOut" },
+        }}
         // Native validation bubbles are not this app's design; `submit` does
-        // the same checks and shows them in the field's own message slot.
+        // the same checks and shows them in the field's own feedback.
         noValidate
         onSubmit={submit}
         className="flex flex-col gap-4"
@@ -209,18 +219,13 @@ export default function AuthForm({
               </Button>
             </div>
             {/* The only sentence that differs between the two modes. It
-                fades where it stands, in a fixed-height slot, so the button
-                below never moves when the text changes length. */}
-            <div className="min-h-4">
-              {/* The hint and the error said the same sentence at the same
-                  moment ("not shorter than 8 characters" twice), so the hint
-                  steps aside while a message is showing — and it steps aside
-                  completely. Keeping it mounted with a blank string left its
-                  icon behind: an orphaned ⓘ above the error's own ⓘ, which
-                  looked like a doubled marker. The wrapper keeps the height,
-                  which is what actually stops the button from moving. */}
-              {!message && (
-                <AnimatePresence initial={false} mode="wait">
+                fades in where it belongs and disappears entirely when an
+                error takes its place. */}
+            <div>
+              {/* The hint and error overlap in meaning, so the hint leaves
+                  completely whenever feedback is visible. */}
+              <AnimatePresence initial={false} mode="wait">
+                {!message && (
                   <m.p
                     key={mode}
                     initial={reducedMotion ? false : { opacity: 0 }}
@@ -235,8 +240,8 @@ export default function AuthForm({
                         : t("auth.loginHint")}
                     </FieldMessage>
                   </m.p>
-                </AnimatePresence>
-              )}
+                )}
+              </AnimatePresence>
             </div>
           </div>
 
@@ -292,32 +297,79 @@ export default function AuthForm({
                   )}
                 </Button>
               </div>
-              {/* Reserved height for the same reason as everywhere else on this
-                  form: the message appears and disappears while the player
-                  types, and a slot that grows would move the button under the
-                  pointer mid-click. */}
-              <div id={`${id}-confirm-note`} className="min-h-4">
-                {confirmMismatch ? (
-                  <FieldMessage tone="error">
-                    {t("auth.passwordMismatch")}
-                  </FieldMessage>
-                ) : confirm.length > 0 && confirm === password ? (
-                  <FieldMessage tone="success">
-                    {t("auth.passwordMatch")}
-                  </FieldMessage>
-                ) : null}
+              {/* Confirmation feedback mounts only when needed, with the
+                  surrounding form layout easing into its new height. */}
+              <div id={`${id}-confirm-note`} aria-live="polite">
+                <AnimatePresence initial={false}>
+                  {confirmMismatch ? (
+                    <m.div
+                      key="mismatch"
+                      initial={
+                        reducedMotion
+                          ? false
+                          : { opacity: 0, y: -4, filter: "blur(3px)" }
+                      }
+                      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                      exit={
+                        reducedMotion
+                          ? undefined
+                          : { opacity: 0, y: -3, filter: "blur(2px)" }
+                      }
+                      transition={{ duration: reducedMotion ? 0 : 0.16 }}
+                    >
+                      <FieldMessage tone="error">
+                        {t("auth.passwordMismatch")}
+                      </FieldMessage>
+                    </m.div>
+                  ) : confirm.length > 0 && confirm === password ? (
+                    <m.div
+                      key="match"
+                      initial={
+                        reducedMotion
+                          ? false
+                          : { opacity: 0, y: -4, filter: "blur(3px)" }
+                      }
+                      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                      exit={
+                        reducedMotion
+                          ? undefined
+                          : { opacity: 0, y: -3, filter: "blur(2px)" }
+                      }
+                      transition={{ duration: reducedMotion ? 0 : 0.16 }}
+                    >
+                      <FieldMessage tone="success">
+                        {t("auth.passwordMatch")}
+                      </FieldMessage>
+                    </m.div>
+                  ) : null}
+                </AnimatePresence>
               </div>
             </div>
           )}
         </div>
 
-        {/*
-          Reserved slot, same reason as ConfigUrlInput: mounting/unmounting the
-          error moved the submit button on every attempt. The height is fixed so
-          clearing the message while the request runs cannot shift the layout.
-        */}
-        <div className="min-h-16" aria-live="polite" aria-atomic="true">
-          {message && <FieldMessage id={`${id}-error`}>{message}</FieldMessage>}
+        <div aria-live="polite" aria-atomic="true">
+          <AnimatePresence initial={false}>
+            {message && (
+              <m.div
+                key="auth-error"
+                initial={
+                  reducedMotion
+                    ? false
+                    : { opacity: 0, y: -5, filter: "blur(3px)" }
+                }
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={
+                  reducedMotion
+                    ? undefined
+                    : { opacity: 0, y: -3, filter: "blur(2px)" }
+                }
+                transition={{ duration: reducedMotion ? 0 : 0.16 }}
+              >
+                <FieldMessage id={`${id}-error`}>{message}</FieldMessage>
+              </m.div>
+            )}
+          </AnimatePresence>
         </div>
 
         {telemetryPrivacyUrl && (
@@ -388,11 +440,11 @@ export default function AuthForm({
             </span>
           </span>
         </Button>
-      </form>
+      </m.form>
 
       <p className="text-muted-foreground/80 text-[12px] leading-relaxed">
         {t("auth.privacy")}
       </p>
-    </div>
+    </m.div>
   );
 }

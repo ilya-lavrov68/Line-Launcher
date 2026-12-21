@@ -160,7 +160,7 @@ export default function LauncherTour({ onFinish }: LauncherTourProps) {
             id="launcher-tour-panel"
             role="tabpanel"
             data-testid="launcher-tour-copy"
-            className="min-h-0 min-w-0 overflow-y-auto py-2"
+            className="min-h-0 min-w-0 overflow-y-auto [mask-image:linear-gradient(to_bottom,#000_calc(100%-2rem),transparent)] py-2"
             aria-live="polite"
             aria-labelledby="launcher-tour-page-title"
           >

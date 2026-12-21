@@ -253,7 +253,7 @@ test("the signed-in title bar can replay the illustrated guidebook", () => {
   assert.match(titleBar, /BookOpen/);
   assert.match(titleBar, /data-testid="guidebook-replay"/);
   assert.match(titleBar, /aria-label=\{t\("guidebook\.replay"\)\}/);
-  assert.match(titleBar, /TooltipContent side="bottom"/);
+  assert.match(titleBar, /TooltipContent side="top"/);
   assert.match(launcher, /session \? \(\) => setTourOpen\(true\) : undefined/);
 });
 
@@ -319,24 +319,24 @@ test("navigation remains icon-only with accessible labels and tooltips", () => {
 
 // --- Layout stability and chrome ------------------------------------------
 
-test("submit buttons keep a reserved message slot so they cannot jump", () => {
+test("submit buttons have accessible, collapsing animated feedback", () => {
   for (const file of [
     "src/components/line/ConfigUrlInput.tsx",
     "src/components/line/AuthForm.tsx",
   ]) {
     const src = read(file);
-    // Mounting/unmounting the error changed the card height and, because the
-    // card is centred, moved the submit button on every attempt.
     assert.match(
       src,
       /aria-live="polite"/,
       `${file} lost its live message slot`,
     );
-    assert.match(
+    assert.doesNotMatch(
       src,
-      /min-h-\d+/,
-      `${file} must reserve height for the message`,
+      /min-h-(?:4|5|12|16)\b/,
+      `${file} must not reserve an empty message slot`,
     );
+    assert.match(src, /AnimatePresence/);
+    assert.match(src, /reducedMotion/);
   }
   // The shared Button already provides press feedback; a second bespoke
   // transform fought it and made the press feel like a jump.
@@ -1176,7 +1176,7 @@ test("large directory tiles stand off the solid main panel without redundant out
   assert.doesNotMatch(card, /border-border\/50 bg-fill/);
 });
 
-test("the fixed icon-only sidebar has compact glyphs, explanatory tooltips and no resize control", () => {
+test("the fixed icon-only sidebar has compact glyphs, concise action tooltips and no resize control", () => {
   const nav = read("src/components/line/SideNav.tsx");
   assert.match(nav, /w-14/);
   assert.match(nav, /data-sidebar-mode="icon-only"/);
@@ -1185,8 +1185,10 @@ test("the fixed icon-only sidebar has compact glyphs, explanatory tooltips and n
   assert.match(nav, /data-sidebar-tooltip/);
   assert.match(nav, /TooltipTrigger/);
   assert.match(nav, /TooltipContent/);
-  assert.match(nav, /hint: t\("nav\.home\.hint"\)/);
-  assert.match(nav, /hint: t\("nav\.servers\.hint"\)/);
+  assert.match(nav, /TooltipContent/);
+  assert.match(nav, /side="top"/);
+  assert.match(nav, /tooltip\(item\.label\)/);
+  assert.doesNotMatch(nav, /tooltip\(item\.icon/);
   assert.match(nav, /name="settings"/);
   assert.match(nav, /name="about"/);
   assert.doesNotMatch(

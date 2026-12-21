@@ -1,4 +1,4 @@
-import { m } from "framer-motion";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { Link2, RefreshCw } from "@/components/ui/icons";
 import { useId, useState, type FormEvent } from "react";
 import { useT } from "@/lib/line/i18n";
@@ -27,6 +27,7 @@ export default function ConfigUrlInput({
 }: ConfigUrlInputProps) {
   const id = useId();
   const t = useT();
+  const reducedMotion = useReducedMotion();
   const [url, setUrl] = useState(initialUrl);
   const [validation, setValidation] = useState<string>();
 
@@ -101,25 +102,40 @@ export default function ConfigUrlInput({
             aria-describedby={`${id}-help${message ? ` ${id}-error` : ""}`}
             className="text-xs"
           />
-          {/*
-            One fixed-height slot for help *and* error. Rendering the error as an
-            extra block changed the card height, and because the card is centred
-            the submit button jumped 24px on every submit (the error is cleared
-            while the request runs, then comes back). Swapping the content of a
-            reserved slot keeps the button perfectly still. min-h covers the
-            longest provider message at the narrowest supported window.
-          */}
-          <div
-            className="flex min-h-12 items-start gap-1.5 text-[12px] leading-relaxed"
-            aria-live="polite"
-          >
-            {message ? (
-              <FieldMessage id={`${id}-error`}>{message}</FieldMessage>
-            ) : (
-              <FieldMessage tone="hint" id={`${id}-help`}>
-                {t("connect.urlHelp")}
-              </FieldMessage>
-            )}
+          <div className="text-[12px] leading-relaxed" aria-live="polite">
+            <AnimatePresence initial={false} mode="wait">
+              {message ? (
+                <m.div
+                  key="url-error"
+                  initial={
+                    reducedMotion
+                      ? false
+                      : { opacity: 0, y: -4, filter: "blur(3px)" }
+                  }
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  exit={
+                    reducedMotion
+                      ? undefined
+                      : { opacity: 0, y: -3, filter: "blur(2px)" }
+                  }
+                  transition={{ duration: reducedMotion ? 0 : 0.16 }}
+                >
+                  <FieldMessage id={`${id}-error`}>{message}</FieldMessage>
+                </m.div>
+              ) : (
+                <m.div
+                  key="url-help"
+                  initial={reducedMotion ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={reducedMotion ? undefined : { opacity: 0 }}
+                  transition={{ duration: reducedMotion ? 0 : 0.14 }}
+                >
+                  <FieldMessage tone="hint" id={`${id}-help`}>
+                    {t("connect.urlHelp")}
+                  </FieldMessage>
+                </m.div>
+              )}
+            </AnimatePresence>
           </div>
         </div>
         <Button

@@ -672,29 +672,65 @@ try {
       ?.getAttribute("src")
       ?.endsWith("servers.png"),
   );
-  await page.setViewportSize({ width: 800, height: 560 });
-  const guidebookBounds = await page.getByRole("dialog").boundingBox();
-  check(
-    Boolean(
-      guidebookBounds &&
-      guidebookBounds.x >= 0 &&
-      guidebookBounds.y >= 0 &&
-      guidebookBounds.x + guidebookBounds.width <= 800 &&
-      guidebookBounds.y + guidebookBounds.height <= 560 &&
-      guidebookBounds.width >= 700,
-    ),
-    `guidebook must fit the minimum supported window: ${JSON.stringify(guidebookBounds)}`,
-  );
-  check(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth,
-    ),
-    "guidebook introduced horizontal page overflow at 800px",
-  );
-  await page.screenshot({
-    path: path.join(outDir, "guidebook-minimum.png"),
-    animations: "disabled",
-  });
+  await page
+    .getByRole("tab", { name: "Настроить лаунчер", exact: true })
+    .click({ force: true });
+  await page
+    .getByRole("heading", { name: "Настроить лаунчер", exact: true })
+    .waitFor();
+  for (const { width, height, filename } of [
+    { width: 1103, height: 720, filename: "guidebook-start-size.png" },
+    { width: 800, height: 560, filename: "guidebook-minimum.png" },
+  ]) {
+    await page.setViewportSize({ width, height });
+    const guidebookBounds = await page.getByRole("dialog").boundingBox();
+    check(
+      Boolean(
+        guidebookBounds &&
+        guidebookBounds.x >= 0 &&
+        guidebookBounds.y >= 0 &&
+        guidebookBounds.x + guidebookBounds.width <= width &&
+        guidebookBounds.y + guidebookBounds.height <= height &&
+        guidebookBounds.width >= Math.min(700, width - 32),
+      ),
+      `guidebook must fit ${width}x${height}: ${JSON.stringify(guidebookBounds)}`,
+    );
+    check(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      `guidebook introduced horizontal page overflow at ${width}px`,
+    );
+    const copyViewport = await page.evaluate(() => {
+      const copy = document.querySelector('[data-testid="launcher-tour-copy"]');
+      const fade = document.querySelector(
+        '[data-testid="launcher-tour-copy-fade"]',
+      );
+      const footer = document.querySelector('[role="dialog"] footer');
+      if (!copy || !fade || !footer) return null;
+      return {
+        scrollHeight: copy.scrollHeight,
+        clientHeight: copy.clientHeight,
+        copyBottom: copy.getBoundingClientRect().bottom,
+        footerTop: footer.getBoundingClientRect().top,
+        blur: getComputedStyle(fade).backdropFilter,
+      };
+    });
+    check(
+      Boolean(
+        copyViewport &&
+        copyViewport.clientHeight > 0 &&
+        copyViewport.scrollHeight > copyViewport.clientHeight &&
+        copyViewport.copyBottom <= copyViewport.footerTop &&
+        copyViewport.blur !== "none",
+      ),
+      `guidebook text should scroll inside a blurred, clipped viewport above navigation at ${width}x${height}: ${JSON.stringify(copyViewport)}`,
+    );
+    await page.screenshot({
+      path: path.join(outDir, filename),
+      animations: "disabled",
+    });
+  }
   await page
     .getByRole("tab", { name: "Найти сервер", exact: true })
     .click({ force: true });
@@ -1727,6 +1763,61 @@ try {
   await page.locator("#setting-language").click();
   await page.getByRole("option", { name: "Русский", exact: true }).click();
   await page.getByText("Настройки", { exact: true }).first().waitFor();
+
+  // About metadata must remain a compact two-column grid: long publisher text
+  // is allowed to fit on one line, never squeezed into a character-wide track.
+  await page.keyboard.press("Escape");
+  await page.getByRole("dialog").waitFor({ state: "hidden" });
+  await page.getByRole("button", { name: "О программе", exact: true }).click();
+  const aboutMetadata = page.getByTestId("about-metadata");
+  await aboutMetadata.waitFor();
+  const aboutMetrics = await aboutMetadata.evaluate((node) => {
+    const labels = Array.from(node.querySelectorAll("[data-about-label]"));
+    const values = Array.from(node.querySelectorAll("[data-about-value]"));
+    const publisher = node.querySelector('[data-testid="about-publisher"]');
+    const bounds = (element) => {
+      const rect = element.getBoundingClientRect();
+      return { top: rect.top, right: rect.right, height: rect.height };
+    };
+    return {
+      alignedRows: labels.map((label, index) =>
+        Math.abs(bounds(label).top - bounds(values[index]).top),
+      ),
+      publisherHeight: publisher ? bounds(publisher).height : Infinity,
+      clientWidth: node.clientWidth,
+      scrollWidth: node.scrollWidth,
+    };
+  });
+  check(
+    aboutMetrics.alignedRows.length === 3 &&
+      aboutMetrics.alignedRows.every((difference) => difference < 4) &&
+      aboutMetrics.publisherHeight < 18 &&
+      aboutMetrics.scrollWidth <= aboutMetrics.clientWidth,
+    `About metadata does not fit its aligned grid: ${JSON.stringify(aboutMetrics)}`,
+  );
+  await page.screenshot({
+    path: path.join(outDir, "about-dialog.png"),
+    animations: "disabled",
+  });
+  await page.setViewportSize({ width: 385, height: 399 });
+  const narrowAboutBounds = await page.getByRole("dialog").boundingBox();
+  check(
+    Boolean(
+      narrowAboutBounds &&
+      narrowAboutBounds.x >= 0 &&
+      narrowAboutBounds.y >= 0 &&
+      narrowAboutBounds.x + narrowAboutBounds.width <= 385 &&
+      narrowAboutBounds.y + narrowAboutBounds.height <= 399,
+    ),
+    `About dialog should fit the narrow 385x399 window: ${JSON.stringify(narrowAboutBounds)}`,
+  );
+  await page.screenshot({
+    path: path.join(outDir, "about-dialog-narrow.png"),
+    animations: "disabled",
+  });
+  await page.keyboard.press("Escape");
+  await page.getByRole("dialog").waitFor({ state: "hidden" });
+  await page.setViewportSize(initialViewport);
 
   const languageCalls = await page.evaluate(() =>
     window.__calls

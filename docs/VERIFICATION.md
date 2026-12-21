@@ -3,12 +3,12 @@
 ## Current snapshot — 2026-11-17
 
 - `npm run check` passed (`tsc -b --pretty false`).
-- `npm run version:check` passed: **0.16.6** is synchronized across all five versioned metadata files.
+- `npm run version:check` passed: **0.16.8** is synchronized across all five versioned metadata files.
 - `npm test` passed: **451 passed, 1 skipped, 0 failed** (452 total), including regression coverage for compact detail lists, guidebook overflow, collapsing/animated errors, modal backdrops and cursor tooltips.
 - `npm run build` passed. Vite still reports the `skinview3d` chunk above its 500 kB advisory threshold.
 - `npm run test:catalog` passed in Chromium: four-column desktop grid, flat catalogue, vertical overflow and narrow layout.
 - `npm run test:dock` passed at both viewport widths.
-- `npm run test:ui` passed: **174 mocked Tauri IPC calls, 0 page errors**. It also checks the visible error's compact layout shift/collapse, the cursor tooltip above its trigger, and keyboard focus.
+- `npm run test:ui` passed: **174 mocked Tauri IPC calls, 0 page errors**. It also checks the visible error's compact layout shift/collapse, cursor tooltip placement/follow/focus, guidebook scroll bounds and text blur fade at 1103×720 and 800×560, and aligned About metadata fitting at 385×399.
 - `npm run browser:restore` completed with the npm-registry Chromium fallback after the Playwright CDN connection failed. `npm run screenshots` regenerated and visually reviewed **15 screenshots, six GIFs and six posters**, captured at native 1920×1080 from Chromium 158, with zero page errors. GIF frames use a chapter-shared palette at 15 fps with longer reading pauses.
 - `npm run visual-evidence:check` passed against the refreshed screenshot/GIF/poster hashes in `docs/visual-evidence.json`; `git diff --check` passed.
 

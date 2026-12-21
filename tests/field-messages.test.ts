@@ -21,7 +21,7 @@ test("forms never fall back to the platform's validation bubbles", () => {
     const source = read(file);
     assert.match(
       source,
-      /<form[\s\S]{0,200}noValidate/,
+      /<(?:m\.)?form[\s\S]{0,500}noValidate/,
       `${file} lacks noValidate`,
     );
     // The constraint attributes stay: screen readers announce "required".
@@ -39,29 +39,33 @@ test("field feedback is one component, in the theme's colours", () => {
   // Errors are announced, hints are not: a hint is always there and would be
   // re-read on every keystroke.
   assert.match(message, /role=\{tone === "error" \? "alert" : undefined\}/);
-  // Reduced motion is respected like everywhere else.
-  assert.match(message, /useReducedMotion/);
+  // The component itself is visual-only; the parent owns the single entry/exit
+  // transition so nested motion cannot double the movement or ignore reduced motion.
+  assert.doesNotMatch(message, /framer-motion|useReducedMotion/);
 
-  // Both forms use it rather than their own <p>.
   for (const file of [
     "src/components/line/AuthForm.tsx",
     "src/components/line/ConfigUrlInput.tsx",
   ]) {
-    assert.match(read(file), /<FieldMessage/);
+    const source = read(file);
+    assert.match(source, /<FieldMessage/);
+    assert.match(source, /AnimatePresence/);
+    assert.match(source, /useReducedMotion/);
     assert.doesNotMatch(
-      read(file),
+      source,
       /className="text-destructive text-xs leading-relaxed"/,
     );
   }
 });
 
-test("the reserved height still holds the submit button still", () => {
-  // The message slot is fixed-height on purpose: the button used to jump when
-  // an error appeared. Toning the message down must not reintroduce that.
+test("empty errors leave no reserved gap and visible messages animate briefly", () => {
+  // Errors collapse out of the layout instead of leaving an empty placeholder.
   const form = read("src/components/line/AuthForm.tsx");
-  // Long localized authentication errors can wrap to multiple lines at the
-  // minimum supported window; the slot reserves enough height to keep submit still.
-  assert.match(form, /min-h-16/);
+  assert.doesNotMatch(form, /min-h-16/);
+  assert.match(form, /auth-error/);
+  assert.match(form, /duration: reducedMotion \? 0 : 0\.16/);
   const config = read("src/components/line/ConfigUrlInput.tsx");
-  assert.match(config, /min-h-12/);
+  assert.doesNotMatch(config, /min-h-12/);
+  assert.match(config, /url-error/);
+  assert.match(config, /duration: reducedMotion \? 0 : 0\.16/);
 });

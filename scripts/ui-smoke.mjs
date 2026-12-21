@@ -490,9 +490,10 @@ try {
   // Let the screen's one-time entrance transition finish before measuring the
   // button; otherwise the idle sample races a transform and looks like a jump.
   await page.waitForTimeout(600);
-  // Regression: submitting used to clear the error block, shrinking the centred
-  // card and throwing the button up, then back down when the error returned.
-  // Measure the three states the player actually sees: idle, error, loading.
+  // Regression: an empty error slot used to leave a large blank gap. Error
+  // content now takes space only while visible, and the short layout transition
+  // moves the action down then settles back when loading clears the message.
+  // Measure after the 160ms transition, not on its first animation frame.
   const submitY = async () =>
     Math.round(
       (
@@ -505,18 +506,27 @@ try {
     );
   const idleY = await submitY();
 
-  // First attempt fails: the error must appear without moving the button.
+  // First attempt fails. The empty state has no placeholder height; showing
+  // the message moves the button by its real content height, with the transition
+  // complete before measurement.
   await page.getByRole("button", { name: "Подключить провайдера" }).click();
   await page.getByRole("alert").waitFor();
+  await page.waitForTimeout(220);
   const errorY = await submitY();
+  check(
+    errorY > idleY && errorY - idleY < 100,
+    `visible error should create one compact, settled shift: idle=${idleY} error=${errorY}`,
+  );
 
-  // Second attempt clears the error while loading — the original 24px jump.
+  // A retry clears the error while loading; the submit button settles back to
+  // its no-error position instead of retaining an empty gap.
   await page.getByRole("button", { name: "Подключить провайдера" }).click();
   await page.getByRole("button", { name: "Проверяем конфигурацию…" }).waitFor();
+  await page.waitForTimeout(220);
   const loadingY = await submitY();
   check(
-    Math.max(idleY, errorY, loadingY) - Math.min(idleY, errorY, loadingY) <= 1,
-    `the submit button moved: idle=${idleY} error=${errorY} loading=${loadingY}`,
+    Math.abs(idleY - loadingY) <= 1,
+    `clearing the error should collapse its space: idle=${idleY} loading=${loadingY}`,
   );
 
   // One account for the whole project: the sign-in gate comes before any server.
@@ -840,12 +850,50 @@ try {
       railMetrics.iconWidths.every((width) => width >= 17 && width <= 19),
     `navigation icons are not the new compact size: ${railMetrics.iconWidths.join(", ")}`,
   );
-  await page.getByRole("button", { name: "Главная", exact: true }).hover();
-  await page
+  const homeButton = page.getByRole("button", { name: "Главная", exact: true });
+  const homeBox = await homeButton.boundingBox();
+  await homeButton.hover({ position: { x: 8, y: 8 } });
+  const navTooltip = page
     .locator("[data-sidebar-tooltip]")
-    .filter({ hasText: "Обзор и быстрый доступ к разделам" })
-    .waitFor();
+    .filter({ hasText: "Главная" });
+  await navTooltip.waitFor();
+  const tooltipBox = await navTooltip.boundingBox();
+  check(
+    (await navTooltip.innerText()) === "Главная",
+    "navigation tooltip should contain only its action name",
+  );
+  check(
+    Boolean(
+      homeBox &&
+      tooltipBox &&
+      tooltipBox.y + tooltipBox.height < homeBox.y + homeBox.height / 2,
+    ),
+    "navigation tooltip should appear above the pointer",
+  );
+  const tooltipPopup = page
+    .locator('[data-slot="tooltip-content"]')
+    .filter({ has: navTooltip });
+  check(
+    (await tooltipPopup.locator('[aria-hidden="true"]').count()) > 0,
+    "navigation tooltip should include its decorative pointer arrow",
+  );
+  await page.mouse.move(
+    homeBox.x + homeBox.width - 8,
+    homeBox.y + homeBox.height - 8,
+    { steps: 3 },
+  );
+  await page.waitForTimeout(60);
+  const followedBox = await navTooltip.boundingBox();
+  check(
+    Boolean(followedBox && Math.abs(followedBox.x - tooltipBox.x) > 5),
+    "navigation tooltip did not follow the moving cursor",
+  );
   await page.mouse.move(0, 0);
+  await homeButton.evaluate((element) => {
+    element.blur();
+    element.focus({ focusVisible: true });
+  });
+  await navTooltip.waitFor({ timeout: 5_000 });
 
   // Settings screen renders the safe controls, with no free-form JVM field.
   await page.getByRole("button", { name: "Настройки" }).click();
@@ -898,10 +946,10 @@ try {
     hasBackdrop: Boolean(document.querySelector("[data-line-backdrop]")),
   }));
   check(
-    surfaces.main === "rgb(19, 19, 19)" &&
+    surfaces.main === "rgba(255, 255, 255, 0.04)" &&
       surfaces.sidebar === "rgb(0, 0, 0)" &&
       !surfaces.hasBackdrop,
-    `launcher should use fixed neutral surfaces: ${JSON.stringify(surfaces)}`,
+    `launcher should use the flat tonal main fill over the neutral rail: ${JSON.stringify(surfaces)}`,
   );
 
   const sectionIcons = await page

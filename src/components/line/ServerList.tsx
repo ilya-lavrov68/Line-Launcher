@@ -29,6 +29,7 @@ export interface ServerListProps {
   onRefresh: () => void;
   statusFor?: (server: LineServer) => string | undefined;
   layout?: "catalog" | "list-detail";
+  selectedServerId?: string;
 }
 
 function ServerListRow({
@@ -108,6 +109,7 @@ export default function ServerList({
   onRefresh,
   statusFor,
   layout = "catalog",
+  selectedServerId,
 }: ServerListProps) {
   const t = useT();
   const [searchTerm, setSearchTerm] = useState("");
@@ -119,8 +121,17 @@ export default function ServerList({
         query: searchTerm,
         filter: catalogFilter,
         installedIds,
-      }),
-    [servers, searchTerm, catalogFilter, installedIds],
+      }).filter(
+        (server) => layout !== "list-detail" || server.id !== selectedServerId,
+      ),
+    [
+      servers,
+      searchTerm,
+      catalogFilter,
+      installedIds,
+      layout,
+      selectedServerId,
+    ],
   );
 
   return (
@@ -243,7 +254,7 @@ export default function ServerList({
           role="list"
           aria-label={t("catalog.servers")}
           className={cn(
-            "grid min-h-0 grid-cols-1 gap-4 overflow-y-auto overscroll-contain pr-1",
+            "grid min-h-0 grid-cols-1 gap-2 overflow-y-auto overscroll-contain pr-1",
             layout === "list-detail"
               ? "server-detail-server-rows"
               : "max-h-[min(68vh,780px)] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4",

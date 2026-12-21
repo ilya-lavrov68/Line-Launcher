@@ -46,7 +46,6 @@ export default function AboutDialog({
               variant="ghost"
               size="icon"
               className="text-muted-foreground hover:text-foreground h-8 w-8 cursor-pointer"
-              title={t("about.title")}
             />
           }
         >
@@ -73,7 +72,7 @@ export default function AboutDialog({
               {brand.description}
             </p>
           </div>
-          <div className="bg-fill-subtle flex flex-col gap-1.5 self-stretch rounded-[var(--radius-control)] px-3 py-2.5">
+          <div className="bg-fill-subtle grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 self-stretch rounded-[var(--radius-control)] px-3 py-2.5">
             <div className="flex items-center justify-between gap-3">
               <span className="text-muted-foreground text-[11px]">
                 {t("about.versionLabel")}
@@ -86,7 +85,7 @@ export default function AboutDialog({
               <span className="text-muted-foreground text-[11px]">
                 {t("about.channelLabel")}
               </span>
-              <span className="text-foreground text-[11px]">
+              <span className="text-foreground text-right text-[11px]">
                 {preview ? t("about.channelPreview") : t("about.channelStable")}
               </span>
             </div>
@@ -94,7 +93,7 @@ export default function AboutDialog({
                 rather than inside it: as a value it wrapped the label line and
                 threw the three-row grid out of alignment. */}
             {preview && (
-              <p className="text-muted-foreground text-left text-[10px] leading-relaxed">
+              <p className="text-muted-foreground col-span-2 text-left text-[10px] leading-relaxed">
                 {t("about.channelPreviewHint")}
               </p>
             )}
@@ -102,7 +101,7 @@ export default function AboutDialog({
               <span className="text-muted-foreground text-[11px]">
                 {t("about.publisher")}
               </span>
-              <span className="text-foreground text-[11px]">
+              <span className="text-foreground text-right text-[11px]">
                 {brand.publisher}
               </span>
             </div>

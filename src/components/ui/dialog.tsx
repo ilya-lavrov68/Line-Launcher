@@ -29,7 +29,7 @@ function DialogOverlay({
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
       className={cn(
-        "data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 fixed inset-0 isolate z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs",
+        "data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 fixed inset-0 isolate z-50 bg-black/10 transition-[opacity,backdrop-filter] duration-180 ease-out supports-backdrop-filter:backdrop-blur-xs motion-reduce:duration-0",
         className,
       )}
       {...props}
@@ -64,7 +64,7 @@ function DialogContent({
           // unlayered base rule was emitted last and won — every dialog opened
           // 1240px wide. A caller can still override with another plain
           // `max-w-*`, because `twMerge` resolves the conflict by order.
-          "text-popover-foreground data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100vh-2rem)] w-full max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-hidden rounded-[var(--radius-item)] p-4 text-sm duration-100 outline-none sm:max-w-sm",
+          "text-popover-foreground data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100vh-2rem)] w-full max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-hidden rounded-[var(--radius-item)] p-4 text-sm duration-150 outline-none motion-reduce:duration-0 sm:max-w-sm",
           className,
         )}
         {...props}

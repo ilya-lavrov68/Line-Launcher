@@ -231,7 +231,7 @@ test("documentation has one active roadmap and labels current integration limits
   assert.match(roadmap, /Единственное место для активных планов проекта/);
   assert.match(roadmap, /не передавать UUID из\s+интерфейса лаунчера/i);
   assert.match(roadmap, /не добавлять endpoint, поля ответа, mock-метрики/i);
-  assert.match(verification, /446 passed, 1 skipped, 0 failed.*447 total/);
+  assert.match(verification, /451 passed, 1 skipped, 0 failed.*452 total/);
   assert.match(verification, /15 screenshots/);
   assert.match(verification, /1920×1080/);
   assert.match(verification, /mocked Tauri IPC/);

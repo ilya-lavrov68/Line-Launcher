@@ -16,7 +16,13 @@ function TooltipProvider({
 }
 
 function Tooltip({ ...props }: TooltipPrimitive.Root.Props) {
-  return <TooltipPrimitive.Root data-slot="tooltip" {...props} />;
+  return (
+    <TooltipPrimitive.Root
+      data-slot="tooltip"
+      trackCursorAxis="both"
+      {...props}
+    />
+  );
 }
 
 function TooltipTrigger({ ...props }: TooltipPrimitive.Trigger.Props) {
@@ -47,6 +53,7 @@ function TooltipContent({
           )}
           {...props}
         >
+          <TooltipPrimitive.Arrow className="before:bg-popover relative block h-1.5 w-3 overflow-clip before:absolute before:bottom-0 before:left-1/2 before:h-2 before:w-2 before:-translate-x-1/2 before:translate-y-1/2 before:rotate-45 before:content-[''] data-[side=bottom]:top-[-6px] data-[side=left]:right-[-9px] data-[side=left]:rotate-90 data-[side=right]:left-[-9px] data-[side=right]:-rotate-90 data-[side=top]:bottom-[-6px] data-[side=top]:rotate-180" />
           {children}
         </TooltipPrimitive.Popup>
       </TooltipPrimitive.Positioner>

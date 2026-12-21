@@ -27,12 +27,11 @@ export interface SideNavProps {
 interface NavItem {
   id: LineSection;
   label: string;
-  hint: string;
   icon: SidebarIconName;
   disabled?: boolean;
 }
 
-/** An icon-only, fixed rail with compact explanatory hover cards. */
+/** An icon-only, fixed rail with concise action-name tooltips. */
 export default function SideNav({
   section,
   onNavigate,
@@ -45,53 +44,30 @@ export default function SideNav({
     {
       id: "home",
       label: t("nav.home"),
-      hint: t("nav.home.hint"),
       icon: "home",
     },
     {
       id: "servers",
       label: t("nav.servers"),
-      hint: t("nav.servers.hint"),
       icon: "servers",
     },
     {
       id: "wardrobe",
       label: t("nav.wardrobe"),
-      hint: t("nav.wardrobe.hint"),
       icon: "wardrobe",
     },
     {
       id: "account",
       label: t("nav.account"),
-      hint: t("nav.account.hint"),
       icon: "account",
     },
   ];
 
-  const tooltip = (icon: SidebarIconName, label: string, hint: string) => (
-    <div
-      data-sidebar-tooltip
-      className="bg-card flex min-w-52 items-center gap-3 rounded-[var(--radius-item)] p-3 shadow-xl"
-    >
-      <span className="text-foreground flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-white/[0.08]">
-        <SidebarIcon name={icon} className="size-[18px]" aria-hidden="true" />
-      </span>
-      <span className="min-w-0">
-        <span className="text-foreground block text-sm leading-tight font-semibold">
-          {label}
-        </span>
-        <span className="text-muted-foreground mt-1 block text-[11px] leading-snug">
-          {hint}
-        </span>
-      </span>
-    </div>
-  );
+  const tooltip = (label: string) => <span data-sidebar-tooltip>{label}</span>;
 
   const iconSize = "size-[18px]";
   const compactButton =
     "mx-auto h-9 w-11 justify-center rounded-[var(--radius-control)] p-0 text-xs";
-  const tooltipContentClass = "!border-0 !bg-transparent !p-0 !shadow-none";
-
   return (
     <nav
       aria-label={t("nav.primary")}
@@ -134,12 +110,8 @@ export default function SideNav({
           return (
             <Tooltip key={item.id}>
               <TooltipTrigger render={button} />
-              <TooltipContent
-                side="right"
-                sideOffset={12}
-                className={tooltipContentClass}
-              >
-                {tooltip(item.icon, item.label, item.hint)}
+              <TooltipContent side="top" sideOffset={8}>
+                {tooltip(item.label)}
               </TooltipContent>
             </Tooltip>
           );
@@ -171,12 +143,8 @@ export default function SideNav({
               </Button>
             }
           />
-          <TooltipContent
-            side="right"
-            sideOffset={12}
-            className={tooltipContentClass}
-          >
-            {tooltip("settings", t("nav.settings"), t("nav.settings.hint"))}
+          <TooltipContent side="top" sideOffset={8}>
+            {tooltip(t("nav.settings"))}
           </TooltipContent>
         </Tooltip>
 
@@ -200,12 +168,8 @@ export default function SideNav({
               </Button>
             }
           />
-          <TooltipContent
-            side="right"
-            sideOffset={12}
-            className={tooltipContentClass}
-          >
-            {tooltip("about", t("nav.about"), t("nav.about.hint"))}
+          <TooltipContent side="top" sideOffset={8}>
+            {tooltip(t("nav.about"))}
           </TooltipContent>
         </Tooltip>
 

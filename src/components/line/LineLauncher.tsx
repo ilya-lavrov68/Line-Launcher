@@ -1242,6 +1242,7 @@ export default function LineLauncher() {
                             snapshot && (
                               <ServerList
                                 layout="list-detail"
+                                selectedServerId={selected?.id}
                                 providerName={snapshot.config.provider.name}
                                 statusFor={(server) =>
                                   installedIds.has(server.id)

@@ -32,7 +32,7 @@ function block(locale: string): string {
 
 /** Find the primary auth action without assuming its markup shape. */
 const submitButton = () => {
-  const formAt = form.indexOf("      </form>");
+  const formAt = form.indexOf("      </m.form>");
   const end = form.lastIndexOf("</Button>", formAt);
   const start = form.lastIndexOf("<Button", end);
   return form.slice(start, end);
@@ -117,11 +117,19 @@ test("confirmation is cleared on tab switch and after submit", () => {
   );
 });
 
-test("confirmation feedback uses a reserved slot and always resolves", () => {
+test("confirmation feedback collapses when empty and animates briefly", () => {
   const row = form.slice(form.indexOf("auth.confirmPassword"));
   const body = row.slice(0, row.indexOf("</div>\n          )}") + 1);
 
-  assert.match(body, /min-h-4/, "the note slot reserves its height");
+  assert.doesNotMatch(
+    body,
+    /min-h-4/,
+    "empty feedback must not leave a blank slot",
+  );
+  assert.match(body, /<AnimatePresence initial=\{false\}>/);
+  assert.match(body, /duration: reducedMotion \? 0 : 0\.16/);
+  assert.match(form, /<m\.form[\s\S]*?layout/);
+  assert.match(form, /auth-error/);
   assert.match(
     body,
     /id=\{`\$\{id\}-confirm-note`\}/,

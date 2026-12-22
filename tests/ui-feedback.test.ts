@@ -62,6 +62,12 @@ test("guidebook copy has a bounded scroll viewport and a localized text blur fad
   assert.match(tour, /data-testid="launcher-tour-copy-fade"/);
   assert.match(
     tour,
+    /copyAtBottom[\s\S]*?scrollHeight - copy\.clientHeight - copy\.scrollTop/,
+  );
+  assert.match(tour, /data-at-bottom=\{copyAtBottom\}/);
+  assert.match(tour, /copyAtBottom \? "opacity-0" : "opacity-100"/);
+  assert.match(
+    tour,
     /via-background\/5 to-background\/20[\s\S]*?h-6[\s\S]*?backdrop-blur-\[1px\]/,
   );
   assert.match(
@@ -86,6 +92,15 @@ test("About is a settings page with concise details and license links", () => {
   assert.match(about, /about\.lineLicense/);
   assert.match(about, /about\.thirdPartyLicenses/);
   assert.match(about, /about\.iconLicense/);
+  assert.match(about, /lineApi\.openAboutLink\(id\)/);
+  for (const id of [
+    "line-license",
+    "third-party-notices",
+    "icon-credit",
+    "icon-license",
+  ]) {
+    assert.match(about, new RegExp(`openExternal\\("${id}"\\)`));
+  }
   assert.match(about, /Attribution[\s\S]*?placement="about"/);
   assert.match(settings, /id: "about", label: t\("about\.title"\), icon: Info/);
   assert.match(nav, /aria-label=\{t\("nav\.settings"\)\}/);

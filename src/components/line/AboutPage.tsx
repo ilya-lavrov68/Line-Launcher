@@ -1,7 +1,9 @@
+import type { MouseEvent } from "react";
 import { ArrowUpRight } from "@/components/ui/icons";
 import { brand } from "@/brand/generated";
 import Attribution from "@/components/line/Attribution";
 import BrandMark from "@/components/line/BrandMark";
+import { lineApi } from "@/lib/line/api";
 import { useT } from "@/lib/line/i18n";
 import { displayVersion, isPrerelease } from "@/lib/line/version";
 
@@ -14,6 +16,13 @@ const ICON_CREDIT_URL =
   "https://www.figma.com/community/file/1166831539721848736";
 
 export default function AboutPage({ version }: { version: string }) {
+  const openExternal =
+    (id: string) => (event: MouseEvent<HTMLAnchorElement>) => {
+      event.preventDefault();
+      void lineApi.openAboutLink(id).catch((error: unknown) => {
+        console.error("Could not open About link", error);
+      });
+    };
   const t = useT();
   const preview = isPrerelease(version);
 
@@ -86,6 +95,7 @@ export default function AboutPage({ version }: { version: string }) {
           <li>
             <a
               href={LICENSE_URL}
+              onClick={openExternal("line-license")}
               target="_blank"
               rel="noreferrer"
               className="text-muted-foreground hover:text-foreground group flex min-h-10 items-center justify-between gap-4 py-2 text-sm transition-colors"
@@ -100,6 +110,7 @@ export default function AboutPage({ version }: { version: string }) {
           <li>
             <a
               href={NOTICES_URL}
+              onClick={openExternal("third-party-notices")}
               target="_blank"
               rel="noreferrer"
               className="text-muted-foreground hover:text-foreground group flex min-h-10 items-center justify-between gap-4 py-2 text-sm transition-colors"
@@ -115,6 +126,7 @@ export default function AboutPage({ version }: { version: string }) {
             <div className="text-muted-foreground flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm">
               <a
                 href={ICON_CREDIT_URL}
+                onClick={openExternal("icon-credit")}
                 target="_blank"
                 rel="noreferrer"
                 className="hover:text-foreground transition-colors"
@@ -124,6 +136,7 @@ export default function AboutPage({ version }: { version: string }) {
               <span aria-hidden="true">·</span>
               <a
                 href={ICON_LICENSE_URL}
+                onClick={openExternal("icon-license")}
                 target="_blank"
                 rel="noreferrer"
                 className="hover:text-foreground transition-colors"

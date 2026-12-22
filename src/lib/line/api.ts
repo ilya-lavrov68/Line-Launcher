@@ -130,6 +130,8 @@ export const lineApi = {
   openLogsFolder: () => call<string>("open_logs_folder"),
   /** Save the complete diagnostic bundle as launcher_logs/diagnostics.txt. */
   exportDiagnostics: () => call<string>("export_diagnostics"),
+  /** Open one of the app-owned About links in the system browser. */
+  openAboutLink: (id: string) => call<void>("open_about_link", { id }),
   /** Open a `mailto:` draft with the bundle as its body. */
   mailDiagnostics: (address: string) =>
     call<void>("open_mail_draft", { address }),

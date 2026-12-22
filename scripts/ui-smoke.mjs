@@ -726,6 +726,45 @@ try {
       ),
       `guidebook text should scroll inside a blurred, clipped viewport above navigation at ${width}x${height}: ${JSON.stringify(copyViewport)}`,
     );
+    await page.evaluate(() => {
+      const copy = document.querySelector('[data-testid="launcher-tour-copy"]');
+      if (copy) copy.scrollTop = copy.scrollHeight;
+    });
+    await page.waitForFunction(() => {
+      const copy = document.querySelector('[data-testid="launcher-tour-copy"]');
+      const fade = document.querySelector(
+        '[data-testid="launcher-tour-copy-fade"]',
+      );
+      if (!copy || !fade) return false;
+      const lastItem = copy.querySelector("li:last-child");
+      if (!lastItem) return false;
+      const copyBounds = copy.getBoundingClientRect();
+      const lastBounds = lastItem.getBoundingClientRect();
+      return (
+        copy.scrollHeight - copy.clientHeight - copy.scrollTop <= 2 &&
+        fade.getAttribute("data-at-bottom") === "true" &&
+        Number.parseFloat(getComputedStyle(fade).opacity) === 0 &&
+        lastBounds.bottom <= copyBounds.bottom + 1
+      );
+    });
+    check(
+      await page.evaluate(() => {
+        const copy = document.querySelector(
+          '[data-testid="launcher-tour-copy"]',
+        );
+        const fade = document.querySelector(
+          '[data-testid="launcher-tour-copy-fade"]',
+        );
+        return Boolean(
+          copy && fade && getComputedStyle(fade).backdropFilter !== "none",
+        );
+      }),
+      `guidebook bottom content must be reachable without the blur covering it at ${width}x${height}`,
+    );
+    await page.evaluate(() => {
+      const copy = document.querySelector('[data-testid="launcher-tour-copy"]');
+      if (copy) copy.scrollTop = 0;
+    });
     await page.screenshot({
       path: path.join(outDir, filename),
       animations: "disabled",

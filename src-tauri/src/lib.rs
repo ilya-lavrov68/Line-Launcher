@@ -100,6 +100,7 @@ pub fn run() {
             line::support::open_logs_folder,
             line::support::export_diagnostics,
             line::support::open_mail_draft,
+            line::support::open_about_link,
             line::window::show_main_window,
         ])
         .run(tauri::generate_context!())

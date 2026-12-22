@@ -194,6 +194,28 @@ pub async fn export_diagnostics(app: AppHandle, state: State<'_, LineState>) -> 
     Ok(path.display().to_string())
 }
 
+#[tauri::command]
+pub fn open_about_link(id: String) -> LineResult<()> {
+    open_url(about_link_url(&id)?)
+}
+
+/// Keep About's external destinations app-owned instead of accepting arbitrary
+/// URLs from the WebView. The UI sends a short ID and this table is the only
+/// set of destinations the native opener will launch.
+fn about_link_url(id: &str) -> LineResult<&'static str> {
+    match id {
+        "line-license" => {
+            Ok("https://github.com/ilya-lavrov68/Line-Launcher/blob/main/LICENSE")
+        }
+        "third-party-notices" => {
+            Ok("https://github.com/ilya-lavrov68/Line-Launcher/blob/main/NOTICE.md")
+        }
+        "icon-credit" => Ok("https://www.figma.com/community/file/1166831539721848736"),
+        "icon-license" => Ok("https://creativecommons.org/licenses/by/4.0/"),
+        _ => Err(LineError::input("Неизвестная ссылка на лицензию.")),
+    }
+}
+
 /// Open a draft in the player's mail client.
 ///
 /// The address is *not* taken from the provider config here: the caller passes
@@ -317,6 +339,20 @@ fn open_url(url: &str) -> LineResult<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn about_links_are_app_owned_https_destinations() {
+        for id in [
+            "line-license",
+            "third-party-notices",
+            "icon-credit",
+            "icon-license",
+        ] {
+            assert!(about_link_url(id).unwrap().starts_with("https://"));
+        }
+        assert!(about_link_url("https://attacker.example/").is_err());
+        assert!(about_link_url("unknown").is_err());
+    }
 
     #[test]
     fn reads_every_launcher_file_and_game_launch_log() {

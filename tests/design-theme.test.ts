@@ -224,6 +224,19 @@ test("single-select settings sections do not add a second card surface", () => {
     );
   }
 
+  const cacheStart = settings.indexOf('title={t("settings.cache")}');
+  assert.ok(cacheStart >= 0, "cache action section exists");
+  const cacheSection = settings.slice(
+    cacheStart,
+    settings.indexOf("</Section>", cacheStart),
+  );
+  assert.match(cacheSection, /surface="none"/);
+  assert.match(cacheSection, /<Button[\s\S]*?settings\.cacheClear/);
+  assert.doesNotMatch(
+    cacheSection,
+    /bg-fill-subtle|rounded-\[var\(--radius-item\)\]/,
+  );
+
   const language = settings.slice(
     settings.indexOf('title={t("settings.lang")}'),
     settings.indexOf('data-settings-panel="java"'),

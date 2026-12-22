@@ -60,22 +60,34 @@ test("guidebook copy has a bounded scroll viewport and a localized text blur fad
     /data-testid="launcher-tour-copy"[\s\S]*?h-full min-h-0 overflow-y-auto/,
   );
   assert.match(tour, /data-testid="launcher-tour-copy-fade"/);
-  assert.match(tour, /backdrop-blur-\[3px\]/);
+  assert.match(
+    tour,
+    /via-background\/5 to-background\/20[\s\S]*?h-6[\s\S]*?backdrop-blur-\[1px\]/,
+  );
+  assert.match(
+    tour,
+    /<footer className="flex min-w-0 items-center gap-2 pt-2">/,
+  );
   assert.doesNotMatch(tour, /mask-image/);
   assert.match(tour, /grid-rows-\[auto_minmax\(0,1fr\)_auto\]/);
 });
 
-test("about metadata uses aligned label and value columns under centered branding", () => {
-  const about = read("src/components/line/AboutDialog.tsx");
-  assert.match(about, /items-center gap-3 px-6/);
-  assert.match(about, /grid-cols-\[max-content_minmax\(0,1fr\)\]/);
+test("About is a settings page with concise details and license links", () => {
+  const about = read("src/components/line/AboutPage.tsx");
+  const settings = read("src/components/line/SettingsScreen.tsx");
+  const launcher = read("src/components/line/LineLauncher.tsx");
+  assert.match(about, /data-testid="about-page"/);
+  assert.match(about, /t\("about\.body"\)/);
   assert.match(about, /data-testid="about-metadata"/);
-  assert.match(about, /data-about-label/);
-  assert.match(about, /data-about-value/);
-  assert.match(about, /data-testid="about-publisher"/);
-  assert.match(about, /whitespace-nowrap/);
-  assert.match(about, /text-right text-\[11px\]/);
-  assert.match(about, /col-span-2 text-left/);
-  assert.match(about, /Attribution/);
+  assert.match(about, /about\.versionLabel/);
+  assert.match(about, /about\.channelLabel/);
+  assert.match(about, /about\.publisher/);
+  assert.match(about, /about\.lineLicense/);
+  assert.match(about, /about\.thirdPartyLicenses/);
   assert.match(about, /about\.iconLicense/);
+  assert.match(about, /Attribution placement="about"/);
+  assert.match(settings, /id: "about", label: t\("about\.title"\), icon: Info/);
+  assert.match(settings, /initialGroup/);
+  assert.match(launcher, /setSettingsInitialGroup\("about"\)/);
+  assert.doesNotMatch(launcher, /AboutDialog/);
 });

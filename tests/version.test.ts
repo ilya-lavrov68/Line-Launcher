@@ -99,13 +99,12 @@ test("a version parses into the parts the UI shows", () => {
 });
 
 test("the pre-release mark is shown where a version is shown", () => {
-  // The footer and the About dialog both carry it; a bug report screenshot then
-  // names the build it came from.
+  // The footer and the About page both carry it; a bug report then names the build.
   const shell = read("src/components/line/LineLauncher.tsx");
   assert.match(shell, /isPrerelease\(LAUNCHER_VERSION\)/);
   assert.match(shell, /t\("about\.channelPreviewShort"\)/);
 
-  const about = read("src/components/line/AboutDialog.tsx");
+  const about = read("src/components/line/AboutPage.tsx");
   assert.match(about, /isPrerelease\(version\)/);
   assert.match(about, /t\("about\.channelLabel"\)/);
   assert.match(about, /t\("about\.channelStable"\)/);

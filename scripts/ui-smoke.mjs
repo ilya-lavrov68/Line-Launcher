@@ -1764,8 +1764,8 @@ try {
   await page.getByRole("option", { name: "Русский", exact: true }).click();
   await page.getByText("Настройки", { exact: true }).first().waitFor();
 
-  // About metadata must remain a compact two-column grid: long publisher text
-  // is allowed to fit on one line, never squeezed into a character-wide track.
+  // About now lives in Settings as a readable page: metadata rows align,
+  // license links stay inside the content column, and no second card is nested.
   await page.keyboard.press("Escape");
   await page.getByRole("dialog").waitFor({ state: "hidden" });
   await page.getByRole("button", { name: "О программе", exact: true }).click();
@@ -1777,7 +1777,7 @@ try {
     const publisher = node.querySelector('[data-testid="about-publisher"]');
     const bounds = (element) => {
       const rect = element.getBoundingClientRect();
-      return { top: rect.top, right: rect.right, height: rect.height };
+      return { top: rect.top, height: rect.height };
     };
     return {
       alignedRows: labels.map((label, index) =>
@@ -1791,12 +1791,22 @@ try {
   check(
     aboutMetrics.alignedRows.length === 3 &&
       aboutMetrics.alignedRows.every((difference) => difference < 4) &&
-      aboutMetrics.publisherHeight < 18 &&
+      aboutMetrics.publisherHeight <= 20 &&
       aboutMetrics.scrollWidth <= aboutMetrics.clientWidth,
-    `About metadata does not fit its aligned grid: ${JSON.stringify(aboutMetrics)}`,
+    `About metadata does not fit its rows: ${JSON.stringify(aboutMetrics)}`,
   );
+  for (const label of [
+    "Лицензия Line Launcher",
+    "Лицензии сторонних компонентов и уведомления",
+    "CC BY 4.0",
+  ]) {
+    check(
+      (await page.getByRole("link", { name: label, exact: true }).count()) > 0,
+      `About page is missing the ${label} link`,
+    );
+  }
   await page.screenshot({
-    path: path.join(outDir, "about-dialog.png"),
+    path: path.join(outDir, "about-settings.png"),
     animations: "disabled",
   });
   await page.setViewportSize({ width: 385, height: 399 });
@@ -1809,10 +1819,26 @@ try {
       narrowAboutBounds.x + narrowAboutBounds.width <= 385 &&
       narrowAboutBounds.y + narrowAboutBounds.height <= 399,
     ),
-    `About dialog should fit the narrow 385x399 window: ${JSON.stringify(narrowAboutBounds)}`,
+    `About settings should fit the narrow 385x399 window: ${JSON.stringify(narrowAboutBounds)}`,
   );
   await page.screenshot({
-    path: path.join(outDir, "about-dialog-narrow.png"),
+    path: path.join(outDir, "about-settings-narrow.png"),
+    animations: "disabled",
+  });
+  await page.setViewportSize(initialViewport);
+  await page.locator('[data-settings-category="storage"]').click();
+  const cacheSurface = page.locator(
+    '[data-settings-panel="storage"] [data-settings-section-surface="none"]',
+  );
+  const cacheSurfaceColor = await cacheSurface.evaluate(
+    (element) => getComputedStyle(element).backgroundColor,
+  );
+  check(
+    cacheSurfaceColor === "rgba(0, 0, 0, 0)",
+    `the one-button cache action must not have its own card surface: ${cacheSurfaceColor}`,
+  );
+  await page.screenshot({
+    path: path.join(outDir, "settings-storage.png"),
     animations: "disabled",
   });
   await page.keyboard.press("Escape");

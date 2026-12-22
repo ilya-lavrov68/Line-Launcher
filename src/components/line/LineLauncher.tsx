@@ -94,7 +94,6 @@ const ProfileScreen = lazyScreen(
   () => import("./ProfileScreen"),
   <SkeletonProfile />,
 );
-const AboutDialog = lazyScreen(() => import("./AboutDialog"));
 
 type Screen = "config" | "account" | "servers" | "detail";
 
@@ -149,8 +148,10 @@ export default function LineLauncher() {
   );
   const [settings, setSettings] = useState<SettingsSnapshot | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsInitialGroup, setSettingsInitialGroup] = useState<
+    "performance" | "about"
+  >("performance");
   const [tourOpen, setTourOpen] = useState(false);
-  const [aboutOpen, setAboutOpen] = useState(false);
   const [snapshot, setSnapshot] = useState<ConfigSnapshot | null>(null);
   const [selected, setSelected] = useState<LineServer | null>(null);
   const [recentServerId, setRecentServerId] = useState<string | null>(null);
@@ -850,6 +851,7 @@ export default function LineLauncher() {
 
   function navigate(next: LineSection) {
     if (next === "settings") {
+      setSettingsInitialGroup("performance");
       setSettingsOpen(true);
       return;
     }
@@ -1047,7 +1049,10 @@ export default function LineLauncher() {
                   section={section}
                   navigationDisabled={!session || !settings}
                   onNavigate={navigate}
-                  onAbout={() => setAboutOpen(true)}
+                  onAbout={() => {
+                    setSettingsInitialGroup("about");
+                    setSettingsOpen(true);
+                  }}
                   settingsOpen={settingsOpen}
                 />
                 <div
@@ -1373,6 +1378,8 @@ export default function LineLauncher() {
                 <SettingsScreen
                   open={settingsOpen}
                   onOpenChange={setSettingsOpen}
+                  initialGroup={settingsInitialGroup}
+                  version={LAUNCHER_VERSION}
                   snapshot={settings}
                   onChange={setSettings}
                   disabled={actionsBusy}
@@ -1389,11 +1396,6 @@ export default function LineLauncher() {
                   }
                 />
               )}
-              <AboutDialog
-                version={LAUNCHER_VERSION}
-                open={aboutOpen}
-                onOpenChange={setAboutOpen}
-              />
               {tourOpen && session && (
                 <LauncherTour onFinish={() => void finishTour()} />
               )}

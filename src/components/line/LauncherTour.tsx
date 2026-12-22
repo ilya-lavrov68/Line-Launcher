@@ -182,12 +182,12 @@ export default function LauncherTour({ onFinish }: LauncherTourProps) {
             <div
               aria-hidden="true"
               data-testid="launcher-tour-copy-fade"
-              className="via-background/60 to-background pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-b from-transparent backdrop-blur-[3px]"
+              className="via-background/5 to-background/20 pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-b from-transparent backdrop-blur-[1px]"
             />
           </div>
         </div>
 
-        <footer className="flex min-w-0 items-center gap-2 pt-5">
+        <footer className="flex min-w-0 items-center gap-2 pt-2">
           <Button
             type="button"
             variant="ghost"

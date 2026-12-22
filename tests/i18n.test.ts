@@ -247,7 +247,7 @@ test("no component keeps a frozen Russian string of its own", () => {
   // Every visible sentence comes from the catalogue. Comments are allowed to be
   // Russian — they are written for the person maintaining the launcher.
   const files = [
-    "AboutDialog",
+    "AboutPage",
     "AuthForm",
     "ConfigUrlInput",
     "ConnectingScreen",

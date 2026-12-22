@@ -12,7 +12,6 @@ than importing glyphs directly.
 | `wardrobe` | `wardrobe.svg` |
 | `account`  | `account.svg`  |
 | `settings` | `settings.svg` |
-| `about`    | `about.svg`    |
 | `collapse` | `collapse.svg` |
 
 ## SVG contract

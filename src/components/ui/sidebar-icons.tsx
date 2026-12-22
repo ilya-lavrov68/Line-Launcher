@@ -1,7 +1,6 @@
 import type { CSSProperties } from "react";
 import {
   Home,
-  Info,
   Server,
   Settings,
   Shirt,
@@ -12,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 /** The replaceable icon slots used by the primary navigation rail. */
 export type SidebarIconName =
-  "home" | "servers" | "wardrobe" | "account" | "settings" | "about";
+  "home" | "servers" | "wardrobe" | "account" | "settings";
 
 interface SidebarIconEntry {
   /** Set this only after the matching SVG is checked into public/icons/navigation/. */
@@ -31,7 +30,6 @@ const sidebarIconRegistry: Record<SidebarIconName, SidebarIconEntry> = {
   wardrobe: { solarIcon: Shirt },
   account: { solarIcon: UserRound },
   settings: { solarIcon: Settings },
-  about: { solarIcon: Info },
 };
 
 export interface SidebarIconProps {

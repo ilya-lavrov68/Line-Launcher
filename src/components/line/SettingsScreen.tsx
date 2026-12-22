@@ -65,7 +65,6 @@ export type SettingsGroup =
 export interface SettingsScreenProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  initialGroup?: SettingsGroup;
   version: string;
   snapshot: SettingsSnapshot;
   onChange: (snapshot: SettingsSnapshot) => void;
@@ -178,7 +177,6 @@ function Section({
 export default function SettingsScreen({
   open,
   onOpenChange,
-  initialGroup = "performance",
   version,
   snapshot,
   onChange,
@@ -201,7 +199,7 @@ export default function SettingsScreen({
   const [error, setError] = useState<string>();
   const [notice, setNotice] = useState<string>();
   const [heap, setHeap] = useState(settings.heapMb ?? suggestedHeapMb);
-  const [activeGroup, setActiveGroup] = useState<SettingsGroup>(initialGroup);
+  const [activeGroup, setActiveGroup] = useState<SettingsGroup>("performance");
   const settingsGroups = [
     { id: "performance", label: t("settings.group.performance"), icon: Gauge },
     { id: "appearance", label: t("settings.group.appearance"), icon: Palette },

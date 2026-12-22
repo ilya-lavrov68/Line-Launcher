@@ -44,8 +44,6 @@ export const ru = {
   "nav.primary": "Основная навигация",
   "nav.logout": "Выйти из аккаунта {username}",
   "nav.logoutShort": "Выйти",
-  "nav.about": "О программе",
-  "nav.about.hint": "Версия, сведения и лицензии приложения",
 
   "window.minimize": "Свернуть",
   "window.maximize": "Развернуть",
@@ -632,8 +630,6 @@ const en: Dictionary = {
   "nav.primary": "Main navigation",
   "nav.logout": "Sign out of {username}",
   "nav.logoutShort": "Sign out",
-  "nav.about": "About",
-  "nav.about.hint": "App version, details, and licences",
 
   "window.minimize": "Minimise",
   "window.maximize": "Maximise",
@@ -1219,8 +1215,6 @@ const de: Dictionary = {
   "nav.primary": "Hauptnavigation",
   "nav.logout": "Von {username} abmelden",
   "nav.logoutShort": "Abmelden",
-  "nav.about": "Über die App",
-  "nav.about.hint": "App-Version, Informationen und Lizenzen",
 
   "window.minimize": "Minimieren",
   "window.maximize": "Maximieren",
@@ -1816,8 +1810,6 @@ const fr: Dictionary = {
   "nav.primary": "Navigation principale",
   "nav.logout": "Se déconnecter de {username}",
   "nav.logoutShort": "Se déconnecter",
-  "nav.about": "À propos",
-  "nav.about.hint": "Version, informations et licences de l’application",
 
   "window.minimize": "Réduire",
   "window.maximize": "Agrandir",

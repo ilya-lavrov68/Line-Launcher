@@ -846,7 +846,7 @@ try {
   const navRail = page.locator('[data-line-surface="sidebar"]');
   await page.getByRole("button", { name: "Серверы", exact: true }).waitFor();
   check(
-    (await navRail.getByRole("button").count()) === 6,
+    (await navRail.getByRole("button").count()) === 5,
     "the permanent navigation destinations are missing",
   );
   check(
@@ -877,12 +877,12 @@ try {
     "sidebar buttons unexpectedly show text labels",
   );
   check(
-    railMetrics.accessibleLabels.length === 6 &&
+    railMetrics.accessibleLabels.length === 5 &&
       railMetrics.accessibleLabels.every(Boolean),
     "icon-only sidebar buttons lost their accessible names",
   );
   check(
-    railMetrics.iconWidths.length === 6 &&
+    railMetrics.iconWidths.length === 5 &&
       railMetrics.iconWidths.every((width) => width >= 17 && width <= 19),
     `navigation icons are not the new compact size: ${railMetrics.iconWidths.join(", ")}`,
   );
@@ -1768,7 +1768,8 @@ try {
   // license links stay inside the content column, and no second card is nested.
   await page.keyboard.press("Escape");
   await page.getByRole("dialog").waitFor({ state: "hidden" });
-  await page.getByRole("button", { name: "О программе", exact: true }).click();
+  await page.getByRole("button", { name: "Настройки", exact: true }).click();
+  await page.locator('[data-settings-category="about"]').click();
   const aboutMetadata = page.getByTestId("about-metadata");
   await aboutMetadata.waitFor();
   const aboutMetrics = await aboutMetadata.evaluate((node) => {

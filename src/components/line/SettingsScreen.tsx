@@ -6,6 +6,7 @@ import {
   FileText,
   Gauge,
   HardDrive,
+  Info,
   Languages,
   MemoryStick,
   MonitorCog,
@@ -46,17 +47,26 @@ import type {
 } from "@/types/line";
 import { cn } from "@/lib/utils";
 import SupportSection from "@/components/line/SupportSection";
+import AboutPage from "@/components/line/AboutPage";
 import StableActionLabel from "@/components/line/StableActionLabel";
 import SectionIcon from "@/components/line/SectionIcon";
 import { LANGUAGES, LANGUAGE_NAMES, isLanguage } from "@/lib/line/languages";
 import { setLanguage, useT, type Translator } from "@/lib/line/i18n";
 
-type SettingsGroup =
-  "performance" | "appearance" | "java" | "window" | "storage" | "privacy";
+export type SettingsGroup =
+  | "performance"
+  | "appearance"
+  | "java"
+  | "window"
+  | "storage"
+  | "privacy"
+  | "about";
 
 export interface SettingsScreenProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  initialGroup?: SettingsGroup;
+  version: string;
   snapshot: SettingsSnapshot;
   onChange: (snapshot: SettingsSnapshot) => void;
   /** Signing out / installing must not race a settings write. */
@@ -168,6 +178,8 @@ function Section({
 export default function SettingsScreen({
   open,
   onOpenChange,
+  initialGroup = "performance",
+  version,
   snapshot,
   onChange,
   disabled = false,
@@ -189,7 +201,7 @@ export default function SettingsScreen({
   const [error, setError] = useState<string>();
   const [notice, setNotice] = useState<string>();
   const [heap, setHeap] = useState(settings.heapMb ?? suggestedHeapMb);
-  const [activeGroup, setActiveGroup] = useState<SettingsGroup>("performance");
+  const [activeGroup, setActiveGroup] = useState<SettingsGroup>(initialGroup);
   const settingsGroups = [
     { id: "performance", label: t("settings.group.performance"), icon: Gauge },
     { id: "appearance", label: t("settings.group.appearance"), icon: Palette },
@@ -205,6 +217,7 @@ export default function SettingsScreen({
           },
         ]
       : []),
+    { id: "about", label: t("about.title"), icon: Info },
   ] as const;
   const activeGroupLabel =
     settingsGroups.find(({ id }) => id === activeGroup)?.label ??
@@ -958,6 +971,7 @@ export default function SettingsScreen({
                       icon={Trash2}
                       title={t("settings.cache")}
                       description={t("settings.cacheHint")}
+                      surface="none"
                     >
                       <Button
                         variant="outline"
@@ -1037,6 +1051,7 @@ export default function SettingsScreen({
                       </Section>
                     </div>
                   )}
+                  {activeGroup === "about" && <AboutPage version={version} />}
                 </m.div>
               </AnimatePresence>
             </div>

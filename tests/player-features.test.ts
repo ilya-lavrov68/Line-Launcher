@@ -1045,7 +1045,7 @@ test("settings open in a modal beside a fixed-width icon-only sidebar", () => {
   const nav = read("src/components/line/SideNav.tsx");
   assert.match(
     launcher,
-    /if \(next === "settings"\) \{\s*setSettingsOpen\(true\)/,
+    /if \(next === "settings"\) \{\s*setSettingsInitialGroup\("performance"\);\s*setSettingsOpen\(true\)/,
   );
   assert.match(
     launcher,

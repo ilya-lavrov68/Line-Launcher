@@ -550,7 +550,9 @@ export const ru = {
     "Корпоративный лаунчер для игровых проектов: один адрес конфигурации, все серверы проекта и один аккаунт для игрока.",
   "about.source":
     "Сделано на основе Obsy Launcher и полностью адаптировано под Plus In Plus.",
-  "about.license": "Лицензия",
+  "about.license": "Лицензии",
+  "about.lineLicense": "Лицензия Line Launcher",
+  "about.thirdPartyLicenses": "Лицензии сторонних компонентов и уведомления",
   "about.close": "Закрыть",
 
   "history.title": "История сборок",
@@ -1137,7 +1139,9 @@ const en: Dictionary = {
   "about.body":
     "A corporate launcher for game projects: one configuration address, every server in the project, one account for the player.",
   "about.source": "Built on Obsy Launcher and fully adapted for Plus In Plus.",
-  "about.license": "Licence",
+  "about.license": "Licences",
+  "about.lineLicense": "Line Launcher licence",
+  "about.thirdPartyLicenses": "Third-party component licences and notices",
   "about.close": "Close",
 
   "history.title": "Build history",
@@ -1731,7 +1735,10 @@ const de: Dictionary = {
     "Ein Unternehmens-Launcher für Spielprojekte: eine Konfigurationsadresse, alle Server des Projekts, ein Konto für den Spieler.",
   "about.source":
     "Basiert auf Obsy Launcher und vollständig für Plus In Plus angepasst.",
-  "about.license": "Lizenz",
+  "about.license": "Lizenzen",
+  "about.lineLicense": "Line-Launcher-Lizenz",
+  "about.thirdPartyLicenses":
+    "Lizenzen und Hinweise zu Drittanbieter-Komponenten",
   "about.close": "Schließen",
 
   "history.title": "Build-Verlauf",
@@ -2326,7 +2333,9 @@ const fr: Dictionary = {
     "Un launcher d'entreprise pour les projets de jeu : une adresse de configuration, tous les serveurs du projet, un compte pour le joueur.",
   "about.source":
     "Basé sur Obsy Launcher et entièrement adapté pour Plus In Plus.",
-  "about.license": "Licence",
+  "about.license": "Licences",
+  "about.lineLicense": "Licence de Line Launcher",
+  "about.thirdPartyLicenses": "Licences et notices des composants tiers",
   "about.close": "Fermer",
 
   "history.title": "Historique des versions",

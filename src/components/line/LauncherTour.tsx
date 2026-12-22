@@ -1,4 +1,4 @@
-import { useEffect, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { ChevronLeft, ChevronRight, Pause, Play } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import {
@@ -64,6 +64,8 @@ export default function LauncherTour({ onFinish }: LauncherTourProps) {
   const t = useT();
   const [page, setPage] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [copyAtBottom, setCopyAtBottom] = useState(false);
+  const copyRef = useRef<HTMLElement>(null);
   const current = PAGES[page];
   const steps = t(current.body)
     .split("\n")
@@ -72,6 +74,22 @@ export default function LauncherTour({ onFinish }: LauncherTourProps) {
 
   useEffect(() => {
     setPlaying(false);
+    const copy = copyRef.current;
+    if (!copy) return;
+    copy.scrollTop = 0;
+    const updateBottomState = () => {
+      setCopyAtBottom(
+        copy.scrollHeight - copy.clientHeight - copy.scrollTop <= 2,
+      );
+    };
+    updateBottomState();
+    copy.addEventListener("scroll", updateBottomState, { passive: true });
+    const observer = new ResizeObserver(updateBottomState);
+    observer.observe(copy);
+    return () => {
+      copy.removeEventListener("scroll", updateBottomState);
+      observer.disconnect();
+    };
   }, [page]);
 
   const goToPage = (index: number) => {
@@ -158,6 +176,7 @@ export default function LauncherTour({ onFinish }: LauncherTourProps) {
 
           <div className="guidebook-copy-viewport relative min-h-0 min-w-0 self-stretch overflow-hidden">
             <article
+              ref={copyRef}
               id="launcher-tour-panel"
               role="tabpanel"
               data-testid="launcher-tour-copy"
@@ -182,7 +201,8 @@ export default function LauncherTour({ onFinish }: LauncherTourProps) {
             <div
               aria-hidden="true"
               data-testid="launcher-tour-copy-fade"
-              className="via-background/5 to-background/20 pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-b from-transparent backdrop-blur-[1px]"
+              data-at-bottom={copyAtBottom}
+              className={`via-background/5 to-background/20 pointer-events-none absolute inset-x-0 bottom-0 h-6 bg-gradient-to-b from-transparent backdrop-blur-[1px] transition-opacity duration-150 ${copyAtBottom ? "opacity-0" : "opacity-100"}`}
             />
           </div>
         </div>

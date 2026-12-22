@@ -75,6 +75,7 @@ test("guidebook copy has a bounded scroll viewport and a localized text blur fad
 test("About is a settings page with concise details and license links", () => {
   const about = read("src/components/line/AboutPage.tsx");
   const settings = read("src/components/line/SettingsScreen.tsx");
+  const nav = read("src/components/line/SideNav.tsx");
   const launcher = read("src/components/line/LineLauncher.tsx");
   assert.match(about, /data-testid="about-page"/);
   assert.match(about, /t\("about\.body"\)/);
@@ -85,9 +86,9 @@ test("About is a settings page with concise details and license links", () => {
   assert.match(about, /about\.lineLicense/);
   assert.match(about, /about\.thirdPartyLicenses/);
   assert.match(about, /about\.iconLicense/);
-  assert.match(about, /Attribution placement="about"/);
+  assert.match(about, /Attribution[\s\S]*?placement="about"/);
   assert.match(settings, /id: "about", label: t\("about\.title"\), icon: Info/);
-  assert.match(settings, /initialGroup/);
-  assert.match(launcher, /setSettingsInitialGroup\("about"\)/);
+  assert.match(nav, /aria-label=\{t\("nav\.settings"\)\}/);
+  assert.doesNotMatch(nav, /onAbout|nav\.about|name="about"/);
   assert.doesNotMatch(launcher, /AboutDialog/);
 });

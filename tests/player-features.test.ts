@@ -1045,7 +1045,7 @@ test("settings open in a modal beside a fixed-width icon-only sidebar", () => {
   const nav = read("src/components/line/SideNav.tsx");
   assert.match(
     launcher,
-    /if \(next === "settings"\) \{\s*setSettingsInitialGroup\("performance"\);\s*setSettingsOpen\(true\)/,
+    /if \(next === "settings"\) \{\s*setSettingsOpen\(true\)/,
   );
   assert.match(
     launcher,
@@ -1190,21 +1190,19 @@ test("the fixed icon-only sidebar has compact glyphs, concise action tooltips an
   assert.match(nav, /tooltip\(item\.label\)/);
   assert.doesNotMatch(nav, /tooltip\(item\.icon/);
   assert.match(nav, /name="settings"/);
-  assert.match(nav, /name="about"/);
+  assert.doesNotMatch(nav, /name="about"|onAbout|nav\.about/);
+  assert.ok(
+    nav.lastIndexOf('aria-label={t("nav.settings")}') >
+      nav.lastIndexOf('brand.attribution.placement === "header"'),
+    "settings remains the last action at the bottom of the rail",
+  );
   assert.doesNotMatch(
     nav,
     /collapsed|onToggleCollapsed|nav\.expand|nav\.collapse/,
   );
 
   const sidebarIcons = read("src/components/ui/sidebar-icons.tsx");
-  for (const name of [
-    "home",
-    "servers",
-    "wardrobe",
-    "account",
-    "settings",
-    "about",
-  ]) {
+  for (const name of ["home", "servers", "wardrobe", "account", "settings"]) {
     assert.match(sidebarIcons, new RegExp(`\\b${name}:`));
   }
   assert.match(sidebarIcons, /maskImage/);

@@ -148,9 +148,6 @@ export default function LineLauncher() {
   );
   const [settings, setSettings] = useState<SettingsSnapshot | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [settingsInitialGroup, setSettingsInitialGroup] = useState<
-    "performance" | "about"
-  >("performance");
   const [tourOpen, setTourOpen] = useState(false);
   const [snapshot, setSnapshot] = useState<ConfigSnapshot | null>(null);
   const [selected, setSelected] = useState<LineServer | null>(null);
@@ -851,7 +848,6 @@ export default function LineLauncher() {
 
   function navigate(next: LineSection) {
     if (next === "settings") {
-      setSettingsInitialGroup("performance");
       setSettingsOpen(true);
       return;
     }
@@ -1049,10 +1045,6 @@ export default function LineLauncher() {
                   section={section}
                   navigationDisabled={!session || !settings}
                   onNavigate={navigate}
-                  onAbout={() => {
-                    setSettingsInitialGroup("about");
-                    setSettingsOpen(true);
-                  }}
                   settingsOpen={settingsOpen}
                 />
                 <div
@@ -1378,7 +1370,6 @@ export default function LineLauncher() {
                 <SettingsScreen
                   open={settingsOpen}
                   onOpenChange={setSettingsOpen}
-                  initialGroup={settingsInitialGroup}
                   version={LAUNCHER_VERSION}
                   snapshot={settings}
                   onChange={setSettings}

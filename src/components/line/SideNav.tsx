@@ -19,7 +19,6 @@ export type LineSection =
 export interface SideNavProps {
   section: LineSection;
   onNavigate: (section: LineSection) => void;
-  onAbout: () => void;
   navigationDisabled?: boolean;
   settingsOpen?: boolean;
 }
@@ -35,7 +34,6 @@ interface NavItem {
 export default function SideNav({
   section,
   onNavigate,
-  onAbout,
   navigationDisabled = false,
   settingsOpen = false,
 }: SideNavProps) {
@@ -119,6 +117,11 @@ export default function SideNav({
       </div>
 
       <div className="flex shrink-0 flex-col gap-1 p-1">
+        {brand.attribution.placement === "header" && (
+          <div className="text-muted-foreground/70 px-1 pt-1 pb-0.5 text-[12px]">
+            <Attribution />
+          </div>
+        )}
         <Tooltip>
           <TooltipTrigger
             render={
@@ -147,37 +150,6 @@ export default function SideNav({
             {tooltip(t("nav.settings"))}
           </TooltipContent>
         </Tooltip>
-
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <Button
-                variant="ghost"
-                aria-label={t("nav.about")}
-                onClick={onAbout}
-                className={cn(
-                  compactButton,
-                  "text-muted-foreground hover:text-foreground cursor-pointer",
-                )}
-              >
-                <SidebarIcon
-                  name="about"
-                  className={cn(iconSize, "shrink-0")}
-                  aria-hidden="true"
-                />
-              </Button>
-            }
-          />
-          <TooltipContent side="top" sideOffset={8}>
-            {tooltip(t("nav.about"))}
-          </TooltipContent>
-        </Tooltip>
-
-        {brand.attribution.placement === "header" && (
-          <div className="text-muted-foreground/70 px-1 pt-1 pb-0.5 text-[12px]">
-            <Attribution />
-          </div>
-        )}
       </div>
     </nav>
   );
